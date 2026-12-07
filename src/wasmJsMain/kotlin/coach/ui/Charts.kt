@@ -292,3 +292,66 @@ private fun niceStep(raw: Double): Double {
     val f = raw / mag
     return mag * when { f <= 1 -> 1.0; f <= 2 -> 2.0; f <= 5 -> 5.0; else -> 10.0 }
 }
+
+/** Columna apilada: tramos de abajo arriba (clases s0, s1…), objetivo opcional (marca) y tooltip. */
+class Stack(val label: String, val parts: List<Double>, val target: Double?, val partial: Boolean, val tip: List<String>)
+
+/** Columnas apiladas con un solo eje: 2 px de superficie entre tramos, esquinas de 4 px arriba y marca del objetivo. */
+fun stackedChart(host: HTMLElement, items: List<Stack>, label: String, empty: String) {
+    host.clear()
+    if (items.none { it.parts.sum() > 0 }) {
+        host.add(el("div", "empty", empty))
+        return
+    }
+    val w = 340.0; val h = 160.0; val l = 34.0; val r = 4.0; val t = 10.0; val b = 20.0
+    val top = items.maxOf { maxOf(it.parts.sum(), it.target ?: 0.0) }
+    val step = niceStep(top / 3)
+    val mx = kotlin.math.ceil(top * 1.04 / step) * step
+    val slot = (w - l - r) / items.size
+    val bw = min(16.0, slot * 0.62)
+    fun y(v: Double) = t + (1 - v / mx) * (h - t - b)
+    val s = svg("svg", mapOf("viewBox" to "0 0 $w $h", "role" to "img", "aria-label" to label))
+    val ax = svg("g", mapOf("class" to "axis"), s)
+    var g = step
+    while (g <= mx + 1e-9) {
+        svg("line", mapOf("class" to "gridline", "x1" to l, "x2" to w - r, "y1" to y(g), "y2" to y(g)), ax)
+        svg("text", mapOf("x" to l - 6, "y" to y(g) + 4, "text-anchor" to "end"), ax, g.es(0))
+        g += step
+    }
+    svg("line", mapOf("class" to "baseline", "x1" to l, "x2" to w - r, "y1" to h - b, "y2" to h - b), s)
+    items.forEachIndexed { i, it ->
+        val cx = l + slot * i + slot / 2
+        val x0 = cx - bw / 2; val x1 = cx + bw / 2
+        val col = svg("g", mapOf("class" to if (it.partial) "stack partial" else "stack"), s)
+        val visible = it.parts.withIndex().filter { p -> p.value > 0 }
+        var base = 0.0
+        visible.forEachIndexed { k, (idx, v) ->
+            val gap = if (k > 0) 2.0 else 0.0
+            val y0 = y(base) - gap
+            val y1 = y(base + v)
+            if (y0 - y1 > 0.5) {
+                val d = if (k == visible.lastIndex) {
+                    val rr = min(4.0, y0 - y1)
+                    "M$x0 ${y0}V${y1 + rr}Q$x0 $y1 ${x0 + rr} ${y1}H${x1 - rr}Q$x1 $y1 $x1 ${y1 + rr}V${y0}Z"
+                } else "M$x0 ${y0}V${y1}H${x1}V${y0}Z"
+                svg("path", mapOf("class" to "seg s$idx", "d" to d), col)
+            }
+            base += v
+        }
+        it.target?.let { tv ->
+            svg("line", mapOf("class" to "target", "x1" to x0 - 3, "x2" to x1 + 3, "y1" to y(tv), "y2" to y(tv)), s)
+        }
+        if (i % 2 == (items.size - 1) % 2) {
+            svg("text", mapOf("x" to cx, "y" to h - 5, "text-anchor" to "middle"), ax, it.label)
+        }
+        val hit = svg("rect", mapOf("x" to cx - slot / 2, "y" to 0, "width" to slot, "height" to h, "fill" to "transparent"), s)
+        val show: (Event) -> Unit = { _ ->
+            val bx = hit.getBoundingClientRect()
+            Tip.show(bx.left + bx.width / 2, bx.top + y(it.parts.sum()) / h * bx.height, it.tip)
+        }
+        hit.addEventListener("pointerenter", show)
+        hit.addEventListener("pointerdown", show)
+        hit.addEventListener("pointerleave", { _: Event -> Tip.hide() })
+    }
+    host.add(s)
+}

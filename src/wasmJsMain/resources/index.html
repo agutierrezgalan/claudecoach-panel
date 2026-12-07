@@ -62,6 +62,11 @@
         <h2 id="op-hoy-title">Último entreno</h2>
         <div id="op-hoy" class="panel opinion"></div>
       </section>
+      <section class="group" id="kcal-card" hidden>
+        <h2>Calorías gastadas</h2>
+        <ul id="kcal-rows" class="list"></ul>
+        <p id="kcal-note" class="group-note muted small"></p>
+      </section>
       <section class="group" id="alerts-card">
         <h2>Alertas</h2>
         <ul id="alerts" class="list"></ul>
@@ -217,6 +222,15 @@
           <div id="diet" class="table-wrap"></div>
           <p id="diet-week" class="small"></p>
           <p class="muted small">Es el plan de tu nutricionista: cualquier cambio, coméntalo en consulta.</p>
+        </div>
+      </section>
+      <section class="group" id="kcal-chart-card" hidden>
+        <h2>Gasto diario · 14 días</h2>
+        <div class="panel">
+          <div id="kcal-legend" class="legend"></div>
+          <div id="ch-kcal" class="chart"></div>
+          <p id="kcal-plan-key" class="muted small"></p>
+          <div id="kcal-sessions" class="table-wrap"></div>
         </div>
       </section>
       <section class="group">

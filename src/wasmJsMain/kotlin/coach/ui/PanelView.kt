@@ -9,6 +9,7 @@ import coach.presentation.Presenters
 import coach.presentation.latestOpinion
 import coach.presentation.budget
 import coach.presentation.efficiency
+import coach.presentation.energy
 import coach.presentation.intensity
 import coach.presentation.load
 import coach.presentation.predictions
@@ -147,6 +148,7 @@ class PanelView(private val controller: PanelController, private val scope: Coro
         renderOpinion("hoy", "Último entreno", Presenters.latestOpinion(p.opiniones))
         renderOpinion("run", "Última carrera", Presenters.latestOpinion(p.opiniones, "carrera"))
         renderOpinion("gym", "Último entreno de fuerza", Presenters.latestOpinion(p.opiniones, "fuerza"))
+        renderEnergy(m.energia?.let { Presenters.energy(it) })
         renderAlerts(Presenters.alerts(m))
         renderTiles(m)
         val r = m.rendimiento

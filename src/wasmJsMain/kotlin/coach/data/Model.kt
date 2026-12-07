@@ -54,6 +54,8 @@ data class Metricas(
     val alertas: List<String> = emptyList(),
     /** Rendimiento de carrera (aditivo en el contrato v2: los payloads antiguos no lo traen). */
     val rendimiento: Rendimiento? = null,
+    /** Gasto diario (aditivo en el contrato v2): Garmin + sesiones de Hevy que el reloj no grabó. */
+    val energia: Energia? = null,
 )
 
 @Serializable
@@ -411,3 +413,39 @@ data class Progresion(
 
 @Serializable
 data class Voto(val senal: String, val voto: Int, val detalle: String)
+
+/** Gasto de energía diario (estimación): Garmin (reposo + activas) + gimnasio sin reloj, frente al plan de dieta. */
+@Serializable
+data class Energia(
+    val hoy: DiaEnergia? = null,
+    val ayer: DiaEnergia? = null,
+    @SerialName("media_7d") val media7d: MediaEnergia = MediaEnergia(),
+    val dias: List<DiaEnergia> = emptyList(),
+    val sesiones: List<SesionEnergia> = emptyList(),
+    @SerialName("met_fuerza") val met: Double? = null,
+    val peso: PesoRef? = null,
+)
+
+@Serializable
+data class DiaEnergia(
+    val fecha: String,
+    val garmin: Double? = null,
+    val activas: Double? = null,
+    val reposo: Double? = null,
+    val gym: Double? = null,
+    val total: Double? = null,
+    val plan: Double? = null,
+    val parcial: Boolean = false,
+)
+
+@Serializable
+data class MediaEnergia(val dias: Int = 0, val gasto: Double? = null, val plan: Double? = null, val balance: Double? = null)
+
+@Serializable
+data class SesionEnergia(
+    val fecha: String,
+    val titulo: String? = null,
+    val minutos: Double? = null,
+    val kcal: Double? = null,
+    val reloj: Boolean = false,
+)

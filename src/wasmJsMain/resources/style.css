@@ -392,3 +392,11 @@ td.strong { font-weight: 650; font-size: 16px; }
 @media (forced-colors: active) {
   .budget .blk .fill, .seg-bar .part, .sig .meter i { forced-color-adjust: none; }
 }
+
+/* Gasto diario: columnas apiladas (Garmin, gimnasio sin reloj) y raya del plan */
+.stack .seg.s0 { fill: var(--series-1); }
+.stack .seg.s1 { fill: var(--series-2); }
+.stack.partial .seg { opacity: .45; }
+.target { stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.group-note { margin: 8px 16px 0; }
+#kcal-sessions { margin-top: 12px; }

@@ -1075,6 +1075,190 @@
    "sueno_objetivo_h": 7.5,
    "body_battery_min": 50
   },
+  "energia": {
+   "hoy": {
+    "fecha": "2026-11-26",
+    "garmin": 2300,
+    "activas": 600,
+    "reposo": 1700,
+    "gym": 0,
+    "total": 2300,
+    "plan": 1744,
+    "parcial": true
+   },
+   "ayer": {
+    "fecha": "2026-11-25",
+    "garmin": 2325,
+    "activas": 625,
+    "reposo": 1700,
+    "gym": 229,
+    "total": 2554,
+    "plan": 1400
+   },
+   "media_7d": {
+    "dias": 7,
+    "gasto": 2445,
+    "plan": 1547,
+    "balance": 897
+   },
+   "dias": [
+    {
+     "fecha": "2026-11-13",
+     "garmin": 2375,
+     "activas": 675,
+     "reposo": 1700,
+     "gym": 229,
+     "total": 2604,
+     "plan": 1400
+    },
+    {
+     "fecha": "2026-11-14",
+     "garmin": 2350,
+     "activas": 650,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2350,
+     "plan": 1744
+    },
+    {
+     "fecha": "2026-11-15",
+     "garmin": 2325,
+     "activas": 625,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2325,
+     "plan": 1400
+    },
+    {
+     "fecha": "2026-11-16",
+     "garmin": 2300,
+     "activas": 600,
+     "reposo": 1700,
+     "gym": 229,
+     "total": 2529,
+     "plan": 1744
+    },
+    {
+     "fecha": "2026-11-17",
+     "garmin": 2400,
+     "activas": 700,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2400,
+     "plan": 1400
+    },
+    {
+     "fecha": "2026-11-18",
+     "garmin": 2375,
+     "activas": 675,
+     "reposo": 1700,
+     "gym": 229,
+     "total": 2604,
+     "plan": 1744
+    },
+    {
+     "fecha": "2026-11-19",
+     "garmin": 2350,
+     "activas": 650,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2350,
+     "plan": 1400
+    },
+    {
+     "fecha": "2026-11-20",
+     "garmin": 2325,
+     "activas": 625,
+     "reposo": 1700,
+     "gym": 229,
+     "total": 2554,
+     "plan": 1744
+    },
+    {
+     "fecha": "2026-11-21",
+     "garmin": 2300,
+     "activas": 600,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2300,
+     "plan": 1400
+    },
+    {
+     "fecha": "2026-11-22",
+     "garmin": 2400,
+     "activas": 700,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2400,
+     "plan": 1744
+    },
+    {
+     "fecha": "2026-11-23",
+     "garmin": 2375,
+     "activas": 675,
+     "reposo": 1700,
+     "gym": 229,
+     "total": 2604,
+     "plan": 1400
+    },
+    {
+     "fecha": "2026-11-24",
+     "garmin": 2350,
+     "activas": 650,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2350,
+     "plan": 1744
+    },
+    {
+     "fecha": "2026-11-25",
+     "garmin": 2325,
+     "activas": 625,
+     "reposo": 1700,
+     "gym": 229,
+     "total": 2554,
+     "plan": 1400
+    },
+    {
+     "fecha": "2026-11-26",
+     "garmin": 2300,
+     "activas": 600,
+     "reposo": 1700,
+     "gym": 0,
+     "total": 2300,
+     "plan": 1744
+    }
+   ],
+   "sesiones": [
+    {
+     "fecha": "2026-11-20T18:00",
+     "titulo": "Torso B",
+     "minutos": 70,
+     "kcal": 229,
+     "reloj": false
+    },
+    {
+     "fecha": "2026-11-23T18:00",
+     "titulo": "Torso A",
+     "minutos": 70,
+     "kcal": 229,
+     "reloj": false
+    },
+    {
+     "fecha": "2026-11-25T18:00",
+     "titulo": "Pierna",
+     "minutos": 70,
+     "kcal": 229,
+     "reloj": false
+    }
+   ],
+   "met_fuerza": 3.5,
+   "peso": {
+    "kg": 78.6,
+    "fecha": "2026-11-26",
+    "fuente": "Garmin"
+   }
+  },
   "rendimiento": {
    "fc_max": 170.0,
    "carga": {
