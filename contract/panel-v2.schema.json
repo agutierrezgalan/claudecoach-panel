@@ -802,7 +802,8 @@
            "hrv",
            "fc_reposo",
            "carga",
-           "body_battery"
+           "body_battery",
+           "piernas"
           ]
          },
          "resta": {
@@ -824,6 +825,49 @@
       },
       "datos_suficientes": {
        "type": "boolean"
+      },
+      "componentes": {
+       "type": "array",
+       "description": "Todas las señales evaluadas (v2), con su resta y máximo",
+       "items": {
+        "type": "object",
+        "required": [
+         "senal",
+         "resta",
+         "max",
+         "detalle"
+        ],
+        "properties": {
+         "senal": {
+          "enum": [
+           "sueno",
+           "hrv",
+           "fc_reposo",
+           "carga",
+           "body_battery",
+           "piernas"
+          ]
+         },
+         "resta": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+         },
+         "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+         },
+         "detalle": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       }
+      },
+      "version": {
+       "type": "integer",
+       "minimum": 1
       }
      },
      "required": [
@@ -1025,6 +1069,420 @@
       },
       "kcal_media_7d": {
        "type": "number"
+      }
+     }
+    },
+    "rendimiento": {
+     "type": "object",
+     "description": "Rendimiento de carrera (fórmulas publicadas; ver entreno/metrics/performance.py)",
+     "required": [
+      "carga",
+      "intensidad",
+      "vo2max",
+      "eficiencia",
+      "predicciones",
+      "progresion"
+     ],
+     "properties": {
+      "fc_max": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "carga": {
+       "type": "object",
+       "required": [
+        "forma_fisica",
+        "fatiga",
+        "frescura",
+        "acwr",
+        "estado",
+        "motivos",
+        "serie"
+       ],
+       "properties": {
+        "metodo": {
+         "type": "string"
+        },
+        "forma_fisica": {
+         "type": "number"
+        },
+        "fatiga": {
+         "type": "number"
+        },
+        "frescura": {
+         "type": "number"
+        },
+        "forma_fisica_hace_28d": {
+         "type": "number"
+        },
+        "acwr": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "monotonia": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "tension": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "trimp_7d": {
+         "type": "integer"
+        },
+        "historia_dias": {
+         "type": "integer"
+        },
+        "estado": {
+         "enum": [
+          "bien",
+          "alta",
+          "pico",
+          "baja",
+          "sin_datos"
+         ]
+        },
+        "motivos": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "serie": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "fecha",
+           "trimp",
+           "forma_fisica",
+           "fatiga",
+           "frescura"
+          ],
+          "properties": {
+           "fecha": {
+            "type": "string"
+           },
+           "trimp": {
+            "type": "integer"
+           },
+           "forma_fisica": {
+            "type": "number"
+           },
+           "fatiga": {
+            "type": "number"
+           },
+           "frescura": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       }
+      },
+      "intensidad": {
+       "type": "object",
+       "required": [
+        "dias",
+        "minutos",
+        "baja_pct",
+        "umbral_pct",
+        "alta_pct",
+        "modelo"
+       ],
+       "properties": {
+        "dias": {
+         "type": "integer"
+        },
+        "minutos": {
+         "type": "integer"
+        },
+        "baja_pct": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "umbral_pct": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "alta_pct": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "modelo": {
+         "enum": [
+          "polarizado",
+          "piramidal",
+          "umbral",
+          "mixto",
+          null
+         ]
+        },
+        "indice_polarizacion": {
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       }
+      },
+      "vo2max": {
+       "type": "object",
+       "required": [
+        "actual",
+        "fecha",
+        "cambio_28d",
+        "cambio_90d",
+        "tendencia_mes",
+        "serie"
+       ],
+       "properties": {
+        "actual": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "fecha": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "cambio_28d": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "cambio_90d": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "tendencia_mes": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "serie": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "fecha",
+           "valor"
+          ],
+          "properties": {
+           "fecha": {
+            "type": "string"
+           },
+           "valor": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       }
+      },
+      "eficiencia": {
+       "type": "object",
+       "required": [
+        "ef_28d",
+        "ef_28d_previos",
+        "cambio_pct",
+        "rodajes_28d",
+        "serie"
+       ],
+       "properties": {
+        "metodo": {
+         "type": "string"
+        },
+        "ef_28d": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "ef_28d_previos": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "cambio_pct": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "rodajes_28d": {
+         "type": "integer"
+        },
+        "rodajes_28d_previos": {
+         "type": "integer"
+        },
+        "cadencia_28d": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "ratio_vertical_28d": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "serie": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "fecha",
+           "ef"
+          ],
+          "properties": {
+           "fecha": {
+            "type": "string"
+           },
+           "ef": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       }
+      },
+      "predicciones": {
+       "type": "object",
+       "required": [
+        "vdot",
+        "tiempos",
+        "garmin",
+        "nota"
+       ],
+       "properties": {
+        "metodo": {
+         "type": "string"
+        },
+        "vdot": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "nota": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "tiempos": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "distancia",
+           "segundos",
+           "hace_90d_segundos"
+          ],
+          "properties": {
+           "distancia": {
+            "enum": [
+             "5K",
+             "10K",
+             "21K",
+             "42K"
+            ]
+           },
+           "segundos": {
+            "type": "integer"
+           },
+           "hace_90d_segundos": {
+            "type": [
+             "integer",
+             "null"
+            ]
+           }
+          }
+         }
+        },
+        "garmin": {
+         "type": [
+          "object",
+          "null"
+         ]
+        }
+       }
+      },
+      "progresion": {
+       "type": "object",
+       "required": [
+        "veredicto",
+        "puntos",
+        "senales"
+       ],
+       "properties": {
+        "veredicto": {
+         "enum": [
+          "clara",
+          "ligera",
+          "estable",
+          "a_vigilar",
+          "sin_datos"
+         ]
+        },
+        "puntos": {
+         "type": "integer"
+        },
+        "senales": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "senal",
+           "voto",
+           "detalle"
+          ],
+          "properties": {
+           "senal": {
+            "enum": [
+             "vo2max",
+             "eficiencia",
+             "forma_fisica"
+            ]
+           },
+           "voto": {
+            "enum": [
+             -1,
+             0,
+             1
+            ]
+           },
+           "detalle": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
       }
      }
     }

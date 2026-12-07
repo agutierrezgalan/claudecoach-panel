@@ -15,12 +15,12 @@ class PresentersTest {
     @Test
     fun readinessShowsScoreLevelAndWhy() {
         val r = Presenters.readiness(m.preparacion)
-        assertEquals(Nivel.NARANJA, r.nivel)
-        assertEquals("41", r.score)
-        assertEquals("Naranja · cansado", r.title)
-        assertEquals("Recorta un 20-30 % el volumen de fuerza.", r.advice)
-        assertEquals(4, r.reasons.size)
-        assertTrue(r.reasons.first().startsWith("−20 · HRV"))
+        assertEquals(Nivel.ROJO, r.nivel)
+        assertEquals("25", r.score)
+        assertEquals("Rojo · recupera", r.title)
+        assertEquals("Descanso o muy suave; coméntalo con tu entrenador.", r.advice)
+        assertEquals(5, r.reasons.size)
+        assertTrue(r.reasons.first().startsWith("−25 · HRV"))
     }
 
     @Test

@@ -5,6 +5,7 @@ import coach.data.Estado
 import coach.data.Metricas
 import coach.presentation.AcwrRow
 import coach.presentation.AlertItem
+import coach.presentation.BudgetView
 import coach.presentation.CompositionView
 import coach.presentation.MuscleRow
 import coach.presentation.MuscleStatus
@@ -14,71 +15,97 @@ import coach.presentation.ReadinessView
 import coach.presentation.Tone
 import coach.presentation.es
 import coach.presentation.weekLabel
+import kotlinx.browser.window
 import org.w3c.dom.HTMLElement
+import org.w3c.dom.events.Event
 import kotlin.math.abs
 
 // Cada sección: modelo de vista -> DOM. Sin lógica de negocio (eso vive en Presenters).
 
-private fun Tone.css(): String = when (this) {
-    Tone.GOOD -> "t-good"
-    Tone.WARN -> "t-warn"
-    Tone.BAD -> "t-bad"
-    Tone.MUTED -> "muted"
-}
-
 fun renderHeader(fecha: String, semana: String, estado: Map<String, Estado>) {
-    required<HTMLElement>("subtitle").textContent = "${dayLabel(fecha)} · semana ${weekLabel(semana)}"
-    val chips = required<HTMLElement>("sync")
-    chips.clear()
+    required<HTMLElement>("subtitle").textContent = "${dayLabel(fecha)} · ${weekLabel(semana)}"
+    val sync = required<HTMLElement>("sync")
+    sync.clear()
     for ((src, name) in listOf("garmin" to "Garmin", "hevy" to "Hevy")) {
         val s = estado[src]
-        val chip = el("span", "chip")
-        chip.add(el("span", "dot " + when { s == null -> "warn"; s.ok -> "good"; else -> "bad" }))
-        chip.add(el("span", null, when {
+        val ok = s?.ok == true
+        val item = el("span")
+        item.add(el("i", if (ok) "dot" else "dot off"))
+        item.add(el("span", null, name + if (ok) "" else " sin sincronizar"))
+        item.setAttribute("title", when {
             s == null -> "$name: sin datos"
-            s.ok -> "$name ✓ ${s.ultimaOk.orEmpty()}"
-            else -> "$name ✗ (último OK ${s.ultimaOk ?: "nunca"})"
-        }))
-        chips.add(chip)
+            ok -> "$name: última sincronización ${s.ultimaOk.orEmpty()}"
+            else -> "$name: falló (último OK ${s.ultimaOk ?: "nunca"})"
+        })
+        sync.add(item)
     }
 }
 
-fun renderReadiness(r: ReadinessView) {
+fun renderReadiness(r: ReadinessView, budget: BudgetView?, animate: Boolean) {
     required<HTMLElement>("r-score").textContent = r.score
     required<HTMLElement>("r-title").textContent = r.title
     required<HTMLElement>("r-advice").textContent = r.advice
-    val ul = required<HTMLElement>("r-reasons")
+    renderBudget(required("r-budget"), budget, animate)
+    val ul = required<HTMLElement>("r-signals")
     ul.clear()
-    r.reasons.forEach { ul.add(el("li", null, it)) }
-    if (r.reasons.isEmpty() && r.nivel != null) ul.add(el("li", null, "Todas las señales en orden"))
+    if (budget == null) {
+        // Payload antiguo sin componentes: solo los motivos
+        r.reasons.forEach { ul.add(listRow(it, leading = Icon.ALERT, tone = Tone.WARN)) }
+        if (r.reasons.isEmpty()) ul.add(listRow(if (r.nivel != null) "Todas las señales en orden" else r.advice,
+            leading = if (r.nivel != null) Icon.CHECK else Icon.INFO, tone = if (r.nivel != null) Tone.GOOD else Tone.MUTED))
+        return
+    }
+    for (part in budget.parts.filter { it.key != "sin_dato" }.sortedBy { it.kept - it.max }) {
+        val li = listRow(part.label, part.value, part.detail, valueTone = if (part.tone == Tone.GOOD) Tone.GOOD else part.tone)
+        val row = li.firstElementChild as HTMLElement
+        row.classList.add("sig")
+        row.classList.add(when (part.tone) { Tone.GOOD -> "good"; Tone.WARN -> "warn"; else -> "bad" })
+        val meter = el("span", "meter")
+        meter.setAttribute("aria-hidden", "true")
+        val fill = meter.add(el("i")) as HTMLElement
+        fill.css("width", "${part.kept * 100.0 / part.max}%")
+        (row.firstElementChild as HTMLElement).add(meter)
+        ul.add(li)
+    }
+}
+
+/** La firma del panel: 100 puntos repartidos por señal; cada bloque conserva lo que no resta. */
+private fun renderBudget(host: HTMLElement, b: BudgetView?, animate: Boolean) {
+    host.clear()
+    host.hidden = b == null
+    required<HTMLElement>("r-budget-key").hidden = b == null
+    if (b == null) return
+    host.setAttribute("role", "img")
+    host.setAttribute("aria-label", b.parts.joinToString("; ") { "${it.label}: ${it.kept} de ${it.max}" })
+    if (animate) host.classList.add("init")
+    for (part in b.parts) {
+        val blk = el("button", if (part.key == "sin_dato") "blk none" else "blk")
+        blk.setAttribute("type", "button")
+        blk.setAttribute("tabindex", "-1")
+        blk.css("flex", "${part.max} 1 0")
+        val fill = blk.add(el("span", "fill")) as HTMLElement
+        fill.css("width", "${part.kept * 100.0 / part.max}%")
+        val lines = listOf(part.label, "${part.kept} de ${part.max} puntos" + if (part.kept < part.max) " (${part.value})" else "")
+        val show: (Event) -> Unit = { _ ->
+            val box = blk.getBoundingClientRect()
+            Tip.show(box.left + box.width / 2, box.top, lines)
+        }
+        blk.addEventListener("pointerdown", show)
+        blk.addEventListener("pointerenter", show)
+        blk.addEventListener("pointerleave", { _: Event -> Tip.hide() })
+        host.add(blk)
+    }
+    if (animate) window.requestAnimationFrame { window.requestAnimationFrame { host.classList.remove("init") } }
 }
 
 fun renderAlerts(items: List<AlertItem>) {
     val ul = required<HTMLElement>("alerts")
     ul.clear()
     if (items.isEmpty()) {
-        val li = el("li")
-        li.add(el("span", "ico", "✓"))
-        li.add(el("span", "t-good", "Todo en orden esta semana"))
-        ul.add(li)
+        ul.add(listRow("Todo en orden esta semana", leading = Icon.CHECK, tone = Tone.GOOD))
         return
     }
-    for (a in items) {
-        val li = el("li")
-        li.add(el("span", "ico " + a.tone.css(), if (a.tone == Tone.MUTED) "i" else "!"))
-        li.add(el("span", null, a.text))
-        ul.add(li)
-    }
-}
-
-private fun tile(label: String, value: String, unit: String, sub: String?, tone: Tone? = null): HTMLElement {
-    val t = el("div", "tile")
-    t.add(el("div", "lbl", label))
-    val v = el("div", "val", value)
-    if (unit.isNotEmpty() && value != "—") v.add(el("small", null, unit))
-    t.add(v)
-    if (sub != null) t.add(el("div", "sub " + (tone?.css() ?: ""), sub))
-    return t
+    for (a in items) ul.add(listRow(a.text, leading = a.tone.icon(), tone = a.tone))
 }
 
 fun renderTiles(m: Metricas) {
@@ -86,30 +113,31 @@ fun renderTiles(m: Metricas) {
     host.clear()
     val r = m.recuperacion
     val sl = r.sueno
-    host.add(tile("Sueño 7 días", sl.h7.es(), " h",
-        sl.h28?.let { "28 d: ${it.es()} h · ${sl.nochesCortas} noches <7 h" },
-        if (sl.h7 != null && sl.h7 < 7) Tone.WARN else null))
+    host.add(listRow("Sueño · 7 días", sl.h7.es(), sl.h28?.let { "28 días: ${it.es()} h · ${sl.nochesCortas} noches por debajo de 7 h" },
+        unit = " h", valueTone = if (sl.h7 != null && sl.h7 < 7) Tone.WARN else null))
     val lo = r.hrv.base?.getOrNull(0)
     val hi = r.hrv.base?.getOrNull(1)
     val hrvLow = r.hrv.m7 != null && lo != null && r.hrv.m7 < lo
-    host.add(tile("HRV 7 días", r.hrv.m7.es(), " ms",
-        lo?.let { "Base ${it.es()}-${hi.es()}${if (hrvLow) " · por debajo" else ""}" },
-        if (hrvLow) Tone.WARN else null))
+    host.add(listRow("HRV · 7 días", r.hrv.m7.es(), lo?.let { "Rango base ${it.es()}-${hi.es()}" + if (hrvLow) " · por debajo" else "" },
+        unit = " ms", valueTone = if (hrvLow) Tone.WARN else null))
     val fc = r.fcReposo
     val rhrUp = fc.m7 != null && fc.m28 != null && fc.m7 - fc.m28 >= 3
-    host.add(tile("FC reposo 7 días", fc.m7.es(), " ppm", fc.m28?.let { "28 d: ${it.es()}" }, if (rhrUp) Tone.WARN else null))
+    host.add(listRow("FC en reposo · 7 días", fc.m7.es(), fc.m28?.let { "28 días: ${it.es()} ppm" }, unit = " ppm",
+        valueTone = if (rhrUp) Tone.WARN else null))
     val runs = m.carrera.semanas
     if (runs.size >= 2) {
         val cur = runs.last()
-        host.add(tile("Km esta semana", cur.km.es(), " km", "${cur.salidas} salidas · semana pasada ${runs[runs.size - 2].km.es()} km"))
+        host.add(listRow("Carrera", cur.km.es(), "${cur.salidas} salidas · semana pasada ${runs[runs.size - 2].km.es()} km", unit = " km"))
     }
     val wk = m.fuerza.semanas
     if (wk.size >= 2) {
         val cur = wk.last()
-        host.add(tile("Series esta semana", cur.series.toString(), "", "${cur.sesiones} sesiones · semana pasada ${wk[wk.size - 2].series}"))
+        host.add(listRow("Series de fuerza", cur.series.toString(), "${cur.sesiones} sesiones · semana pasada ${wk[wk.size - 2].series}"))
     }
     val w = Presenters.weightTile(m.composicion)
-    host.add(tile(w.label, w.value, w.unit, w.sub, w.tone))
+    host.add(listRow(w.label, w.value, w.sub, unit = w.unit, valueTone = null, tone = null).also { li ->
+        if (w.tone != null) (li.querySelector(".row-sub") as? HTMLElement)?.classList?.add(w.tone.css())
+    })
 }
 
 fun renderMuscles(rows: List<MuscleRow>, unmapped: Collection<String>) {
@@ -131,13 +159,18 @@ fun renderMuscles(rows: List<MuscleRow>, unmapped: Collection<String>) {
         bar.css("width", "${r.sets / max * 100}%")
         track.add(bar)
         row.add(track)
-        val value = el("div", "mval", r.sets.es())
+        val value = el("div", "mval")
+        value.add(el("span", null, r.sets.es()))
         when (r.status) {
-            MuscleStatus.LOW -> value.add(el("span", "st t-warn", "↓ bajo"))
-            MuscleStatus.HIGH -> value.add(el("span", "st t-warn", "↑ alto"))
-            MuscleStatus.OK -> value.add(el("span", "st t-good", "✓"))
+            MuscleStatus.LOW -> value.add(icon(Icon.DOWN, "ico t-warn")).also { value.setAttribute("title", "Por debajo del objetivo") }
+            MuscleStatus.HIGH -> value.add(icon(Icon.UP, "ico t-warn")).also { value.setAttribute("title", "Por encima del objetivo") }
+            MuscleStatus.OK -> value.add(icon(Icon.CHECK, "ico t-good")).also { value.setAttribute("title", "Dentro del objetivo") }
             MuscleStatus.NONE -> Unit
         }
+        value.setAttribute("aria-label", r.sets.es() + when (r.status) {
+            MuscleStatus.LOW -> " series, bajo"; MuscleStatus.HIGH -> " series, alto"; MuscleStatus.OK -> " series, en objetivo"
+            MuscleStatus.NONE -> " series"
+        })
         row.add(value)
         host.add(row)
     }
@@ -162,8 +195,11 @@ fun renderE1rm(m: Metricas) {
         row.add(ex)
         row.add(sparkline(weeks.map { e.porSemana[it] }))
         val c = e.cambio
-        val arrow = when { c == null -> ""; c > 0 -> "▲ "; c < 0 -> "▼ "; else -> "" }
-        row.add(el("div", "chg " + Presenters.changeTone(c).css(), if (c == null) "—" else arrow + abs(c).es(1, " %")))
+        val chg = el("div", "chg " + Presenters.changeTone(c).css())
+        when { c == null -> Unit; c > 0 -> chg.add(icon(Icon.UP)); c < 0 -> chg.add(icon(Icon.DOWN)) }
+        chg.add(el("span", null, if (c == null) "—" else abs(c).es(1, " %")))
+        chg.setAttribute("aria-label", if (c == null) "sin cambio calculable" else "cambio ${c.es(1)} %")
+        row.add(chg)
         host.add(row)
     }
 }
@@ -291,7 +327,7 @@ fun renderRecovery(days: List<Dia>) {
     host.add(table(listOf("Día", "Sueño h", "HRV", "FC rep.", "BB máx", "Peso", "Km", "Gym"),
         days.reversed().map {
             listOf(shortDayLabel(it.d), it.sueno.es(2), it.hrv.es(), it.fcr.es(), it.bb.es(), it.peso.es(2), it.km.es(),
-                if ((it.gym ?: 0) > 0) "✓" else "")
+                if ((it.gym ?: 0) > 0) "sí" else "")
         }, setOf(1, 2, 3, 4, 5, 6)))
 }
 
@@ -303,10 +339,5 @@ private val FRESH_NAMES = mapOf(
 fun renderFresh(frescura: Map<String, String?>) {
     val ul = required<HTMLElement>("fresh")
     ul.clear()
-    for ((k, v) in frescura) {
-        val li = el("li")
-        li.add(el("span", "muted", FRESH_NAMES[k] ?: k))
-        li.add(el("span", null, if (v != null) dayLabel(v) else "—"))
-        ul.add(li)
-    }
+    for ((k, v) in frescura) ul.add(listRow(FRESH_NAMES[k] ?: k, if (v != null) dayLabel(v) else "—"))
 }

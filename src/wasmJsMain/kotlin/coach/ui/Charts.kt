@@ -11,6 +11,7 @@ import org.w3c.dom.events.MouseEvent
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 // Gráficos SVG propios: una serie por gráfico, rejilla tenue, tooltip al tocar/pasar.
 
@@ -53,8 +54,8 @@ fun lineChart(
 ) = lineChart(host, days, Dia::d, value, unit, label, decimals, bandLo, bandHi, connectGaps)
 
 /** Serie de puntos (fecha, valor) a intervalos regulares, p. ej. mediciones InBody. */
-fun pointsChart(host: HTMLElement, points: List<Pair<String, Double>>, unit: String, label: String) =
-    lineChart(host, points, { it.first }, { it.second }, unit, label, connectGaps = true)
+fun pointsChart(host: HTMLElement, points: List<Pair<String, Double>>, unit: String, label: String, decimals: Int = 1) =
+    lineChart(host, points, { it.first }, { it.second }, unit, label, decimals = decimals, connectGaps = true)
 
 private fun <T> lineChart(
     host: HTMLElement,
@@ -88,7 +89,7 @@ private fun <T> lineChart(
     val ax = svg("g", mapOf("class" to "axis"), s)
     for (tv in listOf(lo + pad, (lo + hi) / 2, hi - pad)) {
         svg("line", mapOf("class" to "gridline", "x1" to l, "x2" to w - r, "y1" to y(tv), "y2" to y(tv)), ax)
-        svg("text", mapOf("x" to l - 6, "y" to y(tv) + 4, "text-anchor" to "end"), ax, tv.es(1))
+        svg("text", mapOf("x" to l - 6, "y" to y(tv) + 4, "text-anchor" to "end"), ax, tv.es(decimals))
     }
     for (i in listOf(0, (n - 1) / 2, n - 1)) {
         val anchor = when (i) { 0 -> "start"; n - 1 -> "end"; else -> "middle" }
@@ -115,7 +116,9 @@ private fun <T> lineChart(
     }
     svg("path", mapOf("class" to "series", "d" to path.toString()), s)
     val present = pts.map { it.i }.toSet()
-    for (p in pts) if (connectGaps || ((p.i - 1) !in present && (p.i + 1) !in present)) {
+    // Con muchos puntos, solo el último lleva marca (si no, la línea parece punteada).
+    val dense = pts.size > 24
+    for (p in pts) if ((connectGaps && (!dense || p === pts.last())) || ((p.i - 1) !in present && (p.i + 1) !in present)) {
         svg("circle", mapOf("class" to "pt", "cx" to x(p.i), "cy" to y(p.y), "r" to 3), s)
     }
     val cross = svg("line", mapOf("class" to "cross", "y1" to t, "y2" to h - b, "visibility" to "hidden"), s)
@@ -216,4 +219,76 @@ fun table(headers: List<String>, rows: List<List<String>>, numeric: Set<Int>): E
 
 fun onScrollHideTip() {
     document.addEventListener("scroll", { _: Event -> Tip.hide() })
+}
+
+/** Serie de un gráfico de varias líneas: clase CSS (color fijo por entidad) y valores alineados con las fechas. */
+class LineSeries(val name: String, val cls: String, val values: List<Double>)
+
+/** Varias series en el MISMO eje (mismas unidades), con leyenda aparte, valor final rotulado y cruz con tooltip. */
+fun multiLineChart(host: HTMLElement, dates: List<String>, series: List<LineSeries>, label: String, tip: (Int) -> List<String>) {
+    host.clear()
+    val n = dates.size
+    if (n < 2 || series.isEmpty()) {
+        host.add(el("div", "empty", "Aún no hay datos suficientes"))
+        return
+    }
+    val w = 340.0; val h = 170.0; val l = 30.0; val r = 30.0; val t = 10.0; val b = 20.0
+    val all = series.flatMap { it.values }
+    val lo = minOf(0.0, all.min())
+    val hi = maxOf(1.0, all.max()) * 1.08
+    fun x(i: Int) = l + i.toDouble() / (n - 1) * (w - l - r)
+    fun y(v: Double) = t + (1 - (v - lo) / (hi - lo)) * (h - t - b)
+    val s = svg("svg", mapOf("viewBox" to "0 0 $w $h", "role" to "img", "aria-label" to label))
+    val ax = svg("g", mapOf("class" to "axis"), s)
+    val step = niceStep((hi - lo) / 3)
+    var tv = kotlin.math.ceil(lo / step) * step
+    while (tv <= hi) {
+        svg("line", mapOf("class" to if (tv == 0.0) "baseline" else "gridline", "x1" to l, "x2" to w - r, "y1" to y(tv), "y2" to y(tv)), ax)
+        svg("text", mapOf("x" to l - 6, "y" to y(tv) + 4, "text-anchor" to "end"), ax, tv.es(0))
+        tv += step
+    }
+    for (i in listOf(0, (n - 1) / 2, n - 1)) {
+        val anchor = when (i) { 0 -> "start"; n - 1 -> "end"; else -> "middle" }
+        svg("text", mapOf("x" to x(i), "y" to h - 4, "text-anchor" to anchor), ax, shortDayLabel(dates[i]))
+    }
+    for (se in series) {
+        val d = se.values.mapIndexed { i, v -> (if (i == 0) "M" else "L") + "${x(i)} ${y(v)}" }.joinToString("")
+        svg("path", mapOf("class" to "series ${se.cls}", "d" to d), s)
+        svg("circle", mapOf("class" to "pt ${se.cls}", "cx" to x(n - 1), "cy" to y(se.values.last()), "r" to 4), s)
+    }
+    // Valor final rotulado; si las dos líneas acaban juntas, solo la leyenda y el tooltip
+    val ends = series.map { y(it.values.last()) }
+    if (ends.size < 2 || abs(ends[0] - ends[1]) >= 12) {
+        series.forEachIndexed { k, se ->
+            svg("text", mapOf("class" to "end-lbl", "x" to x(n - 1) + 7, "y" to ends[k] + 4), s, se.values.last().es(0))
+        }
+    }
+    val cross = svg("line", mapOf("class" to "cross", "y1" to t, "y2" to h - b, "visibility" to "hidden"), s)
+    val hots = series.map { svg("circle", mapOf("class" to "hot ${it.cls}", "r" to 5, "visibility" to "hidden"), s) }
+    val hit = svg("rect", mapOf("x" to l, "y" to 0, "width" to w - l - r, "height" to h, "fill" to "transparent"), s)
+    val move: (Event) -> Unit = { ev ->
+        val box = s.getBoundingClientRect()
+        val sx = (ev.clientX() - box.left) / box.width * w
+        val i = ((sx - l) / (w - l - r) * (n - 1)).let { kotlin.math.round(it).toInt() }.coerceIn(0, n - 1)
+        cross.setAttribute("x1", "${x(i)}"); cross.setAttribute("x2", "${x(i)}"); cross.setAttribute("visibility", "visible")
+        series.forEachIndexed { k, se ->
+            hots[k].setAttribute("cx", "${x(i)}"); hots[k].setAttribute("cy", "${y(se.values[i])}")
+            hots[k].setAttribute("visibility", "visible")
+        }
+        val top = series.minOf { y(it.values[i]) }
+        Tip.show(box.left + x(i) / w * box.width, box.top + top / h * box.height, tip(i))
+    }
+    hit.addEventListener("pointermove", move)
+    hit.addEventListener("pointerdown", move)
+    hit.addEventListener("pointerleave", { _: Event ->
+        cross.setAttribute("visibility", "hidden"); hots.forEach { it.setAttribute("visibility", "hidden") }; Tip.hide()
+    })
+    host.add(s)
+}
+
+private fun niceStep(raw: Double): Double {
+    if (raw <= 0) return 1.0
+    val mag = 10.0.pow(kotlin.math.floor(kotlin.math.log10(raw)))
+    val f = raw / mag
+    return mag * when { f <= 1 -> 1.0; f <= 2 -> 2.0; f <= 5 -> 5.0; else -> 10.0 }
 }

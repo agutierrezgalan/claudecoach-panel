@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T15:00:00Z",
+  "title": "Design System: ClaudeCoach · panel",
+  "extensions": {
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(.23, 1, .32, 1)", "purpose": "Entradas y respuesta a gestos (pestañas 220 ms, presupuesto 520 ms la primera vez)." },
+      { "name": "ease-in-out", "value": "cubic-bezier(.77, 0, .175, 1)", "purpose": "Movimientos en pantalla de un sitio a otro." },
+      { "name": "press", "value": "scale(.97) en 160 ms", "purpose": "Respuesta táctil de botones y pestañas (.94)." }
+    ],
+    "breakpoints": [
+      { "name": "two-up", "value": "620px" },
+      { "name": "hero-rounded", "value": "752px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Fila de lista agrupada",
+      "kind": "card",
+      "refersTo": "list-group",
+      "description": "Etiqueta, subtítulo y valor a la derecha; separador con sangría de 16 px.",
+      "html": "<ul class=\"ds-group\"><li><div class=\"ds-row\"><div><div>Sueño · 7 días</div><div class=\"ds-sub\">28 días: 7,3 h</div></div><div class=\"ds-val\">6,5 <small>h</small></div></div></li></ul>",
+      "css": ".ds-group { list-style: none; margin: 0; padding: 0 16px; background: var(--surface, #fff); border: 1px solid var(--line, #e1e6ec); border-radius: 14px; } .ds-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 15px; } .ds-sub { font-size: 13px; color: var(--text-2, #5b6775); } .ds-val { font-weight: 650; font-variant-numeric: tabular-nums; } .ds-val small { font-weight: 400; color: var(--text-2, #5b6775); margin-left: 3px; }"
+    },
+    {
+      "name": "Pastilla de estado",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Icono + palabra junto al título del grupo; el color nunca va solo.",
+      "html": "<span class=\"ds-pill\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z\"/></svg>Carga alta</span>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2, #eef1f5); color: #8a5a00; font-size: 13px; font-weight: 600; }"
+    },
+    {
+      "name": "Pestaña",
+      "kind": "nav",
+      "refersTo": "tab-selected",
+      "description": "Barra inferior iOS: icono de trazo + nombre; la activa toma el color del nivel.",
+      "html": "<button class=\"ds-tab\" aria-selected=\"true\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><path d=\"M4 16a8 8 0 0 1 16 0M12 16l4-5M4 19h16\"/></svg>Hoy</button>",
+      "css": ".ds-tab { display: grid; justify-items: center; gap: 2px; border: 0; background: none; color: #5b6775; font-size: 11px; font-weight: 500; transition: transform 160ms cubic-bezier(.23,1,.32,1); } .ds-tab[aria-selected=true] { color: #b3261e; } .ds-tab:active { transform: scale(.94); } .ds-tab:focus-visible { outline: 2px solid #b3261e; outline-offset: 2px; border-radius: 6px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La placa del día",
+    "overview": "El color de los discos de competición solo significa el nivel de hoy; todo lo demás es suelo pizarra y listas agrupadas de iOS.",
+    "keyCharacteristics": ["Veredicto primero", "Color de nivel a sangre en Hoy", "Series con color fijo por entidad", "Fuente del sistema, cifras tabulares"],
+    "rules": [
+      { "name": "La regla de la placa única", "body": "El color del nivel solo significa cómo estás hoy.", "section": "colors" },
+      { "name": "La regla del color que no va solo", "body": "Bueno/aviso/malo siempre con icono o texto.", "section": "colors" }
+    ],
+    "dos": ["Abrir con el veredicto", "Animaciones ease-out por debajo de 300 ms"],
+    "donts": ["Color del nivel en series", "Glifos o emojis como iconos", "Dos ejes Y"]
+  }
+}

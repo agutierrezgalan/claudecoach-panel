@@ -789,7 +789,9 @@
     "horas_media_28d": 7.25,
     "noches_menos_7h_7d": 7,
     "puntuacion_media_7d": 75.0,
-    "puntuacion_media_28d": 75.0
+    "puntuacion_media_28d": 75.0,
+    "horas_3d": 6.5,
+    "horas_ultima": 6.5
    },
    "hrv": {
     "media_7d": 50.0,
@@ -798,13 +800,23 @@
      56.0,
      70.0
     ],
-    "estado_garmin": "UNBALANCED"
+    "estado_garmin": "UNBALANCED",
+    "ln_7d": 3.912,
+    "ln_base": 4.127,
+    "ln_sd_base": 0.0,
+    "noches_base": 23,
+    "z_7d": -7.17,
+    "cv_7d": 0.0
    },
    "fc_reposo": {
     "media_7d": 52.0,
-    "media_28d": 48.25
+    "media_28d": 48.25,
+    "media_3d": 52.0,
+    "media_base": 47.0,
+    "dias_base": 23
    },
-   "body_battery_max_media_7d": 80.0
+   "body_battery_max_media_7d": 80.0,
+   "body_battery_ultimo": 80.0
   },
   "composicion": {
    "inbody": {
@@ -1063,32 +1075,628 @@
    "sueno_objetivo_h": 7.5,
    "body_battery_min": 50
   },
+  "rendimiento": {
+   "fc_max": 170.0,
+   "carga": {
+    "metodo": "TRIMP de Edwards por zonas de FC · Banister (42/7 días) · ratio agudo:crónico exponencial · Foster",
+    "forma_fisica": 28.9,
+    "fatiga": 55.0,
+    "frescura": -15.1,
+    "forma_fisica_hace_28d": 8.5,
+    "acwr": 1.29,
+    "monotonia": 1.07,
+    "tension": 447,
+    "trimp_7d": 417,
+    "estado": "alta",
+    "motivos": [
+     "Frescura -15 (-52 % de tu forma): fatiga acumulada"
+    ],
+    "serie": [
+     {
+      "fecha": "2026-10-16",
+      "trimp": 0,
+      "forma_fisica": 0.0,
+      "fatiga": 0.0,
+      "frescura": 0.0
+     },
+     {
+      "fecha": "2026-10-17",
+      "trimp": 0,
+      "forma_fisica": 0.0,
+      "fatiga": 0.0,
+      "frescura": 0.0
+     },
+     {
+      "fecha": "2026-10-18",
+      "trimp": 0,
+      "forma_fisica": 0.0,
+      "fatiga": 0.0,
+      "frescura": 0.0
+     },
+     {
+      "fecha": "2026-10-19",
+      "trimp": 0,
+      "forma_fisica": 0.0,
+      "fatiga": 0.0,
+      "frescura": 0.0
+     },
+     {
+      "fecha": "2026-10-20",
+      "trimp": 0,
+      "forma_fisica": 0.0,
+      "fatiga": 0.0,
+      "frescura": 0.0
+     },
+     {
+      "fecha": "2026-10-21",
+      "trimp": 0,
+      "forma_fisica": 0.0,
+      "fatiga": 0.0,
+      "frescura": 0.0
+     },
+     {
+      "fecha": "2026-10-22",
+      "trimp": 0,
+      "forma_fisica": 0.0,
+      "fatiga": 0.0,
+      "frescura": 0.0
+     },
+     {
+      "fecha": "2026-10-23",
+      "trimp": 76,
+      "forma_fisica": 1.8,
+      "fatiga": 10.8,
+      "frescura": -9.0
+     },
+     {
+      "fecha": "2026-10-24",
+      "trimp": 0,
+      "forma_fisica": 1.8,
+      "fatiga": 9.3,
+      "frescura": -7.5
+     },
+     {
+      "fecha": "2026-10-25",
+      "trimp": 90,
+      "forma_fisica": 3.9,
+      "fatiga": 20.8,
+      "frescura": -17.0
+     },
+     {
+      "fecha": "2026-10-26",
+      "trimp": 0,
+      "forma_fisica": 3.8,
+      "fatiga": 17.9,
+      "frescura": -14.1
+     },
+     {
+      "fecha": "2026-10-27",
+      "trimp": 128,
+      "forma_fisica": 6.7,
+      "fatiga": 33.5,
+      "frescura": -26.8
+     },
+     {
+      "fecha": "2026-10-28",
+      "trimp": 0,
+      "forma_fisica": 6.6,
+      "fatiga": 28.7,
+      "frescura": -22.2
+     },
+     {
+      "fecha": "2026-10-29",
+      "trimp": 90,
+      "forma_fisica": 8.5,
+      "fatiga": 37.4,
+      "frescura": -28.9
+     },
+     {
+      "fecha": "2026-10-30",
+      "trimp": 0,
+      "forma_fisica": 8.3,
+      "fatiga": 32.1,
+      "frescura": -23.8
+     },
+     {
+      "fecha": "2026-10-31",
+      "trimp": 74,
+      "forma_fisica": 9.9,
+      "fatiga": 38.1,
+      "frescura": -28.2
+     },
+     {
+      "fecha": "2026-11-01",
+      "trimp": 0,
+      "forma_fisica": 9.7,
+      "fatiga": 32.7,
+      "frescura": -23.0
+     },
+     {
+      "fecha": "2026-11-02",
+      "trimp": 142,
+      "forma_fisica": 12.8,
+      "fatiga": 48.2,
+      "frescura": -35.4
+     },
+     {
+      "fecha": "2026-11-03",
+      "trimp": 0,
+      "forma_fisica": 12.5,
+      "fatiga": 41.3,
+      "frescura": -28.8
+     },
+     {
+      "fecha": "2026-11-04",
+      "trimp": 74,
+      "forma_fisica": 14.0,
+      "fatiga": 46.0,
+      "frescura": -32.0
+     },
+     {
+      "fecha": "2026-11-05",
+      "trimp": 0,
+      "forma_fisica": 13.6,
+      "fatiga": 39.4,
+      "frescura": -25.8
+     },
+     {
+      "fecha": "2026-11-06",
+      "trimp": 88,
+      "forma_fisica": 15.4,
+      "fatiga": 46.4,
+      "frescura": -31.0
+     },
+     {
+      "fecha": "2026-11-07",
+      "trimp": 0,
+      "forma_fisica": 15.0,
+      "fatiga": 39.8,
+      "frescura": -24.7
+     },
+     {
+      "fecha": "2026-11-08",
+      "trimp": 126,
+      "forma_fisica": 17.7,
+      "fatiga": 52.0,
+      "frescura": -34.3
+     },
+     {
+      "fecha": "2026-11-09",
+      "trimp": 0,
+      "forma_fisica": 17.3,
+      "fatiga": 44.6,
+      "frescura": -27.3
+     },
+     {
+      "fecha": "2026-11-10",
+      "trimp": 88,
+      "forma_fisica": 18.9,
+      "fatiga": 50.7,
+      "frescura": -31.8
+     },
+     {
+      "fecha": "2026-11-11",
+      "trimp": 0,
+      "forma_fisica": 18.5,
+      "fatiga": 43.5,
+      "frescura": -25.0
+     },
+     {
+      "fecha": "2026-11-12",
+      "trimp": 72,
+      "forma_fisica": 19.8,
+      "fatiga": 47.6,
+      "frescura": -27.8
+     },
+     {
+      "fecha": "2026-11-13",
+      "trimp": 0,
+      "forma_fisica": 19.3,
+      "fatiga": 40.8,
+      "frescura": -21.5
+     },
+     {
+      "fecha": "2026-11-14",
+      "trimp": 140,
+      "forma_fisica": 22.2,
+      "fatiga": 54.9,
+      "frescura": -32.8
+     },
+     {
+      "fecha": "2026-11-15",
+      "trimp": 0,
+      "forma_fisica": 21.6,
+      "fatiga": 47.1,
+      "frescura": -25.4
+     },
+     {
+      "fecha": "2026-11-16",
+      "trimp": 72,
+      "forma_fisica": 22.8,
+      "fatiga": 50.6,
+      "frescura": -27.8
+     },
+     {
+      "fecha": "2026-11-17",
+      "trimp": 0,
+      "forma_fisica": 22.3,
+      "fatiga": 43.4,
+      "frescura": -21.1
+     },
+     {
+      "fecha": "2026-11-18",
+      "trimp": 86,
+      "forma_fisica": 23.8,
+      "fatiga": 49.5,
+      "frescura": -25.7
+     },
+     {
+      "fecha": "2026-11-19",
+      "trimp": 0,
+      "forma_fisica": 23.2,
+      "fatiga": 42.4,
+      "frescura": -19.2
+     },
+     {
+      "fecha": "2026-11-20",
+      "trimp": 124,
+      "forma_fisica": 25.6,
+      "fatiga": 54.0,
+      "frescura": -28.4
+     },
+     {
+      "fecha": "2026-11-21",
+      "trimp": 0,
+      "forma_fisica": 25.0,
+      "fatiga": 46.3,
+      "frescura": -21.3
+     },
+     {
+      "fecha": "2026-11-22",
+      "trimp": 86,
+      "forma_fisica": 26.5,
+      "fatiga": 51.9,
+      "frescura": -25.5
+     },
+     {
+      "fecha": "2026-11-23",
+      "trimp": 0,
+      "forma_fisica": 25.8,
+      "fatiga": 44.5,
+      "frescura": -18.7
+     },
+     {
+      "fecha": "2026-11-24",
+      "trimp": 70,
+      "forma_fisica": 26.9,
+      "fatiga": 48.2,
+      "frescura": -21.3
+     },
+     {
+      "fecha": "2026-11-25",
+      "trimp": 0,
+      "forma_fisica": 26.2,
+      "fatiga": 41.3,
+      "frescura": -15.1
+     },
+     {
+      "fecha": "2026-11-26",
+      "trimp": 138,
+      "forma_fisica": 28.9,
+      "fatiga": 55.0,
+      "frescura": -26.2
+     }
+    ],
+    "historia_dias": 35
+   },
+   "intensidad": {
+    "dias": 28,
+    "minutos": 618,
+    "baja_pct": 90,
+    "umbral_pct": 8,
+    "alta_pct": 2,
+    "modelo": "piramidal",
+    "indice_polarizacion": 1.35
+   },
+   "vo2max": {
+    "actual": 53.0,
+    "fecha": "2026-11-26",
+    "cambio_28d": 0.7,
+    "cambio_90d": 2.3,
+    "tendencia_mes": 0.75,
+    "serie": [
+     {
+      "fecha": "2026-08-02",
+      "valor": 50.1
+     },
+     {
+      "fecha": "2026-08-06",
+      "valor": 50.2
+     },
+     {
+      "fecha": "2026-08-10",
+      "valor": 50.3
+     },
+     {
+      "fecha": "2026-08-14",
+      "valor": 50.4
+     },
+     {
+      "fecha": "2026-08-18",
+      "valor": 50.5
+     },
+     {
+      "fecha": "2026-08-22",
+      "valor": 50.6
+     },
+     {
+      "fecha": "2026-08-26",
+      "valor": 50.7
+     },
+     {
+      "fecha": "2026-08-30",
+      "valor": 50.8
+     },
+     {
+      "fecha": "2026-09-03",
+      "valor": 50.9
+     },
+     {
+      "fecha": "2026-09-07",
+      "valor": 51.0
+     },
+     {
+      "fecha": "2026-09-11",
+      "valor": 51.1
+     },
+     {
+      "fecha": "2026-09-15",
+      "valor": 51.2
+     },
+     {
+      "fecha": "2026-09-19",
+      "valor": 51.3
+     },
+     {
+      "fecha": "2026-09-23",
+      "valor": 51.4
+     },
+     {
+      "fecha": "2026-09-27",
+      "valor": 51.5
+     },
+     {
+      "fecha": "2026-10-01",
+      "valor": 51.6
+     },
+     {
+      "fecha": "2026-10-05",
+      "valor": 51.7
+     },
+     {
+      "fecha": "2026-10-09",
+      "valor": 51.8
+     },
+     {
+      "fecha": "2026-10-13",
+      "valor": 51.9
+     },
+     {
+      "fecha": "2026-10-17",
+      "valor": 52.0
+     },
+     {
+      "fecha": "2026-10-21",
+      "valor": 52.1
+     },
+     {
+      "fecha": "2026-10-25",
+      "valor": 52.2
+     },
+     {
+      "fecha": "2026-10-29",
+      "valor": 52.3
+     },
+     {
+      "fecha": "2026-11-02",
+      "valor": 52.4
+     },
+     {
+      "fecha": "2026-11-06",
+      "valor": 52.5
+     },
+     {
+      "fecha": "2026-11-10",
+      "valor": 52.6
+     },
+     {
+      "fecha": "2026-11-14",
+      "valor": 52.7
+     },
+     {
+      "fecha": "2026-11-18",
+      "valor": 52.8
+     },
+     {
+      "fecha": "2026-11-22",
+      "valor": 52.9
+     },
+     {
+      "fecha": "2026-11-26",
+      "valor": 53.0
+     }
+    ]
+   },
+   "eficiencia": {
+    "metodo": "Factor de eficiencia (Allen y Coggan): m/min por latido en rodajes suaves",
+    "ef_28d": 1.492,
+    "ef_28d_previos": 1.775,
+    "cambio_pct": -16.0,
+    "rodajes_28d": 9,
+    "rodajes_28d_previos": 3,
+    "cadencia_28d": 162,
+    "ratio_vertical_28d": 8.5,
+    "serie": [
+     {
+      "fecha": "2026-10-23",
+      "ef": 1.818
+     },
+     {
+      "fecha": "2026-10-25",
+      "ef": 1.786
+     },
+     {
+      "fecha": "2026-10-29",
+      "ef": 1.722
+     },
+     {
+      "fecha": "2026-10-31",
+      "ef": 1.69
+     },
+     {
+      "fecha": "2026-11-04",
+      "ef": 1.626
+     },
+     {
+      "fecha": "2026-11-06",
+      "ef": 1.594
+     },
+     {
+      "fecha": "2026-11-10",
+      "ef": 1.531
+     },
+     {
+      "fecha": "2026-11-12",
+      "ef": 1.499
+     },
+     {
+      "fecha": "2026-11-16",
+      "ef": 1.435
+     },
+     {
+      "fecha": "2026-11-18",
+      "ef": 1.403
+     },
+     {
+      "fecha": "2026-11-22",
+      "ef": 1.339
+     },
+     {
+      "fecha": "2026-11-24",
+      "ef": 1.307
+     }
+    ]
+   },
+   "predicciones": {
+    "metodo": "Daniels y Gilbert con tu VO2max de Garmin (potencial si entrenas para esa distancia)",
+    "vdot": 53.0,
+    "tiempos": [
+     {
+      "distancia": "5K",
+      "segundos": 1138,
+      "hace_90d_segundos": 1182
+     },
+     {
+      "distancia": "10K",
+      "segundos": 2359,
+      "hace_90d_segundos": 2450
+     },
+     {
+      "distancia": "21K",
+      "segundos": 5221,
+      "hace_90d_segundos": 5426
+     }
+    ],
+    "garmin": null,
+    "nota": "Sin maratón: hacen falta ≥40 km/semana para que la predicción sea fiable"
+   },
+   "progresion": {
+    "veredicto": "estable",
+    "puntos": 0,
+    "senales": [
+     {
+      "senal": "vo2max",
+      "voto": 1,
+      "detalle": "VO2max 53 (+0,7 en 4 semanas)"
+     },
+     {
+      "senal": "eficiencia",
+      "voto": -1,
+      "detalle": "Eficiencia en rodaje -16 % vs las 4 semanas anteriores"
+     }
+    ]
+   }
+  },
   "preparacion": {
-   "puntuacion": 41,
-   "nivel": "naranja",
+   "puntuacion": 25,
+   "nivel": "rojo",
    "motivos": [
     {
      "senal": "hrv",
-     "resta": 20,
-     "detalle": "HRV 7 días 50 ms, por debajo de tu rango base (56-70)"
+     "resta": 25,
+     "detalle": "HRV 7 noches 50 ms: -7,2 DE frente a tus 60 noches previas, por debajo de tu normalidad"
     },
     {
      "senal": "fc_reposo",
-     "resta": 19,
-     "detalle": "FC en reposo 7 días 52 vs 48,2 de media (+3,8)"
+     "resta": 15,
+     "detalle": "FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5)"
+    },
+    {
+     "senal": "carga",
+     "resta": 15,
+     "detalle": "Carga: frescura -15 (-52 % de tu forma física 29), ratio agudo:crónico 1,29"
     },
     {
      "senal": "sueno",
      "resta": 10,
-     "detalle": "Sueño medio 7 días 6,5 h (objetivo 7,5 h)"
+     "detalle": "Sueño 3 últimas noches 6,5 h (objetivo 7,5 h)"
+    },
+    {
+     "senal": "piernas",
+     "resta": 10,
+     "detalle": "Pierna en las últimas 48 h: 12 series (la economía de carrera baja 24-48 h)"
+    }
+   ],
+   "componentes": [
+    {
+     "senal": "hrv",
+     "resta": 25,
+     "max": 25,
+     "detalle": "HRV 7 noches 50 ms: -7,2 DE frente a tus 60 noches previas, por debajo de tu normalidad"
+    },
+    {
+     "senal": "sueno",
+     "resta": 10,
+     "max": 20,
+     "detalle": "Sueño 3 últimas noches 6,5 h (objetivo 7,5 h)"
+    },
+    {
+     "senal": "fc_reposo",
+     "resta": 15,
+     "max": 15,
+     "detalle": "FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5)"
     },
     {
      "senal": "carga",
+     "resta": 15,
+     "max": 20,
+     "detalle": "Carga: frescura -15 (-52 % de tu forma física 29), ratio agudo:crónico 1,29"
+    },
+    {
+     "senal": "body_battery",
+     "resta": 0,
+     "max": 10,
+     "detalle": "Body battery al despertar 80"
+    },
+    {
+     "senal": "piernas",
      "resta": 10,
-     "detalle": "Carga 7/28 días 1,38: alta (>1,3)"
+     "max": 10,
+     "detalle": "Pierna en las últimas 48 h: 12 series (la economía de carrera baja 24-48 h)"
     }
    ],
-   "datos_suficientes": true
+   "datos_suficientes": true,
+   "version": 2
   },
   "alertas": [
    "Sueño medio 7 días 6,5 h (<7 h)",

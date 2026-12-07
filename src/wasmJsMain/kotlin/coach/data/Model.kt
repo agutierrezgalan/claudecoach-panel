@@ -38,6 +38,8 @@ data class Metricas(
     val umbrales: Umbrales = Umbrales(),
     val preparacion: Preparacion = Preparacion(),
     val alertas: List<String> = emptyList(),
+    /** Rendimiento de carrera (aditivo en el contrato v2: los payloads antiguos no lo traen). */
+    val rendimiento: Rendimiento? = null,
 )
 
 @Serializable
@@ -55,10 +57,16 @@ data class Preparacion(
     val nivel: Nivel? = null,
     val motivos: List<Motivo> = emptyList(),
     @SerialName("datos_suficientes") val datosSuficientes: Boolean = false,
+    /** v2: todas las señales con lo que restan de su máximo (las que no restan, también). */
+    val componentes: List<Componente> = emptyList(),
+    val version: Int = 1,
 )
 
 @Serializable
 data class Motivo(val senal: String, val resta: Int, val detalle: String)
+
+@Serializable
+data class Componente(val senal: String, val resta: Int, val max: Int, val detalle: String)
 
 @Serializable
 data class Umbrales(val acwr: Acwr = Acwr())
@@ -273,3 +281,119 @@ data class Dia(
     val km: Double? = null,
     val gym: Int? = null,
 )
+
+// ---------- rendimiento de carrera (metricas.rendimiento) ----------
+
+@Serializable
+data class Rendimiento(
+    @SerialName("fc_max") val fcMax: Double? = null,
+    val carga: CargaCarrera = CargaCarrera(),
+    val intensidad: Intensidad = Intensidad(),
+    val vo2max: Vo2max = Vo2max(),
+    val eficiencia: Eficiencia = Eficiencia(),
+    val predicciones: Predicciones = Predicciones(),
+    val progresion: Progresion = Progresion(),
+)
+
+/** Banister/Coggan sobre TRIMP de Edwards: forma física (42 d), fatiga (7 d) y frescura; ACWR exponencial y Foster. */
+@Serializable
+data class CargaCarrera(
+    @SerialName("forma_fisica") val formaFisica: Double? = null,
+    val fatiga: Double? = null,
+    val frescura: Double? = null,
+    @SerialName("forma_fisica_hace_28d") val formaHace28d: Double? = null,
+    val acwr: Double? = null,
+    val monotonia: Double? = null,
+    val tension: Double? = null,
+    @SerialName("trimp_7d") val trimp7d: Double? = null,
+    val estado: String = "sin_datos",
+    val motivos: List<String> = emptyList(),
+    @SerialName("historia_dias") val historiaDias: Int = 0,
+    val serie: List<PuntoCarga> = emptyList(),
+)
+
+@Serializable
+data class PuntoCarga(
+    val fecha: String,
+    val trimp: Double = 0.0,
+    @SerialName("forma_fisica") val formaFisica: Double = 0.0,
+    val fatiga: Double = 0.0,
+    val frescura: Double = 0.0,
+)
+
+/** Seiler en 3 zonas (baja z1-3, umbral z4, alta z5) e índice de polarización de Treff. */
+@Serializable
+data class Intensidad(
+    val dias: Int = 28,
+    val minutos: Int = 0,
+    @SerialName("baja_pct") val bajaPct: Int? = null,
+    @SerialName("umbral_pct") val umbralPct: Int? = null,
+    @SerialName("alta_pct") val altaPct: Int? = null,
+    val modelo: String? = null,
+    @SerialName("indice_polarizacion") val indicePolarizacion: Double? = null,
+)
+
+@Serializable
+data class Vo2max(
+    val actual: Double? = null,
+    val fecha: String? = null,
+    @SerialName("cambio_28d") val cambio28d: Double? = null,
+    @SerialName("cambio_90d") val cambio90d: Double? = null,
+    @SerialName("tendencia_mes") val tendenciaMes: Double? = null,
+    val serie: List<PuntoValor> = emptyList(),
+)
+
+@Serializable
+data class PuntoValor(val fecha: String, val valor: Double)
+
+/** Factor de eficiencia en rodajes suaves (m/min por latido, ajustado por pendiente). */
+@Serializable
+data class Eficiencia(
+    @SerialName("ef_28d") val ef28d: Double? = null,
+    @SerialName("ef_28d_previos") val efPrevios: Double? = null,
+    @SerialName("cambio_pct") val cambioPct: Double? = null,
+    @SerialName("rodajes_28d") val rodajes: Int = 0,
+    @SerialName("rodajes_28d_previos") val rodajesPrevios: Int = 0,
+    @SerialName("cadencia_28d") val cadencia: Double? = null,
+    @SerialName("ratio_vertical_28d") val ratioVertical: Double? = null,
+    val serie: List<PuntoEf> = emptyList(),
+)
+
+@Serializable
+data class PuntoEf(val fecha: String, val ef: Double)
+
+/** Daniels-Gilbert con el VO2max de Garmin; las de Garmin, si su API algún día las da. */
+@Serializable
+data class Predicciones(
+    val vdot: Double? = null,
+    val tiempos: List<Tiempo> = emptyList(),
+    val garmin: PrediccionGarmin? = null,
+    val nota: String? = null,
+)
+
+@Serializable
+data class Tiempo(
+    val distancia: String,
+    val segundos: Int,
+    @SerialName("hace_90d_segundos") val hace90d: Int? = null,
+)
+
+@Serializable
+data class PrediccionGarmin(
+    val fecha: String? = null,
+    @SerialName("5K") val t5k: Double? = null,
+    @SerialName("10K") val t10k: Double? = null,
+    @SerialName("21K") val t21k: Double? = null,
+    @SerialName("42K") val t42k: Double? = null,
+)
+
+/** Suma de votos: VO2max, eficiencia y forma física (+1 sube, 0 igual, −1 baja). */
+@Serializable
+data class Progresion(
+    val veredicto: String = "sin_datos",
+    val puntos: Int = 0,
+    val senales: List<Voto> = emptyList(),
+)
+
+@Serializable
+data class Voto(val senal: String, val voto: Int, val detalle: String)

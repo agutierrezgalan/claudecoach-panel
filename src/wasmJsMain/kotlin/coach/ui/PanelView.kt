@@ -6,8 +6,16 @@ import coach.presentation.Messages
 import coach.presentation.PanelController
 import coach.presentation.PanelState
 import coach.presentation.Presenters
+import coach.presentation.budget
+import coach.presentation.efficiency
+import coach.presentation.intensity
+import coach.presentation.load
+import coach.presentation.predictions
+import coach.presentation.progression
+import coach.presentation.vo2
 import coach.presentation.weekLabel
 import kotlinx.browser.document
+import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.w3c.dom.HTMLButtonElement
@@ -32,10 +40,13 @@ class PanelView(private val controller: PanelController, private val scope: Coro
     private val registerButton = required<HTMLButtonElement>("register")
     private val lockMessage = required<HTMLElement>("lock-msg")
     private val weekSelect = required<HTMLSelectElement>("week")
+    private val tabs = listOf("hoy", "carrera", "fuerza", "cuerpo")
 
     /** Estado solo de interfaz: semana elegida en el selector (no global, no persistente). */
     private var selectedWeek: String? = null
     private var payload: Payload? = null
+    private var currentTab = "hoy"
+    private var budgetAnimated = false
 
     fun bind() {
         loginButton.addEventListener("click", { _: Event -> controller.login() })
@@ -49,7 +60,39 @@ class PanelView(private val controller: PanelController, private val scope: Coro
             payload?.let(::renderWeek)
         })
         document.addEventListener("scroll", { _: Event -> Tip.hide() })
+        for (t in tabs) required<HTMLButtonElement>("t-$t").addEventListener("click", { _: Event -> selectTab(t) })
+        required<HTMLButtonElement>("go-run").addEventListener("click", { _: Event -> selectTab("carrera") })
         scope.launch { controller.state.collect(::render) }
+    }
+
+    /** Pestañas: solo estado de interfaz. Al cambiar, arriba del todo y una entrada corta (200 ms). */
+    private fun selectTab(tab: String) {
+        Tip.hide()
+        if (tab == currentTab) {
+            window.scrollTo(0.0, 0.0)
+            return
+        }
+        currentTab = tab
+        for (t in tabs) {
+            val selected = t == tab
+            required<HTMLButtonElement>("t-$t").setAttribute("aria-selected", selected.toString())
+            val screen = required<HTMLElement>("tab-$t")
+            screen.hidden = !selected
+            screen.classList.remove("enter")
+            if (selected) {
+                screen.getBoundingClientRect() // reinicia la animación de entrada
+                screen.classList.add("enter")
+            }
+        }
+        window.scrollTo(0.0, 0.0)
+        updateThemeColor()
+    }
+
+    /** Barra de estado del iPhone: color del nivel en Hoy, el del fondo en el resto. */
+    private fun updateThemeColor() {
+        val meta = document.getElementById("theme-color") ?: return
+        val probe = if (currentTab == "hoy") required<HTMLElement>("readiness") else document.body ?: return
+        meta.setAttribute("content", window.getComputedStyle(probe).backgroundColor)
     }
 
     private fun show(target: HTMLElement) {
@@ -68,6 +111,9 @@ class PanelView(private val controller: PanelController, private val scope: Coro
             }
             is PanelState.Locked -> {
                 document.body?.removeAttribute("data-nivel")
+                document.body?.let { b ->
+                    document.getElementById("theme-color")?.setAttribute("content", window.getComputedStyle(b).backgroundColor)
+                }
                 loginButton.disabled = state.busy
                 registerButton.disabled = state.busy
                 lockMessage.className = if (state.busy || state.error == null) "lock-msg ok" else "lock-msg"
@@ -95,18 +141,34 @@ class PanelView(private val controller: PanelController, private val scope: Coro
         readiness.nivel?.let { document.body?.setAttribute("data-nivel", it.name.lowercase()) }
             ?: document.body?.removeAttribute("data-nivel")
         renderHeader(m.fecha, m.semanaActual, p.estado)
-        renderReadiness(readiness)
+        renderReadiness(readiness, Presenters.budget(m.preparacion), animate = !budgetAnimated)
+        budgetAnimated = true
         renderAlerts(Presenters.alerts(m))
         renderTiles(m)
+        val r = m.rendimiento
+        val progression = Presenters.progression(r)
+        renderRunLink(progression)
+        renderFresh(m.frescura)
+        // Carrera
+        renderProgression(progression)
+        if (r != null) {
+            renderPredictions(Presenters.predictions(r.predicciones), "Daniels y Gilbert con tu VO2max de Garmin: tu potencial si entrenas esa distancia")
+            renderVo2(Presenters.vo2(r.vo2max), r)
+            renderLoad(Presenters.load(r.carga), "TRIMP de Edwards por zonas de FC con el modelo de Banister (forma 42 días, fatiga 7 días)")
+            renderIntensity(Presenters.intensity(r.intensidad))
+            renderEfficiency(Presenters.efficiency(r.eficiencia), r)
+        }
+        renderAcwr(Presenters.acwr(m.carga, m.umbrales.acwr))
+        renderRunning(m)
+        // Fuerza
         fillWeekSelect(p)
         renderWeek(p)
         renderE1rm(m)
+        // Cuerpo
         renderComposition(Presenters.composition(m.composicion, m.objetivo.fase))
         renderNutrition(m.nutricion?.let(Presenters::nutrition))
-        renderAcwr(Presenters.acwr(m.carga, m.umbrales.acwr))
-        renderRunning(m)
         renderRecovery(p.diario)
-        renderFresh(m.frescura)
+        window.requestAnimationFrame { updateThemeColor() }
     }
 
     private fun fillWeekSelect(p: Payload) {

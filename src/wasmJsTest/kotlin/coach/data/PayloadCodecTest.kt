@@ -16,12 +16,40 @@ class PayloadCodecTest {
         assertEquals("2026-11-26", p.metricas.fecha)
         assertEquals(56, p.diario.size)
         val prep = p.metricas.preparacion
-        assertEquals(41, prep.puntuacion)
-        assertEquals(Nivel.NARANJA, prep.nivel)
-        assertEquals(listOf("hrv", "fc_reposo", "sueno", "carga"), prep.motivos.map { it.senal })
+        assertEquals(25, prep.puntuacion)
+        assertEquals(Nivel.ROJO, prep.nivel)
+        assertEquals(listOf("hrv", "fc_reposo", "carga", "sueno", "piernas"), prep.motivos.map { it.senal })
+        assertEquals(2, prep.version)
+        assertEquals(listOf("hrv", "sueno", "fc_reposo", "carga", "body_battery", "piernas"), prep.componentes.map { it.senal })
+        assertEquals(100, prep.componentes.sumOf { it.max })
         assertEquals(1.5, p.metricas.umbrales.acwr.pico)
         assertTrue(p.metricas.fuerza.e1rm.isNotEmpty())
         assertEquals(false, p.estado.getValue("hevy").ok)
+    }
+
+    @Test
+    fun decodesRunningPerformance() {
+        val r = PayloadCodec.decodePayload(ContractFixtures.PLAIN).ok().metricas.rendimiento
+        requireNotNull(r)
+        assertEquals(28.9, r.carga.formaFisica)
+        assertEquals("alta", r.carga.estado)
+        assertEquals(42, r.carga.serie.size)
+        assertEquals(90, r.intensidad.bajaPct)
+        assertEquals("piramidal", r.intensidad.modelo)
+        assertEquals(53.0, r.vo2max.actual)
+        assertTrue(r.vo2max.serie.isNotEmpty())
+        assertEquals(-16.0, r.eficiencia.cambioPct)
+        assertEquals(listOf("5K", "10K", "21K"), r.predicciones.tiempos.map { it.distancia })
+        assertEquals(1138, r.predicciones.tiempos[0].segundos)
+        assertEquals(null, r.predicciones.garmin)
+        assertEquals("estable", r.progresion.veredicto)
+        assertEquals(listOf(1, -1), r.progresion.senales.map { it.voto })
+    }
+
+    @Test
+    fun payloadsWithoutPerformanceStillDecode() {
+        val m = PayloadCodec.decodePayload(ContractFixtures.PLAIN).ok().metricas
+        assertEquals(null, m.copy(rendimiento = null).rendimiento)
     }
 
     @Test
@@ -47,8 +75,8 @@ class PayloadCodecTest {
     @Test
     fun nullReadinessLevelWhenNotEnoughData() {
         val json = ContractFixtures.PLAIN
-            .replaceFirst("\"puntuacion\": 41", "\"puntuacion\": null")
-            .replaceFirst("\"nivel\": \"naranja\"", "\"nivel\": null")
+            .replaceFirst("\"puntuacion\": 25", "\"puntuacion\": null")
+            .replaceFirst("\"nivel\": \"rojo\"", "\"nivel\": null")
         val p = PayloadCodec.decodePayload(json).ok()
         assertEquals(null, p.metricas.preparacion.nivel)
     }

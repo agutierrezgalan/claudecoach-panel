@@ -5,3 +5,6 @@ build/
 .idea/
 # Los datos cifrados viven en la rama `data`, nunca en main
 data.json
+
+# Capturas locales de la revisión de diseño
+.impeccable/review/
