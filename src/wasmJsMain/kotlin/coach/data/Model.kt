@@ -13,6 +13,20 @@ data class Payload(
     val metricas: Metricas,
     val diario: List<Dia>,
     val estado: Map<String, Estado> = emptyMap(),
+    val opiniones: List<Opinion> = emptyList(),
+)
+
+/** Opinión del coach tras un entreno (la escribe Claude; de más nueva a más vieja). */
+@Serializable
+data class Opinion(
+    val id: String,
+    val tipo: String,
+    val fecha: String,
+    val titulo: String,
+    val veredicto: String,
+    val tono: String = "bien",
+    val puntos: List<String> = emptyList(),
+    val ojo: List<String> = emptyList(),
 )
 
 /** Estado de una fuente. status.json guarda también apuntes sin "ok" (p. ej. hevy_cuota): se leen como no OK. */

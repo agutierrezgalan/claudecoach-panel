@@ -240,6 +240,13 @@ button { -webkit-user-select: none; user-select: none; }
 .notes li { display: flex; gap: 8px; align-items: flex-start; }
 .notes .ico { width: 16px; height: 16px; margin-top: 2px; }
 
+/* Opinión del coach tras un entreno */
+.opinion .op-meta { font-size: 13px; color: var(--text-2); }
+.opinion .op-session { margin-top: 2px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.opinion .op-verdict { margin-top: 10px; font-size: 17px; line-height: 1.35; font-weight: 650; text-wrap: pretty; }
+.op-points { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
+.op-points li::marker { color: var(--text-2); }
+
 /* Barra segmentada alta (intensidad) */
 .seg-bar { display: flex; gap: 2px; height: 28px; margin: 4px 0 10px; }
 .seg-bar .part {

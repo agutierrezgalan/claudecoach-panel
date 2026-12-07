@@ -2159,5 +2159,36 @@
    "ultima_ok": "2026-11-25 07:20",
    "detalle": "HevyError: ejemplo"
   }
- }
+ },
+ "opiniones": [
+  {
+   "id": "fuerza:ejemplo-1",
+   "tipo": "fuerza",
+   "fecha": "2026-11-26T17:00",
+   "titulo": "Torso de ejemplo",
+   "veredicto": "Buena sesión: progresas en los básicos",
+   "tono": "bien",
+   "puntos": [
+    "Press de ejemplo: +2 repeticiones con la misma carga",
+    "Jalón de ejemplo: llegas al tope del rango"
+   ],
+   "ojo": [
+    "Sesión larga para una semana de carrera"
+   ]
+  },
+  {
+   "id": "carrera:1000",
+   "tipo": "carrera",
+   "fecha": "2026-11-26T07:30",
+   "titulo": "Rodaje de ejemplo",
+   "veredicto": "Rodaje suave bien controlado",
+   "tono": "ojo",
+   "puntos": [
+    "Ritmo estable con la FC en zona 2"
+   ],
+   "ojo": [
+    "Cadencia más baja que la semana pasada"
+   ]
+  }
+ ]
 }
