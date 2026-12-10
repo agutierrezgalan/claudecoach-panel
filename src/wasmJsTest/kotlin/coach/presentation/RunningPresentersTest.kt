@@ -28,7 +28,7 @@ class RunningPresentersTest {
         val b = requireNotNull(Presenters.budget(m.preparacion))
         assertEquals(listOf("HRV", "Sueño", "FC en reposo", "Carga", "Body battery", "Piernas"), b.parts.map { it.label })
         assertEquals(100, b.parts.sumOf { it.max })
-        assertEquals(25, b.parts.sumOf { it.kept })          // la barra suma exactamente la nota
+        assertEquals(27, b.parts.sumOf { it.kept })          // la barra suma exactamente la nota
         val hrv = b.parts.first()
         assertEquals(0, hrv.kept)
         assertEquals("−25", hrv.value)

@@ -785,13 +785,13 @@
   },
   "recuperacion": {
    "sueno": {
-    "horas_media_7d": 6.5,
-    "horas_media_28d": 7.25,
-    "noches_menos_7h_7d": 7,
+    "horas_media_7d": 6.61,
+    "horas_media_28d": 7.28,
+    "noches_menos_7h_7d": 6,
     "puntuacion_media_7d": 75.0,
     "puntuacion_media_28d": 75.0,
-    "horas_3d": 6.5,
-    "horas_ultima": 6.5
+    "horas_3d": 6.75,
+    "horas_ultima": 7.25
    },
    "hrv": {
     "media_7d": 50.0,
@@ -1812,7 +1812,7 @@
    }
   },
   "preparacion": {
-   "puntuacion": 25,
+   "puntuacion": 27,
    "nivel": "rojo",
    "motivos": [
     {
@@ -1831,14 +1831,14 @@
      "detalle": "Carga: frescura -15 (-52 % de tu forma física 29), ratio agudo:crónico 1,29"
     },
     {
-     "senal": "sueno",
-     "resta": 10,
-     "detalle": "Sueño 3 últimas noches 6,5 h (objetivo 7,5 h)"
-    },
-    {
      "senal": "piernas",
      "resta": 10,
      "detalle": "Pierna en las últimas 48 h: 12 series (la economía de carrera baja 24-48 h)"
+    },
+    {
+     "senal": "sueno",
+     "resta": 8,
+     "detalle": "Sueño 3 últimas noches 6,8 h (objetivo 7,5 h)"
     }
    ],
    "componentes": [
@@ -1850,9 +1850,9 @@
     },
     {
      "senal": "sueno",
-     "resta": 10,
+     "resta": 8,
      "max": 20,
-     "detalle": "Sueño 3 últimas noches 6,5 h (objetivo 7,5 h)"
+     "detalle": "Sueño 3 últimas noches 6,8 h (objetivo 7,5 h)"
     },
     {
      "senal": "fc_reposo",
@@ -1883,7 +1883,7 @@
    "version": 2
   },
   "alertas": [
-   "Sueño medio 7 días 6,5 h (<7 h)",
+   "Sueño medio 7 días 6,61 h (<7 h)",
    "HRV media 7 días 50 por debajo de tu rango base (56-70)",
    "FC en reposo 7 días 52 vs 28 días 48,25 (+3,8)",
    "pecho: 6 series en 2026-W47 (bajo; objetivo 10-18)",
@@ -2319,8 +2319,8 @@
   },
   {
    "d": "2026-11-26",
-   "sueno_h": 6.5,
-   "sueno_pts": 75.0,
+   "sueno_h": 7.25,
+   "sueno_pts": null,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,

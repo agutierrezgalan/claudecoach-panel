@@ -16,7 +16,7 @@ class PresentersTest {
     fun readinessShowsScoreLevelAndWhy() {
         val r = Presenters.readiness(m.preparacion)
         assertEquals(Nivel.ROJO, r.nivel)
-        assertEquals("25", r.score)
+        assertEquals("27", r.score)
         assertEquals("Rojo · recupera", r.title)
         assertEquals("Descanso o muy suave; coméntalo con tu entrenador.", r.advice)
         assertEquals(5, r.reasons.size)

@@ -16,9 +16,9 @@ class PayloadCodecTest {
         assertEquals("2026-11-26", p.metricas.fecha)
         assertEquals(56, p.diario.size)
         val prep = p.metricas.preparacion
-        assertEquals(25, prep.puntuacion)
+        assertEquals(27, prep.puntuacion)
         assertEquals(Nivel.ROJO, prep.nivel)
-        assertEquals(listOf("hrv", "fc_reposo", "carga", "sueno", "piernas"), prep.motivos.map { it.senal })
+        assertEquals(listOf("hrv", "fc_reposo", "carga", "piernas", "sueno"), prep.motivos.map { it.senal })
         assertEquals(2, prep.version)
         assertEquals(listOf("hrv", "sueno", "fc_reposo", "carga", "body_battery", "piernas"), prep.componentes.map { it.senal })
         assertEquals(100, prep.componentes.sumOf { it.max })
