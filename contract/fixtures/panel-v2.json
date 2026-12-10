@@ -1465,7 +1465,7 @@
     {
      "senal": "sueno",
      "estado": "alerta",
-     "detalle": "Sueño 3 últimas noches 6,8 h (por debajo de 7 h)"
+     "detalle": "Sueño 3 últimas noches 6 h 45 min (por debajo de 7 h)"
     },
     {
      "senal": "fc_reposo",
@@ -1480,7 +1480,7 @@
     },
     {
      "senal": "sueno",
-     "detalle": "Sueño 3 últimas noches 6,8 h (por debajo de 7 h)"
+     "detalle": "Sueño 3 últimas noches 6 h 45 min (por debajo de 7 h)"
     },
     {
      "senal": "fc_reposo",
@@ -1497,7 +1497,7 @@
   },
   "alertas": [
    "Preparación rojo: HRV 7 noches 50 ms: -7,2 DE frente a tus 60 noches previas, por debajo de tu normalidad",
-   "Preparación rojo: Sueño 3 últimas noches 6,8 h (por debajo de 7 h)",
+   "Preparación rojo: Sueño 3 últimas noches 6 h 45 min (por debajo de 7 h)",
    "Preparación rojo: FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5; variación normal ±1)",
    "Pico de distancia el 24/11: 13 km, +16 % sobre tu carrera más larga de 30 días (11,2 km) — coméntalo con el entrenador",
    "pecho: 6 series en 2026-W47 (bajo; objetivo 10-18)",
