@@ -1,40 +1,32 @@
 package coach.presentation
 
-import coach.data.Acwr
-import coach.data.Carga
 import coach.data.Composicion
 import coach.data.DiasPista
 import coach.data.Metricas
 import coach.data.Nivel
 import coach.data.Nutricion
 import coach.data.Preparacion
-import coach.data.Ratio
 import kotlin.math.abs
 
 enum class Tone { GOOD, WARN, BAD, MUTED }
 
 enum class MuscleStatus { LOW, OK, HIGH, NONE }
 
+enum class SignalState { OK, ALERT, MISSING }
+
+data class SignalRow(val key: String, val label: String, val state: SignalState, val detail: String)
+
+/** Semáforo del día: la palabra del nivel, qué hacer y cada señal frente a tu normalidad. */
 data class ReadinessView(
     val nivel: Nivel?,
-    val score: String,
+    val word: String,
     val title: String,
     val advice: String,
-    val reasons: List<String>,
+    val signals: List<SignalRow>,
+    val notices: List<String>,
 )
 
 data class AlertItem(val text: String, val tone: Tone)
-
-data class AcwrRow(
-    val label: String,
-    val value: String,
-    val tone: Tone,
-    val detail: String,
-    val markerPct: Double?,
-    val okStartPct: Double,
-    val okWidthPct: Double,
-    val ticks: List<Pair<String, Double>>,
-)
 
 data class MuscleRow(
     val key: String,
@@ -83,15 +75,15 @@ object Presenters {
         "aductores" to "Aductores", "gemelos" to "Gemelos", "core" to "Core", "lumbar" to "Lumbar",
     )
     private val LEVELS = mapOf(
-        Nivel.VERDE to ("Verde · listo para apretar" to "Buen día para subir cargas."),
-        Nivel.AZUL to ("Azul · bien" to "Entrena según el plan."),
-        Nivel.AMARILLO to ("Amarillo · atento" to "Mantén cargas, no añadas series."),
-        Nivel.NARANJA to ("Naranja · cansado" to "Recorta un 20-30 % el volumen de fuerza."),
-        Nivel.ROJO to ("Rojo · recupera" to "Descanso o muy suave; coméntalo con tu entrenador."),
+        Nivel.VERDE to ("Verde" to "Todo en tu normalidad"),
+        Nivel.AMARILLO to ("Amarillo" to "Una señal fuera de lo normal"),
+        Nivel.ROJO to ("Rojo" to "Toca recuperar"),
     )
+    private val SIGNALS = listOf("hrv" to "HRV", "sueno" to "Sueño", "fc_reposo" to "FC en reposo")
     private val VOLUME_ALERT = Regex(""" series en \d{4}-W\d{2} """)
-    private val SERIOUS = Regex("""pico|por debajo|Sueño|FC en reposo|e1RM -|kg/semana""")
-    private const val ACWR_SCALE_MIN = 2.0
+    /** Los motivos de la preparación ya salen en el semáforo: no se repiten como alertas. */
+    private val READINESS_ALERT = Regex("""^Preparación """)
+    private val SERIOUS = Regex("""[Pp]ico|por debajo|Sueño|FC en reposo|e1RM -|kg/semana""")
     private val PHASES = mapOf(
         "definicion" to "definición", "recomposicion" to "recomposición",
         "volumen" to "volumen", "mantenimiento" to "mantenimiento",
@@ -105,20 +97,30 @@ object Presenters {
     fun muscleName(key: String): String = MUSCLES[key] ?: key
 
     fun readiness(p: Preparacion): ReadinessView {
-        val nivel = p.nivel?.takeIf { p.datosSuficientes || p.puntuacion != null }
-        val (title, advice) = nivel?.let { LEVELS.getValue(it) }
-            ?: ("Sin datos suficientes" to "Hace falta sueño, HRV o FC de los últimos días.")
+        val nivel = p.nivel?.takeIf { p.datosSuficientes }
+        val (word, title) = nivel?.let { LEVELS.getValue(it) } ?: ("—" to "Sin datos suficientes")
+        val bySignal = p.senales.associateBy { it.senal }
+        val signals = SIGNALS.map { (key, label) ->
+            val s = bySignal[key]
+            when {
+                s == null -> SignalRow(key, label, SignalState.MISSING, "Sin datos suficientes todavía")
+                s.alerta -> SignalRow(key, label, SignalState.ALERT, s.detalle)
+                else -> SignalRow(key, label, SignalState.OK, s.detalle)
+            }
+        }
         return ReadinessView(
             nivel = nivel,
-            score = p.puntuacion.es(),
+            word = word,
             title = title,
-            advice = advice,
-            reasons = p.motivos.map { "−${it.resta} · ${it.detalle}" },
+            advice = p.consejo?.takeIf { nivel != null }
+                ?: "Hacen falta al menos dos de estas señales de los últimos días: HRV, sueño y FC en reposo.",
+            signals = signals,
+            notices = p.avisos.map { it.detalle },
         )
     }
 
     fun alerts(m: Metricas): List<AlertItem> {
-        val items = m.alertas.filterNot { VOLUME_ALERT.containsMatchIn(it) }
+        val items = m.alertas.filterNot { VOLUME_ALERT.containsMatchIn(it) || READINESS_ALERT.containsMatchIn(it) }
             .map { AlertItem(it, if (SERIOUS.containsMatchIn(it)) Tone.WARN else Tone.MUTED) }
             .toMutableList()
         val week = weekLabel(m.fuerza.semanaCompleta)
@@ -127,32 +129,6 @@ object Presenters {
             if (names.isNotEmpty()) items += AlertItem("Volumen $label en $week: ${names.joinToString(", ")}", Tone.WARN)
         }
         return items
-    }
-
-    fun acwr(carga: Carga, u: Acwr): List<AcwrRow> {
-        val scale = maxOf(ACWR_SCALE_MIN, u.pico * 1.25)
-        fun pct(v: Double) = v / scale * 100
-        fun row(label: String, r: Ratio): AcwrRow {
-            val ratio = r.ratio
-            val (tone, word) = when {
-                ratio == null -> Tone.MUTED to "sin datos"
-                ratio > u.pico -> Tone.BAD to "pico"
-                ratio > u.maxOk -> Tone.WARN to "alta"
-                ratio < u.minOk -> Tone.WARN to "baja"
-                else -> Tone.GOOD to "ok"
-            }
-            return AcwrRow(
-                label = label,
-                value = if (ratio == null) "—" else "${ratio.es(2)} · $word",
-                tone = tone,
-                detail = "7 días: ${r.aguda.es()} · media semanal 28 d: ${r.cronica.es()}",
-                markerPct = ratio?.let { pct(minOf(it, scale)) },
-                okStartPct = pct(u.minOk),
-                okWidthPct = pct(u.maxOk - u.minOk),
-                ticks = listOf(u.minOk, u.maxOk, u.pico).map { it.es(2) to pct(it) },
-            )
-        }
-        return listOf(row("Carga Garmin", carga.garmin), row("Km de carrera", carga.km), row("Series de fuerza", carga.series))
     }
 
     fun muscles(m: Metricas, week: String): List<MuscleRow> {

@@ -10,7 +10,7 @@ class MessagesTest {
     fun everyErrorHasAHumanMessage() {
         val errors = listOf(
             LoadError.Network(503), LoadError.Network(null), LoadError.WrongPassword,
-            LoadError.UnsupportedVersion(3, 2..2), LoadError.UnsupportedVersion(1, 2..2), LoadError.Corrupt("x"),
+            LoadError.UnsupportedVersion(4, 3..3), LoadError.UnsupportedVersion(1, 3..3), LoadError.Corrupt("x"),
             LoadError.Unauthorized, LoadError.NoPasskey, LoadError.PasskeyCancelled, LoadError.PasskeyRejected,
             LoadError.TooManyAttempts, LoadError.NoPasskeySupport,
         )
@@ -19,8 +19,8 @@ class MessagesTest {
 
     @Test
     fun versionMessagesSayWhatToDo() {
-        assertTrue(Messages.of(LoadError.UnsupportedVersion(3, 2..2)).contains("Recarga"))
-        assertTrue(Messages.of(LoadError.UnsupportedVersion(1, 2..2)).contains("próxima sincronización"))
+        assertTrue(Messages.of(LoadError.UnsupportedVersion(4, 3..3)).contains("Recarga"))
+        assertTrue(Messages.of(LoadError.UnsupportedVersion(1, 3..3)).contains("próxima sincronización"))
     }
 
     @Test

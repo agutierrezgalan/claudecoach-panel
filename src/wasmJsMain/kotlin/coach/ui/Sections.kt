@@ -3,15 +3,14 @@ package coach.ui
 import coach.data.Dia
 import coach.data.Estado
 import coach.data.Metricas
-import coach.presentation.AcwrRow
 import coach.presentation.AlertItem
-import coach.presentation.BudgetView
 import coach.presentation.CompositionView
 import coach.presentation.MuscleRow
 import coach.presentation.MuscleStatus
 import coach.presentation.NutritionView
 import coach.presentation.Presenters
 import coach.presentation.ReadinessView
+import coach.presentation.SignalState
 import coach.presentation.Tone
 import coach.presentation.es
 import coach.presentation.weekLabel
@@ -41,61 +40,29 @@ fun renderHeader(fecha: String, semana: String, estado: Map<String, Estado>) {
     }
 }
 
-fun renderReadiness(r: ReadinessView, budget: BudgetView?, animate: Boolean) {
-    required<HTMLElement>("r-score").textContent = r.score
+fun renderReadiness(r: ReadinessView) {
+    required<HTMLElement>("r-score").textContent = r.word
     required<HTMLElement>("r-title").textContent = r.title
     required<HTMLElement>("r-advice").textContent = r.advice
-    renderBudget(required("r-budget"), budget, animate)
-    val ul = required<HTMLElement>("r-signals")
-    ul.clear()
-    if (budget == null) {
-        // Payload antiguo sin componentes: solo los motivos
-        r.reasons.forEach { ul.add(listRow(it, leading = Icon.ALERT, tone = Tone.WARN)) }
-        if (r.reasons.isEmpty()) ul.add(listRow(if (r.nivel != null) "Todas las señales en orden" else r.advice,
-            leading = if (r.nivel != null) Icon.CHECK else Icon.INFO, tone = if (r.nivel != null) Tone.GOOD else Tone.MUTED))
-        return
-    }
-    for (part in budget.parts.filter { it.key != "sin_dato" }.sortedBy { it.kept - it.max }) {
-        val li = listRow(part.label, part.value, part.detail, valueTone = if (part.tone == Tone.GOOD) Tone.GOOD else part.tone)
-        val row = li.firstElementChild as HTMLElement
-        row.classList.add("sig")
-        row.classList.add(when (part.tone) { Tone.GOOD -> "good"; Tone.WARN -> "warn"; else -> "bad" })
-        val meter = el("span", "meter")
-        meter.setAttribute("aria-hidden", "true")
-        val fill = meter.add(el("i")) as HTMLElement
-        fill.css("width", "${part.kept * 100.0 / part.max}%")
-        (row.firstElementChild as HTMLElement).add(meter)
-        ul.add(li)
-    }
-}
-
-/** La firma del panel: 100 puntos repartidos por señal; cada bloque conserva lo que no resta. */
-private fun renderBudget(host: HTMLElement, b: BudgetView?, animate: Boolean) {
-    host.clear()
-    host.hidden = b == null
-    required<HTMLElement>("r-budget-key").hidden = b == null
-    if (b == null) return
-    host.setAttribute("role", "img")
-    host.setAttribute("aria-label", b.parts.joinToString("; ") { "${it.label}: ${it.kept} de ${it.max}" })
-    if (animate) host.classList.add("init")
-    for (part in b.parts) {
-        val blk = el("button", if (part.key == "sin_dato") "blk none" else "blk")
-        blk.setAttribute("type", "button")
-        blk.setAttribute("tabindex", "-1")
-        blk.css("flex", "${part.max} 1 0")
-        val fill = blk.add(el("span", "fill")) as HTMLElement
-        fill.css("width", "${part.kept * 100.0 / part.max}%")
-        val lines = listOf(part.label, "${part.kept} de ${part.max} puntos" + if (part.kept < part.max) " (${part.value})" else "")
-        val show: (Event) -> Unit = { _ ->
-            val box = blk.getBoundingClientRect()
-            Tip.show(box.left + box.width / 2, box.top, lines)
+    // Cabecera: una ficha por señal; las que están fuera de tu normalidad, en blanco para que salten a la vista
+    val lights = required<HTMLElement>("r-lights")
+    lights.clear()
+    val list = required<HTMLElement>("r-signals")
+    list.clear()
+    for (s in r.signals) {
+        val (cls, ic, word) = when (s.state) {
+            SignalState.OK -> Triple("", Icon.CHECK, "en tu normalidad")
+            SignalState.ALERT -> Triple("alert", Icon.ALERT, "fuera de tu normalidad")
+            SignalState.MISSING -> Triple("missing", Icon.FLAT, "sin datos")
         }
-        blk.addEventListener("pointerdown", show)
-        blk.addEventListener("pointerenter", show)
-        blk.addEventListener("pointerleave", { _: Event -> Tip.hide() })
-        host.add(blk)
+        val li = lights.add(el("li", cls.ifEmpty { null })) as HTMLElement
+        li.setAttribute("aria-label", "${s.label}: $word")
+        li.add(icon(ic))
+        li.add(el("span", null, s.label))
+        val tone = when (s.state) { SignalState.OK -> Tone.GOOD; SignalState.ALERT -> Tone.WARN; SignalState.MISSING -> Tone.MUTED }
+        list.add(listRow(s.label, sub = s.detail, leading = tone.icon(), tone = tone))
     }
-    if (animate) window.requestAnimationFrame { window.requestAnimationFrame { host.classList.remove("init") } }
+    for (n in r.notices) list.add(listRow("Piernas", sub = n, leading = Icon.INFO, tone = Tone.MUTED))
 }
 
 fun renderAlerts(items: List<AlertItem>) {
@@ -204,38 +171,6 @@ fun renderE1rm(m: Metricas) {
     }
 }
 
-fun renderAcwr(rows: List<AcwrRow>) {
-    val host = required<HTMLElement>("acwr")
-    host.clear()
-    for (r in rows) {
-        val row = el("div", "arow")
-        val head = el("div", "ahead")
-        head.add(el("span", null, r.label))
-        head.add(el("b", r.tone.css(), r.value))
-        row.add(head)
-        val scale = el("div", "scale")
-        val ok = el("div", "ok")
-        ok.css("left", "${r.okStartPct}%")
-        ok.css("width", "${r.okWidthPct}%")
-        scale.add(ok)
-        r.markerPct?.let { pct ->
-            val mark = el("div", "mark")
-            mark.css("left", "$pct%")
-            scale.add(mark)
-        }
-        row.add(scale)
-        val labels = el("div", "scale-lbl")
-        for ((text, pct) in r.ticks) {
-            val s = el("span", null, text)
-            s.css("left", "$pct%")
-            labels.add(s)
-        }
-        row.add(labels)
-        row.add(el("div", "asub", r.detail))
-        host.add(row)
-    }
-}
-
 private fun setText(id: String, text: String?) {
     val e = required<HTMLElement>(id)
     e.textContent = text.orEmpty()
@@ -313,8 +248,8 @@ fun renderRunning(m: Metricas) {
     host.clear()
     val runs = m.carrera.recientes.reversed()
     if (runs.isEmpty()) return
-    host.add(table(listOf("Día", "Km", "Ritmo", "FC", "TE"),
-        runs.map { listOf(dayLabel(it.fecha), it.km.es(2), it.ritmo ?: "—", it.fc.es(), it.te.es()) }, setOf(1, 3, 4)))
+    host.add(table(listOf("Día", "Km", "Ritmo", "FC"),
+        runs.map { listOf(dayLabel(it.fecha), it.km.es(2), it.ritmo ?: "—", it.fc.es()) }, setOf(1, 3)))
 }
 
 fun renderRecovery(days: List<Dia>) {
@@ -324,11 +259,11 @@ fun renderRecovery(days: List<Dia>) {
     lineChart(required("ch-weight"), days, { it.peso }, " kg", "Peso", decimals = 2, connectGaps = true)
     val host = required<HTMLElement>("daily-table")
     host.clear()
-    host.add(table(listOf("Día", "Sueño h", "HRV", "FC rep.", "BB máx", "Peso", "Km", "Gym"),
+    host.add(table(listOf("Día", "Sueño h", "HRV", "FC rep.", "Peso", "Km", "Gym"),
         days.reversed().map {
-            listOf(shortDayLabel(it.d), it.sueno.es(2), it.hrv.es(), it.fcr.es(), it.bb.es(), it.peso.es(2), it.km.es(),
+            listOf(shortDayLabel(it.d), it.sueno.es(2), it.hrv.es(), it.fcr.es(), it.peso.es(2), it.km.es(),
                 if ((it.gym ?: 0) > 0) "sí" else "")
-        }, setOf(1, 2, 3, 4, 5, 6)))
+        }, setOf(1, 2, 3, 4, 5)))
 }
 
 private val FRESH_NAMES = mapOf(

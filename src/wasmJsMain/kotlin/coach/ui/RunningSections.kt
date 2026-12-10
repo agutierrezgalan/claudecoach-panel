@@ -1,65 +1,71 @@
 package coach.ui
 
 import coach.data.Rendimiento
+import coach.presentation.EasyPaceView
 import coach.presentation.EfficiencyView
 import coach.presentation.IntensityView
-import coach.presentation.LoadView
 import coach.presentation.MetricView
 import coach.presentation.PredictionsView
-import coach.presentation.ProgressionView
+import coach.presentation.SpikesView
 import coach.presentation.Tone
-import coach.presentation.Trend
-import coach.presentation.es
 import org.w3c.dom.HTMLElement
 
-// Pestaña Carrera: progresión (suma de votos), predicciones, VO2max, carga, intensidad y eficiencia.
+// Pestaña Carrera: ritmo de rodaje, picos de distancia, predicciones, VO2max, intensidad y eficiencia.
 
-fun renderProgression(v: ProgressionView) {
-    titleWithPill(required("prog-title"), "Progresión", v.title, v.tone)
-    required<HTMLElement>("prog-summary").textContent = v.summary
-    val ul = required<HTMLElement>("prog-votes")
-    ul.clear()
-    for (vote in v.votes) {
-        val li = ul.add(el("li"))
-        val (cls, ic, word) = when (vote.trend) {
-            Trend.UP -> Triple("vote up", Icon.UP, "sube")
-            Trend.DOWN -> Triple("vote down", Icon.DOWN, "baja")
-            Trend.FLAT -> Triple("vote", Icon.FLAT, "se mantiene")
-        }
-        val badge = li.add(el("span", cls))
-        badge.setAttribute("role", "img")
-        badge.setAttribute("aria-label", word)
-        badge.add(icon(ic))
-        val text = li.add(el("div"))
-        text.add(el("b", null, vote.label))
-        text.add(el("span", null, vote.detail))
+fun renderEasyPace(v: EasyPaceView?) {
+    val fig = required<HTMLElement>("ease-fig")
+    val notesHost = required<HTMLElement>("ease-notes")
+    if (v == null) {
+        fig.clear()
+        fig.add(el("div", "empty", "Hacen falta tu FC máxima y 2 rodajes suaves en 28 días"))
+        notes(notesHost, emptyList())
+        required<HTMLElement>("ease-range").textContent = ""
+        return
     }
-    notes(required("prog-missing"), v.missing, Icon.CLOCK)
+    bigFigure(fig, v.pace, " /km", v.hrCap, Tone.MUTED)
+    required<HTMLElement>("ease-range").textContent = v.range.orEmpty()
+    notes(notesHost, listOfNotNull(v.note))
 }
 
-/** Resumen de la progresión en Hoy: fila que lleva a la pestaña Carrera (el gesto se enlaza en PanelView). */
-fun renderRunLink(v: ProgressionView) {
+/** Resumen de la carrera en Hoy: el ritmo de rodaje y, si hay, el pico de la semana (abre la pestaña Carrera). */
+fun renderRunLink(pace: EasyPaceView?, spikes: SpikesView) {
     val b = required<HTMLElement>("go-run")
     b.clear()
-    b.add(icon(when (v.tone) { Tone.GOOD -> Icon.UP; Tone.WARN, Tone.BAD -> Icon.ALERT; Tone.MUTED -> Icon.FLAT }, "ico " + v.tone.css()))
+    val spike = spikes.rows.firstOrNull { it.tone == Tone.BAD } ?: spikes.rows.firstOrNull()
+    val tone = spike?.tone ?: Tone.MUTED
+    b.add(icon(if (spike != null) Icon.ALERT else Icon.CLOCK, "ico " + tone.css()))
+    val title = pace?.let { "Rodaje suave a ${it.pace} /km" } ?: "Carrera"
+    val sub = listOfNotNull(
+        spike?.let { "${spikes.title} el ${it.date} (${it.excess})" },
+        pace?.hrCap,
+    ).joinToString(" · ").ifEmpty { "Ritmos, picos y predicciones" }
     val main = b.add(el("span", "row-main"))
-    main.add(el("span", "row-label", v.title))
-    main.add(el("span", "row-sub", v.summary))
+    main.add(el("span", "row-label", title))
+    main.add(el("span", "row-sub", sub))
     (main.lastElementChild as HTMLElement).css("display", "block")
     b.add(icon(Icon.CHEVRON, "ico chev"))
-    b.setAttribute("aria-label", "${v.title}: ${v.summary}. Abrir Carrera")
+    b.setAttribute("aria-label", "$title: $sub. Abrir Carrera")
 }
 
-fun renderPredictions(v: PredictionsView, method: String) {
+fun renderSpikes(v: SpikesView) {
+    titleWithPill(required("spike-title"), "Picos de distancia", v.title, v.tone)
+    required<HTMLElement>("spike-summary").textContent = v.summary
+    val host = required<HTMLElement>("spikes")
+    host.clear()
+    if (v.rows.isEmpty()) return
+    val ul = host.add(el("ul", "list inset")) as HTMLElement
+    for (r in v.rows) ul.add(listRow("${r.date} · ${r.km} km", r.excess, r.label, tone = r.tone, leading = Icon.ALERT, valueTone = r.tone))
+}
+
+fun renderPredictions(v: PredictionsView) {
     val host = required<HTMLElement>("pred")
     host.clear()
     if (v.rows.isEmpty()) {
-        host.add(el("div", "empty", "Sin VO2max de Garmin todavía: las predicciones salen de él"))
+        host.add(el("div", "empty", "Sin tramos rápidos de 5 o 10 km en tus carreras de 90 días"))
     } else {
         val t = host.add(el("table"))
         val head = t.add(el("thead")).add(el("tr"))
-        val headers = listOf("Distancia", "Ahora", "vs hace 90 días") + if (v.hasGarmin) listOf("Garmin") else emptyList()
-        headers.forEachIndexed { i, h -> head.add(el("th", if (i > 0) "n" else null, h)) }
+        listOf("Distancia", "Ahora", "vs hace 90 días").forEachIndexed { i, h -> head.add(el("th", if (i > 0) "n" else null, h)) }
         val body = t.add(el("tbody"))
         for (r in v.rows) {
             val tr = body.add(el("tr"))
@@ -67,36 +73,15 @@ fun renderPredictions(v: PredictionsView, method: String) {
             tr.add(el("td", "n strong", r.time))
             val c = tr.add(el("td", "n " + r.tone.css(), r.change.ifEmpty { "—" }))
             if (r.change.isNotEmpty()) c.setAttribute("aria-label", if (r.tone == Tone.GOOD) "${r.change}, más rápido" else r.change)
-            if (r.garmin != null) tr.add(el("td", "n", r.garmin))
         }
     }
-    required<HTMLElement>("pred-method").textContent = listOfNotNull(method, v.note).joinToString(". ")
+    required<HTMLElement>("pred-method").textContent = listOfNotNull(v.source, v.note).joinToString(". ")
 }
 
 fun renderVo2(v: MetricView, r: Rendimiento) {
     val fig = required<HTMLElement>("vo2-fig")
     bigFigure(fig, v.value, " ml/kg/min", v.detail, v.tone)
     pointsChart(required("ch-vo2"), r.vo2max.serie.map { it.fecha to it.valor }, "", "VO2max de Garmin, últimos 180 días")
-}
-
-fun renderLoad(v: LoadView, method: String) {
-    titleWithPill(required("load-title"), "Carga", v.title, v.tone)
-    figures(required("load-figs"), v.figures.map { it.label to it.value })
-    legend(required("load-legend"), listOf("k0" to "Forma física (42 días)", "ks2" to "Fatiga (7 días)"), line = true)
-    val s = v.series
-    multiLineChart(
-        required("ch-load"), s.map { it.fecha },
-        listOf(LineSeries("Forma física", "", s.map { it.formaFisica }), LineSeries("Fatiga", "s2", s.map { it.fatiga })),
-        "Forma física y fatiga, últimos 42 días",
-    ) { i ->
-        val p = s[i]
-        listOf(dayLabel(p.fecha), "Forma física ${p.formaFisica.es()}", "Fatiga ${p.fatiga.es()}",
-            "Frescura ${p.frescura.es()}", "TRIMP del día ${p.trimp.es(0)}")
-    }
-    val extra = listOf("Ratio agudo:crónico ${v.acwr} · monotonía ${v.monotony}")
-    notes(required("load-reasons"), v.reasons + extra, if (v.tone == Tone.GOOD) Icon.INFO else Icon.ALERT)
-    required<HTMLElement>("load-method").textContent =
-        "$method. Frescura = forma − fatiga: negativa tras cargar, positiva cuando asimilas."
 }
 
 fun renderIntensity(v: IntensityView?) {
@@ -107,7 +92,7 @@ fun renderIntensity(v: IntensityView?) {
         return
     }
     val head = host.add(el("div", "figure-row"))
-    head.add(el("div", "big", v.model))
+    head.add(el("div", "big", v.headline))
     val bar = host.add(el("div", "seg-bar"))
     bar.setAttribute("role", "img")
     bar.setAttribute("aria-label", v.parts.joinToString(", ") { "${it.label} ${it.pct} %" })

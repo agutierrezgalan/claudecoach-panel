@@ -47,15 +47,14 @@
         <p id="subtitle" class="hero-date"></p>
         <div id="sync" class="sync" aria-label="Estado de sincronización"></div>
       </div>
-      <p class="hero-score"><span id="r-score">—</span><small>/100</small></p>
+      <p id="r-score" class="hero-score">—</p>
       <h1 id="r-title" class="hero-title"></h1>
       <p id="r-advice" class="hero-advice"></p>
-      <div id="r-budget" class="budget"></div>
-      <p id="r-budget-key" class="budget-key">Cada tramo es una señal; el relleno, los puntos que conservas. Toca uno para verlo.</p>
+      <ul id="r-lights" class="lights" aria-label="Señales frente a tu normalidad"></ul>
     </header>
     <div class="screen-body">
       <section class="group">
-        <h2>Qué resta hoy</h2>
+        <h2>Señales de hoy</h2>
         <ul id="r-signals" class="list"></ul>
       </section>
       <section class="group" id="op-hoy-card" hidden>
@@ -90,7 +89,7 @@
     </div>
   </section>
 
-  <!-- CARRERA: progresión, predicciones y carga -->
+  <!-- CARRERA: ritmo de rodaje, picos, predicciones y forma -->
   <section id="tab-carrera" class="screen" role="tabpanel" aria-labelledby="t-carrera" hidden>
     <header class="screen-head">
       <h1>Carrera</h1>
@@ -98,16 +97,24 @@
     </header>
     <div class="screen-body">
       <section class="group">
-        <h2 id="prog-title">Progresión</h2>
+        <h2>Ritmo de rodaje</h2>
         <div class="panel">
-          <p id="prog-summary" class="lead"></p>
-          <ul id="prog-votes" class="votes"></ul>
-          <ul id="prog-missing" class="notes"></ul>
+          <div id="ease-fig" class="figure-row"></div>
+          <p id="ease-range" class="muted small"></p>
+          <ul id="ease-notes" class="notes"></ul>
         </div>
       </section>
       <section class="group" id="op-run-card" hidden>
         <h2 id="op-run-title">Última carrera</h2>
         <div id="op-run" class="panel opinion"></div>
+      </section>
+      <section class="group">
+        <h2 id="spike-title">Picos de distancia</h2>
+        <div class="panel">
+          <p id="spike-summary" class="lead"></p>
+          <div id="spikes"></div>
+          <p class="muted small">Una carrera más de un 10 % más larga que la más larga de tus 30 días previos sube el riesgo de lesión (Frandsen et al. 2025, 5.200 corredores). Si pasa, coméntalo con el entrenador.</p>
+        </div>
       </section>
       <section class="group">
         <h2>Predicciones</h2>
@@ -121,20 +128,7 @@
         <div class="panel">
           <div id="vo2-fig" class="figure-row"></div>
           <div id="ch-vo2" class="chart"></div>
-        </div>
-      </section>
-      <section class="group">
-        <h2 id="load-title">Carga</h2>
-        <div class="panel">
-          <div id="load-figs" class="figs"></div>
-          <div id="load-legend" class="legend"></div>
-          <div id="ch-load" class="chart"></div>
-          <ul id="load-reasons" class="notes"></ul>
-          <p id="load-method" class="muted small"></p>
-          <details class="more">
-            <summary>Carga 7 / 28 días por tipo</summary>
-            <div id="acwr" class="acwr"></div>
-          </details>
+          <p class="muted small">El del reloj suele sobrestimar: mira la tendencia, no el número.</p>
         </div>
       </section>
       <section class="group">

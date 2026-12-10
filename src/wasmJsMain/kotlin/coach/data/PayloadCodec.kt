@@ -10,13 +10,13 @@ import kotlinx.serialization.json.jsonPrimitive
 /** Decodifica el payload del backend comprobando la versión del contrato. */
 object PayloadCodec {
     /** Versiones del payload (`schema_version`) que esta app sabe leer. */
-    val SUPPORTED_SCHEMA: IntRange = 2..2
+    val SUPPORTED_SCHEMA: IntRange = 3..3
 
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
     fun decodePayload(text: String): Outcome<Payload, LoadError> = try {
         val root = json.parseToJsonElement(text).jsonObject
-        // Sin campo: payload anterior al contrato v2
+        // Sin campo: payload anterior al contrato v2 (se rechaza)
         val version = root["schema_version"]?.jsonPrimitive?.int ?: 1
         if (version !in SUPPORTED_SCHEMA) {
             Outcome.Err(LoadError.UnsupportedVersion(found = version, supported = SUPPORTED_SCHEMA))

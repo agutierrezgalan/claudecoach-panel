@@ -3,7 +3,7 @@ package coach.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-// Contrato v2 (ClaudeCoach/contract/panel-v2.schema.json), servido por GET /v1/panel del backend.
+// Contrato v3 (ClaudeCoach/contract/panel-v2.schema.json), servido por GET /v1/panel del backend.
 // Campos opcionales con valor por defecto:
 // lo que la app no conoce se ignora; lo que falta y es obligatorio da LoadError.Corrupt.
 
@@ -44,7 +44,6 @@ data class Metricas(
     @SerialName("frescura_datos") val frescura: Map<String, String?> = emptyMap(),
     val fuerza: Fuerza,
     val carrera: Carrera,
-    val carga: Carga,
     val recuperacion: Recuperacion,
     val composicion: Composicion = Composicion(),
     val nutricion: Nutricion? = null,
@@ -52,47 +51,43 @@ data class Metricas(
     val umbrales: Umbrales = Umbrales(),
     val preparacion: Preparacion = Preparacion(),
     val alertas: List<String> = emptyList(),
-    /** Rendimiento de carrera (aditivo en el contrato v2: los payloads antiguos no lo traen). */
+    /** Rendimiento de carrera. */
     val rendimiento: Rendimiento? = null,
-    /** Gasto diario (aditivo en el contrato v2): Garmin + sesiones de Hevy que el reloj no grabó. */
+    /** Gasto diario: Garmin + sesiones de Hevy que el reloj no grabó. */
     val energia: Energia? = null,
 )
 
+/** Semáforo: verde (todo en tu normalidad), amarillo (una señal fuera) o rojo (HRV baja y otra señal). */
 @Serializable
 enum class Nivel {
     @SerialName("verde") VERDE,
-    @SerialName("azul") AZUL,
     @SerialName("amarillo") AMARILLO,
-    @SerialName("naranja") NARANJA,
     @SerialName("rojo") ROJO,
 }
 
+/** Preparación v3: HRV, sueño y FC en reposo frente a tu normalidad; las piernas solo avisan. */
 @Serializable
 data class Preparacion(
-    val puntuacion: Int? = null,
     val nivel: Nivel? = null,
-    val motivos: List<Motivo> = emptyList(),
     @SerialName("datos_suficientes") val datosSuficientes: Boolean = false,
-    /** v2: todas las señales con lo que restan de su máximo (las que no restan, también). */
-    val componentes: List<Componente> = emptyList(),
-    val version: Int = 1,
+    /** Señales con dato (las que faltan no vienen). */
+    val senales: List<Senal> = emptyList(),
+    val motivos: List<Motivo> = emptyList(),
+    val avisos: List<Motivo> = emptyList(),
+    val consejo: String? = null,
+    val version: Int = 3,
 )
 
 @Serializable
-data class Motivo(val senal: String, val resta: Int, val detalle: String)
+data class Senal(val senal: String, val estado: String, val detalle: String) {
+    val alerta: Boolean get() = estado == "alerta"
+}
 
 @Serializable
-data class Componente(val senal: String, val resta: Int, val max: Int, val detalle: String)
+data class Motivo(val senal: String, val detalle: String)
 
 @Serializable
-data class Umbrales(val acwr: Acwr = Acwr())
-
-@Serializable
-data class Acwr(
-    @SerialName("min_ok") val minOk: Double = 0.8,
-    @SerialName("max_ok") val maxOk: Double = 1.3,
-    val pico: Double = 1.5,
-)
+data class Umbrales(@SerialName("sueno_objetivo_h") val suenoObjetivo: Double = 7.0)
 
 @Serializable
 data class Fuerza(
@@ -135,6 +130,24 @@ data class Carrera(
     val semanas: List<SemanaCarrera> = emptyList(),
     @SerialName("ultimas_2_semanas") val recientes: List<Salida> = emptyList(),
     @SerialName("dias_pista") val diasPista: DiasPista? = null,
+    val picos: Picos = Picos(),
+)
+
+/** Picos de distancia (Frandsen 2025): cada carrera frente a la más larga de sus 30 días previos. */
+@Serializable
+data class Picos(
+    @SerialName("referencia_km") val referenciaKm: Double? = null,
+    @SerialName("limite_km") val limiteKm: Double? = null,
+    val sesiones: List<Pico> = emptyList(),
+)
+
+@Serializable
+data class Pico(
+    val fecha: String,
+    val km: Double,
+    @SerialName("referencia_km") val referenciaKm: Double,
+    @SerialName("exceso_pct") val excesoPct: Int,
+    val nivel: String,
 )
 
 /** Patrón de las sesiones del entrenador en la pista (últimas 8 semanas). */
@@ -163,22 +176,6 @@ data class Salida(
     val km: Double = 0.0,
     val ritmo: String? = null,
     @SerialName("fc_media") val fc: Double? = null,
-    val carga: Double? = null,
-    @SerialName("te_aerobico") val te: Double? = null,
-)
-
-@Serializable
-data class Carga(
-    @SerialName("carga_garmin") val garmin: Ratio,
-    @SerialName("km_carrera") val km: Ratio,
-    @SerialName("series_fuerza") val series: Ratio,
-)
-
-@Serializable
-data class Ratio(
-    @SerialName("aguda_7d") val aguda: Double = 0.0,
-    @SerialName("cronica_semanal_28d") val cronica: Double = 0.0,
-    val ratio: Double? = null,
 )
 
 @Serializable
@@ -186,7 +183,6 @@ data class Recuperacion(
     val sueno: Sueno,
     val hrv: Hrv,
     @SerialName("fc_reposo") val fcReposo: Medias,
-    @SerialName("body_battery_max_media_7d") val bodyBattery: Double? = null,
 )
 
 @Serializable
@@ -194,7 +190,6 @@ data class Sueno(
     @SerialName("horas_media_7d") val h7: Double? = null,
     @SerialName("horas_media_28d") val h28: Double? = null,
     @SerialName("noches_menos_7h_7d") val nochesCortas: Int = 0,
-    @SerialName("puntuacion_media_7d") val pts7: Double? = null,
 )
 
 @Serializable
@@ -292,7 +287,6 @@ data class Dia(
     @SerialName("hrv_lo") val hrvLo: Double? = null,
     @SerialName("hrv_hi") val hrvHi: Double? = null,
     val fcr: Double? = null,
-    val bb: Double? = null,
     val peso: Double? = null,
     val km: Double? = null,
     val gym: Int? = null,
@@ -303,41 +297,14 @@ data class Dia(
 @Serializable
 data class Rendimiento(
     @SerialName("fc_max") val fcMax: Double? = null,
-    val carga: CargaCarrera = CargaCarrera(),
     val intensidad: Intensidad = Intensidad(),
     val vo2max: Vo2max = Vo2max(),
     val eficiencia: Eficiencia = Eficiencia(),
     val predicciones: Predicciones = Predicciones(),
-    val progresion: Progresion = Progresion(),
+    @SerialName("ritmo_rodaje") val ritmoRodaje: RitmoRodaje = RitmoRodaje(),
 )
 
-/** Banister/Coggan sobre TRIMP de Edwards: forma física (42 d), fatiga (7 d) y frescura; ACWR exponencial y Foster. */
-@Serializable
-data class CargaCarrera(
-    @SerialName("forma_fisica") val formaFisica: Double? = null,
-    val fatiga: Double? = null,
-    val frescura: Double? = null,
-    @SerialName("forma_fisica_hace_28d") val formaHace28d: Double? = null,
-    val acwr: Double? = null,
-    val monotonia: Double? = null,
-    val tension: Double? = null,
-    @SerialName("trimp_7d") val trimp7d: Double? = null,
-    val estado: String = "sin_datos",
-    val motivos: List<String> = emptyList(),
-    @SerialName("historia_dias") val historiaDias: Int = 0,
-    val serie: List<PuntoCarga> = emptyList(),
-)
-
-@Serializable
-data class PuntoCarga(
-    val fecha: String,
-    val trimp: Double = 0.0,
-    @SerialName("forma_fisica") val formaFisica: Double = 0.0,
-    val fatiga: Double = 0.0,
-    val frescura: Double = 0.0,
-)
-
-/** Seiler en 3 zonas (baja z1-3, umbral z4, alta z5) e índice de polarización de Treff. */
+/** Seiler en 3 zonas (baja z1-3, umbral z4, alta z5). */
 @Serializable
 data class Intensidad(
     val dias: Int = 28,
@@ -345,8 +312,6 @@ data class Intensidad(
     @SerialName("baja_pct") val bajaPct: Int? = null,
     @SerialName("umbral_pct") val umbralPct: Int? = null,
     @SerialName("alta_pct") val altaPct: Int? = null,
-    val modelo: String? = null,
-    @SerialName("indice_polarizacion") val indicePolarizacion: Double? = null,
 )
 
 @Serializable
@@ -378,14 +343,18 @@ data class Eficiencia(
 @Serializable
 data class PuntoEf(val fecha: String, val ef: Double)
 
-/** Daniels-Gilbert con el VO2max de Garmin; las de Garmin, si su API algún día las da. */
+/** Daniels-Gilbert con tu mejor tramo real de 5 o 10 km de los últimos 90 días. */
 @Serializable
 data class Predicciones(
     val vdot: Double? = null,
+    val esfuerzo: Esfuerzo? = null,
+    @SerialName("vdot_hace_90d") val vdotHace90d: Double? = null,
     val tiempos: List<Tiempo> = emptyList(),
-    val garmin: PrediccionGarmin? = null,
     val nota: String? = null,
 )
+
+@Serializable
+data class Esfuerzo(val fecha: String, val distancia: String, val segundos: Int)
 
 @Serializable
 data class Tiempo(
@@ -394,25 +363,14 @@ data class Tiempo(
     @SerialName("hace_90d_segundos") val hace90d: Int? = null,
 )
 
+/** Ritmo de rodaje de referencia: tu eficiencia a la FC tope de la zona suave, dentro del ritmo E de Daniels. */
 @Serializable
-data class PrediccionGarmin(
-    val fecha: String? = null,
-    @SerialName("5K") val t5k: Double? = null,
-    @SerialName("10K") val t10k: Double? = null,
-    @SerialName("21K") val t21k: Double? = null,
-    @SerialName("42K") val t42k: Double? = null,
+data class RitmoRodaje(
+    @SerialName("rango_s_km") val rango: List<Int>? = null,
+    @SerialName("fc_techo") val fcTecho: Int? = null,
+    @SerialName("ritmo_s_km") val ritmo: Int? = null,
+    val nota: String? = null,
 )
-
-/** Suma de votos: VO2max, eficiencia y forma física (+1 sube, 0 igual, −1 baja). */
-@Serializable
-data class Progresion(
-    val veredicto: String = "sin_datos",
-    val puntos: Int = 0,
-    val senales: List<Voto> = emptyList(),
-)
-
-@Serializable
-data class Voto(val senal: String, val voto: Int, val detalle: String)
 
 /** Gasto de energía diario (estimación): Garmin (reposo + activas) + gimnasio sin reloj, frente al plan de dieta. */
 @Serializable

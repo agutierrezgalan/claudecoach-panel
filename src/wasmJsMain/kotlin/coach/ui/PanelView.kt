@@ -7,13 +7,12 @@ import coach.presentation.PanelController
 import coach.presentation.PanelState
 import coach.presentation.Presenters
 import coach.presentation.latestOpinion
-import coach.presentation.budget
+import coach.presentation.easyPace
 import coach.presentation.efficiency
 import coach.presentation.energy
 import coach.presentation.intensity
-import coach.presentation.load
 import coach.presentation.predictions
-import coach.presentation.progression
+import coach.presentation.spikes
 import coach.presentation.vo2
 import coach.presentation.weekLabel
 import kotlinx.browser.document
@@ -48,7 +47,6 @@ class PanelView(private val controller: PanelController, private val scope: Coro
     private var selectedWeek: String? = null
     private var payload: Payload? = null
     private var currentTab = "hoy"
-    private var budgetAnimated = false
 
     fun bind() {
         loginButton.addEventListener("click", { _: Event -> controller.login() })
@@ -143,8 +141,7 @@ class PanelView(private val controller: PanelController, private val scope: Coro
         readiness.nivel?.let { document.body?.setAttribute("data-nivel", it.name.lowercase()) }
             ?: document.body?.removeAttribute("data-nivel")
         renderHeader(m.fecha, m.semanaActual, p.estado)
-        renderReadiness(readiness, Presenters.budget(m.preparacion), animate = !budgetAnimated)
-        budgetAnimated = true
+        renderReadiness(readiness)
         renderOpinion("hoy", "Último entreno", Presenters.latestOpinion(p.opiniones))
         renderOpinion("run", "Última carrera", Presenters.latestOpinion(p.opiniones, "carrera"))
         renderOpinion("gym", "Último entreno de fuerza", Presenters.latestOpinion(p.opiniones, "fuerza"))
@@ -152,19 +149,19 @@ class PanelView(private val controller: PanelController, private val scope: Coro
         renderAlerts(Presenters.alerts(m))
         renderTiles(m)
         val r = m.rendimiento
-        val progression = Presenters.progression(r)
-        renderRunLink(progression)
+        val pace = r?.let { Presenters.easyPace(it.ritmoRodaje) }
+        val spikes = Presenters.spikes(m.carrera.picos)
+        renderRunLink(pace, spikes)
         renderFresh(m.frescura)
         // Carrera
-        renderProgression(progression)
+        renderEasyPace(pace)
+        renderSpikes(spikes)
         if (r != null) {
-            renderPredictions(Presenters.predictions(r.predicciones), "Daniels y Gilbert con tu VO2max de Garmin: tu potencial si entrenas esa distancia")
+            renderPredictions(Presenters.predictions(r.predicciones))
             renderVo2(Presenters.vo2(r.vo2max), r)
-            renderLoad(Presenters.load(r.carga), "TRIMP de Edwards por zonas de FC con el modelo de Banister (forma 42 días, fatiga 7 días)")
             renderIntensity(Presenters.intensity(r.intensidad))
             renderEfficiency(Presenters.efficiency(r.eficiencia), r)
         }
-        renderAcwr(Presenters.acwr(m.carga, m.umbrales.acwr))
         renderRunning(m)
         // Fuerza
         fillWeekSelect(p)

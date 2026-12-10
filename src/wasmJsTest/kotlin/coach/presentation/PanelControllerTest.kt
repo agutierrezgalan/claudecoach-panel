@@ -105,8 +105,8 @@ class PanelControllerTest {
     @Test
     fun unsupportedVersionIsAFailure() = runTest {
         sessions.stored = SessionToken("tok-ok")
-        api.panelResult = Outcome.Ok(ContractFixtures.PLAIN.replaceFirst("\"schema_version\": 2", "\"schema_version\": 3"))
-        assertEquals(PanelState.Failed(LoadError.UnsupportedVersion(3, 2..2)), started().state.value)
+        api.panelResult = Outcome.Ok(ContractFixtures.PLAIN.replaceFirst("\"schema_version\": 3", "\"schema_version\": 4"))
+        assertEquals(PanelState.Failed(LoadError.UnsupportedVersion(4, 3..3)), started().state.value)
     }
 
     @Test

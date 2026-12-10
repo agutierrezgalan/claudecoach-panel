@@ -1,5 +1,5 @@
 {
- "schema_version": 2,
+ "schema_version": 3,
  "metricas": {
   "fecha": "2026-11-26",
   "semana_actual": "2026-W48",
@@ -669,9 +669,9 @@
     {
      "semana": "2026-W48",
      "salidas": 2,
-     "km": 16.2,
-     "ritmo_medio": "5:26",
-     "tirada_larga_km": 8.2,
+     "km": 21.0,
+     "ritmo_medio": "4:11",
+     "tirada_larga_km": 13.0,
      "fc_media": 145.0
     }
    ],
@@ -681,80 +681,56 @@
      "nombre": "Rodaje",
      "km": 9.4,
      "ritmo": "4:41",
-     "fc_media": 145.0,
-     "carga": 80.0,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "fc_media": 145.0
     },
     {
      "fecha": "2026-11-14T07:30",
      "nombre": "Rodaje",
      "km": 9.2,
      "ritmo": "4:47",
-     "fc_media": 145.0,
-     "carga": 80.0,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "fc_media": 145.0
     },
     {
      "fecha": "2026-11-16T07:30",
      "nombre": "Rodaje",
      "km": 9.0,
      "ritmo": "4:53",
-     "fc_media": 145.0,
-     "carga": 80.0,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "fc_media": 145.0
     },
     {
      "fecha": "2026-11-18T07:30",
      "nombre": "Rodaje",
      "km": 8.8,
      "ritmo": "5:00",
-     "fc_media": 145.0,
-     "carga": 80.0,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "fc_media": 145.0
     },
     {
      "fecha": "2026-11-20T07:30",
      "nombre": "Rodaje",
      "km": 8.6,
      "ritmo": "5:07",
-     "fc_media": 145.0,
-     "carga": 80.0,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "fc_media": 145.0
     },
     {
      "fecha": "2026-11-22T07:30",
      "nombre": "Rodaje",
      "km": 8.4,
      "ritmo": "5:14",
-     "fc_media": 145.0,
-     "carga": null,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "fc_media": 145.0
     },
     {
      "fecha": "2026-11-24T07:30",
      "nombre": "Rodaje",
-     "km": 8.2,
-     "ritmo": "5:22",
-     "fc_media": 145.0,
-     "carga": 80.0,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "km": 13.0,
+     "ritmo": "3:23",
+     "fc_media": 145.0
     },
     {
      "fecha": "2026-11-26T07:30",
      "nombre": "Rodaje",
      "km": 8.0,
      "ritmo": "5:30",
-     "fc_media": 145.0,
-     "carga": 80.0,
-     "te_aerobico": 3.1,
-     "te_anaerobico": null
+     "fc_media": 145.0
     }
    ],
    "dias_pista": {
@@ -762,34 +738,27 @@
     "hora_media": null,
     "sesiones_8_sem": 0,
     "ultima": null
+   },
+   "picos": {
+    "metodo": "Distancia de cada carrera frente a la más larga de sus 30 días previos (Frandsen et al. 2025)",
+    "referencia_km": 13.0,
+    "limite_km": 14.3,
+    "sesiones": [
+     {
+      "fecha": "2026-11-24T07:30",
+      "km": 13.0,
+      "referencia_km": 11.2,
+      "exceso_pct": 16,
+      "nivel": "pequeno"
+     }
+    ]
    }
-  },
-  "carga": {
-   "carga_garmin": {
-    "aguda_7d": 420.0,
-    "cronica_semanal_28d": 305.0,
-    "ratio": 1.38,
-    "actividades_con_carga_estimada": 1
-   },
-   "km_carrera": {
-    "aguda_7d": 33.2,
-    "cronica_semanal_28d": 32.5,
-    "ratio": 1.02
-   },
-   "series_fuerza": {
-    "aguda_7d": 48.0,
-    "cronica_semanal_28d": 48.0,
-    "ratio": 1.0
-   },
-   "nota": "ratio = carga 7 días / media semanal de 28 días (umbrales en settings.toml)."
   },
   "recuperacion": {
    "sueno": {
     "horas_media_7d": 6.61,
     "horas_media_28d": 7.28,
     "noches_menos_7h_7d": 6,
-    "puntuacion_media_7d": 75.0,
-    "puntuacion_media_28d": 75.0,
     "horas_3d": 6.75,
     "horas_ultima": 7.25
    },
@@ -813,10 +782,9 @@
     "media_28d": 48.25,
     "media_3d": 52.0,
     "media_base": 47.0,
+    "sd_base": 1.0,
     "dias_base": 23
-   },
-   "body_battery_max_media_7d": 80.0,
-   "body_battery_ultimo": 80.0
+   }
   },
   "composicion": {
    "inbody": {
@@ -1061,19 +1029,7 @@
    "fase": "definicion"
   },
   "umbrales": {
-   "acwr": {
-    "min_ok": 0.8,
-    "max_ok": 1.3,
-    "pico": 1.5
-   },
-   "niveles": {
-    "verde": 80,
-    "azul": 65,
-    "amarillo": 50,
-    "naranja": 35
-   },
-   "sueno_objetivo_h": 7.5,
-   "body_battery_min": 50
+   "sueno_objetivo_h": 7.0
   },
   "energia": {
    "hoy": {
@@ -1261,326 +1217,12 @@
   },
   "rendimiento": {
    "fc_max": 170.0,
-   "carga": {
-    "metodo": "TRIMP de Edwards por zonas de FC · Banister (42/7 días) · ratio agudo:crónico exponencial · Foster",
-    "forma_fisica": 28.9,
-    "fatiga": 55.0,
-    "frescura": -15.1,
-    "forma_fisica_hace_28d": 8.5,
-    "acwr": 1.29,
-    "monotonia": 1.07,
-    "tension": 447,
-    "trimp_7d": 417,
-    "estado": "alta",
-    "motivos": [
-     "Frescura -15 (-52 % de tu forma): fatiga acumulada"
-    ],
-    "serie": [
-     {
-      "fecha": "2026-10-16",
-      "trimp": 0,
-      "forma_fisica": 0.0,
-      "fatiga": 0.0,
-      "frescura": 0.0
-     },
-     {
-      "fecha": "2026-10-17",
-      "trimp": 0,
-      "forma_fisica": 0.0,
-      "fatiga": 0.0,
-      "frescura": 0.0
-     },
-     {
-      "fecha": "2026-10-18",
-      "trimp": 0,
-      "forma_fisica": 0.0,
-      "fatiga": 0.0,
-      "frescura": 0.0
-     },
-     {
-      "fecha": "2026-10-19",
-      "trimp": 0,
-      "forma_fisica": 0.0,
-      "fatiga": 0.0,
-      "frescura": 0.0
-     },
-     {
-      "fecha": "2026-10-20",
-      "trimp": 0,
-      "forma_fisica": 0.0,
-      "fatiga": 0.0,
-      "frescura": 0.0
-     },
-     {
-      "fecha": "2026-10-21",
-      "trimp": 0,
-      "forma_fisica": 0.0,
-      "fatiga": 0.0,
-      "frescura": 0.0
-     },
-     {
-      "fecha": "2026-10-22",
-      "trimp": 0,
-      "forma_fisica": 0.0,
-      "fatiga": 0.0,
-      "frescura": 0.0
-     },
-     {
-      "fecha": "2026-10-23",
-      "trimp": 76,
-      "forma_fisica": 1.8,
-      "fatiga": 10.8,
-      "frescura": -9.0
-     },
-     {
-      "fecha": "2026-10-24",
-      "trimp": 0,
-      "forma_fisica": 1.8,
-      "fatiga": 9.3,
-      "frescura": -7.5
-     },
-     {
-      "fecha": "2026-10-25",
-      "trimp": 90,
-      "forma_fisica": 3.9,
-      "fatiga": 20.8,
-      "frescura": -17.0
-     },
-     {
-      "fecha": "2026-10-26",
-      "trimp": 0,
-      "forma_fisica": 3.8,
-      "fatiga": 17.9,
-      "frescura": -14.1
-     },
-     {
-      "fecha": "2026-10-27",
-      "trimp": 128,
-      "forma_fisica": 6.7,
-      "fatiga": 33.5,
-      "frescura": -26.8
-     },
-     {
-      "fecha": "2026-10-28",
-      "trimp": 0,
-      "forma_fisica": 6.6,
-      "fatiga": 28.7,
-      "frescura": -22.2
-     },
-     {
-      "fecha": "2026-10-29",
-      "trimp": 90,
-      "forma_fisica": 8.5,
-      "fatiga": 37.4,
-      "frescura": -28.9
-     },
-     {
-      "fecha": "2026-10-30",
-      "trimp": 0,
-      "forma_fisica": 8.3,
-      "fatiga": 32.1,
-      "frescura": -23.8
-     },
-     {
-      "fecha": "2026-10-31",
-      "trimp": 74,
-      "forma_fisica": 9.9,
-      "fatiga": 38.1,
-      "frescura": -28.2
-     },
-     {
-      "fecha": "2026-11-01",
-      "trimp": 0,
-      "forma_fisica": 9.7,
-      "fatiga": 32.7,
-      "frescura": -23.0
-     },
-     {
-      "fecha": "2026-11-02",
-      "trimp": 142,
-      "forma_fisica": 12.8,
-      "fatiga": 48.2,
-      "frescura": -35.4
-     },
-     {
-      "fecha": "2026-11-03",
-      "trimp": 0,
-      "forma_fisica": 12.5,
-      "fatiga": 41.3,
-      "frescura": -28.8
-     },
-     {
-      "fecha": "2026-11-04",
-      "trimp": 74,
-      "forma_fisica": 14.0,
-      "fatiga": 46.0,
-      "frescura": -32.0
-     },
-     {
-      "fecha": "2026-11-05",
-      "trimp": 0,
-      "forma_fisica": 13.6,
-      "fatiga": 39.4,
-      "frescura": -25.8
-     },
-     {
-      "fecha": "2026-11-06",
-      "trimp": 88,
-      "forma_fisica": 15.4,
-      "fatiga": 46.4,
-      "frescura": -31.0
-     },
-     {
-      "fecha": "2026-11-07",
-      "trimp": 0,
-      "forma_fisica": 15.0,
-      "fatiga": 39.8,
-      "frescura": -24.7
-     },
-     {
-      "fecha": "2026-11-08",
-      "trimp": 126,
-      "forma_fisica": 17.7,
-      "fatiga": 52.0,
-      "frescura": -34.3
-     },
-     {
-      "fecha": "2026-11-09",
-      "trimp": 0,
-      "forma_fisica": 17.3,
-      "fatiga": 44.6,
-      "frescura": -27.3
-     },
-     {
-      "fecha": "2026-11-10",
-      "trimp": 88,
-      "forma_fisica": 18.9,
-      "fatiga": 50.7,
-      "frescura": -31.8
-     },
-     {
-      "fecha": "2026-11-11",
-      "trimp": 0,
-      "forma_fisica": 18.5,
-      "fatiga": 43.5,
-      "frescura": -25.0
-     },
-     {
-      "fecha": "2026-11-12",
-      "trimp": 72,
-      "forma_fisica": 19.8,
-      "fatiga": 47.6,
-      "frescura": -27.8
-     },
-     {
-      "fecha": "2026-11-13",
-      "trimp": 0,
-      "forma_fisica": 19.3,
-      "fatiga": 40.8,
-      "frescura": -21.5
-     },
-     {
-      "fecha": "2026-11-14",
-      "trimp": 140,
-      "forma_fisica": 22.2,
-      "fatiga": 54.9,
-      "frescura": -32.8
-     },
-     {
-      "fecha": "2026-11-15",
-      "trimp": 0,
-      "forma_fisica": 21.6,
-      "fatiga": 47.1,
-      "frescura": -25.4
-     },
-     {
-      "fecha": "2026-11-16",
-      "trimp": 72,
-      "forma_fisica": 22.8,
-      "fatiga": 50.6,
-      "frescura": -27.8
-     },
-     {
-      "fecha": "2026-11-17",
-      "trimp": 0,
-      "forma_fisica": 22.3,
-      "fatiga": 43.4,
-      "frescura": -21.1
-     },
-     {
-      "fecha": "2026-11-18",
-      "trimp": 86,
-      "forma_fisica": 23.8,
-      "fatiga": 49.5,
-      "frescura": -25.7
-     },
-     {
-      "fecha": "2026-11-19",
-      "trimp": 0,
-      "forma_fisica": 23.2,
-      "fatiga": 42.4,
-      "frescura": -19.2
-     },
-     {
-      "fecha": "2026-11-20",
-      "trimp": 124,
-      "forma_fisica": 25.6,
-      "fatiga": 54.0,
-      "frescura": -28.4
-     },
-     {
-      "fecha": "2026-11-21",
-      "trimp": 0,
-      "forma_fisica": 25.0,
-      "fatiga": 46.3,
-      "frescura": -21.3
-     },
-     {
-      "fecha": "2026-11-22",
-      "trimp": 86,
-      "forma_fisica": 26.5,
-      "fatiga": 51.9,
-      "frescura": -25.5
-     },
-     {
-      "fecha": "2026-11-23",
-      "trimp": 0,
-      "forma_fisica": 25.8,
-      "fatiga": 44.5,
-      "frescura": -18.7
-     },
-     {
-      "fecha": "2026-11-24",
-      "trimp": 70,
-      "forma_fisica": 26.9,
-      "fatiga": 48.2,
-      "frescura": -21.3
-     },
-     {
-      "fecha": "2026-11-25",
-      "trimp": 0,
-      "forma_fisica": 26.2,
-      "fatiga": 41.3,
-      "frescura": -15.1
-     },
-     {
-      "fecha": "2026-11-26",
-      "trimp": 138,
-      "forma_fisica": 28.9,
-      "fatiga": 55.0,
-      "frescura": -26.2
-     }
-    ],
-    "historia_dias": 35
-   },
    "intensidad": {
     "dias": 28,
     "minutos": 618,
     "baja_pct": 90,
     "umbral_pct": 8,
-    "alta_pct": 2,
-    "modelo": "piramidal",
-    "indice_polarizacion": 1.35
+    "alta_pct": 2
    },
    "vo2max": {
     "actual": 53.0,
@@ -1713,9 +1355,9 @@
    },
    "eficiencia": {
     "metodo": "Factor de eficiencia (Allen y Coggan): m/min por latido en rodajes suaves",
-    "ef_28d": 1.492,
+    "ef_28d": 1.577,
     "ef_28d_previos": 1.775,
-    "cambio_pct": -16.0,
+    "cambio_pct": -11.2,
     "rodajes_28d": 9,
     "rodajes_28d_previos": 3,
     "cadencia_28d": 162,
@@ -1767,125 +1409,97 @@
      },
      {
       "fecha": "2026-11-24",
-      "ef": 1.307
+      "ef": 2.073
      }
     ]
    },
    "predicciones": {
-    "metodo": "Daniels y Gilbert con tu VO2max de Garmin (potencial si entrenas para esa distancia)",
-    "vdot": 53.0,
+    "metodo": "Daniels y Gilbert con tu mejor tramo real de 5 o 10 km de los últimos 90 días",
+    "vdot": 42.3,
+    "esfuerzo": {
+     "fecha": "2026-11-26",
+     "distancia": "5K",
+     "segundos": 1380
+    },
+    "vdot_hace_90d": null,
     "tiempos": [
      {
       "distancia": "5K",
-      "segundos": 1138,
-      "hace_90d_segundos": 1182
+      "segundos": 1380,
+      "hace_90d_segundos": null
      },
      {
       "distancia": "10K",
-      "segundos": 2359,
-      "hace_90d_segundos": 2450
+      "segundos": 2862,
+      "hace_90d_segundos": null
      },
      {
       "distancia": "21K",
-      "segundos": 5221,
-      "hace_90d_segundos": 5426
+      "segundos": 6346,
+      "hace_90d_segundos": null
      }
     ],
-    "garmin": null,
-    "nota": "Sin maratón: hacen falta ≥40 km/semana para que la predicción sea fiable"
+    "nota": "Salen de tramos dentro de entrenos: en una carrera irías algo más rápido. Sin maratón: la fórmula falla en esa distancia."
    },
-   "progresion": {
-    "veredicto": "estable",
-    "puntos": 0,
-    "senales": [
-     {
-      "senal": "vo2max",
-      "voto": 1,
-      "detalle": "VO2max 53 (+0,7 en 4 semanas)"
-     },
-     {
-      "senal": "eficiencia",
-      "voto": -1,
-      "detalle": "Eficiencia en rodaje -16 % vs las 4 semanas anteriores"
-     }
-    ]
+   "ritmo_rodaje": {
+    "metodo": "Ritmo suave de Daniels (59-74 % de tu VDOT real) y tu eficiencia en rodaje a la FC tope de la zona suave (79 % FC máx.)",
+    "rango_s_km": [
+     336,
+     402
+    ],
+    "fc_techo": 134,
+    "ritmo_s_km": 340,
+    "nota": "Orientativo: si el entrenador te marca ritmo, manda el suyo. Mantén el ritmo constante; que la FC suba al final es deriva cardiaca normal."
    }
   },
   "preparacion": {
-   "puntuacion": 27,
+   "version": 3,
    "nivel": "rojo",
+   "datos_suficientes": true,
+   "senales": [
+    {
+     "senal": "hrv",
+     "estado": "alerta",
+     "detalle": "HRV 7 noches 50 ms: -7,2 DE frente a tus 60 noches previas, por debajo de tu normalidad"
+    },
+    {
+     "senal": "sueno",
+     "estado": "alerta",
+     "detalle": "Sueño 3 últimas noches 6,8 h (por debajo de 7 h)"
+    },
+    {
+     "senal": "fc_reposo",
+     "estado": "alerta",
+     "detalle": "FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5; variación normal ±1)"
+    }
+   ],
    "motivos": [
     {
      "senal": "hrv",
-     "resta": 25,
-     "detalle": "HRV 7 noches 50 ms: -7,2 DE frente a tus 60 noches previas, por debajo de tu normalidad"
-    },
-    {
-     "senal": "fc_reposo",
-     "resta": 15,
-     "detalle": "FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5)"
-    },
-    {
-     "senal": "carga",
-     "resta": 15,
-     "detalle": "Carga: frescura -15 (-52 % de tu forma física 29), ratio agudo:crónico 1,29"
-    },
-    {
-     "senal": "piernas",
-     "resta": 10,
-     "detalle": "Pierna en las últimas 48 h: 12 series (la economía de carrera baja 24-48 h)"
-    },
-    {
-     "senal": "sueno",
-     "resta": 8,
-     "detalle": "Sueño 3 últimas noches 6,8 h (objetivo 7,5 h)"
-    }
-   ],
-   "componentes": [
-    {
-     "senal": "hrv",
-     "resta": 25,
-     "max": 25,
      "detalle": "HRV 7 noches 50 ms: -7,2 DE frente a tus 60 noches previas, por debajo de tu normalidad"
     },
     {
      "senal": "sueno",
-     "resta": 8,
-     "max": 20,
-     "detalle": "Sueño 3 últimas noches 6,8 h (objetivo 7,5 h)"
+     "detalle": "Sueño 3 últimas noches 6,8 h (por debajo de 7 h)"
     },
     {
      "senal": "fc_reposo",
-     "resta": 15,
-     "max": 15,
-     "detalle": "FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5)"
-    },
-    {
-     "senal": "carga",
-     "resta": 15,
-     "max": 20,
-     "detalle": "Carga: frescura -15 (-52 % de tu forma física 29), ratio agudo:crónico 1,29"
-    },
-    {
-     "senal": "body_battery",
-     "resta": 0,
-     "max": 10,
-     "detalle": "Body battery al despertar 80"
-    },
-    {
-     "senal": "piernas",
-     "resta": 10,
-     "max": 10,
-     "detalle": "Pierna en las últimas 48 h: 12 series (la economía de carrera baja 24-48 h)"
+     "detalle": "FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5; variación normal ±1)"
     }
    ],
-   "datos_suficientes": true,
-   "version": 2
+   "avisos": [
+    {
+     "senal": "piernas",
+     "detalle": "Pierna en las últimas 48 h: 12 series (la economía de carrera puede bajar hasta 48 h)"
+    }
+   ],
+   "consejo": "HRV baja y otra señal lo confirma: gimnasio suave (menos volumen, sin fallo) y coméntalo con el entrenador antes de la sesión de carrera."
   },
   "alertas": [
-   "Sueño medio 7 días 6,61 h (<7 h)",
-   "HRV media 7 días 50 por debajo de tu rango base (56-70)",
-   "FC en reposo 7 días 52 vs 28 días 48,25 (+3,8)",
+   "Preparación rojo: HRV 7 noches 50 ms: -7,2 DE frente a tus 60 noches previas, por debajo de tu normalidad",
+   "Preparación rojo: Sueño 3 últimas noches 6,8 h (por debajo de 7 h)",
+   "Preparación rojo: FC en reposo 3 días 52 lpm frente a tu base de 60 días 47 (+5; variación normal ±1)",
+   "Pico de distancia el 24/11: 13 km, +16 % sobre tu carrera más larga de 30 días (11,2 km) — coméntalo con el entrenador",
    "pecho: 6 series en 2026-W47 (bajo; objetivo 10-18)",
    "espalda: 6 series en 2026-W47 (bajo; objetivo 10-20)",
    "hombro_lateral: 4,5 series en 2026-W47 (bajo; objetivo 8-18)",
@@ -1989,68 +1603,56 @@
   {
    "d": "2026-10-28",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "gym": 1
   },
   {
    "d": "2026-10-29",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.04,
    "km": 10.8
   },
   {
    "d": "2026-10-30",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "gym": 1
   },
   {
    "d": "2026-10-31",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.08,
    "km": 10.6
   },
   {
    "d": "2026-11-01",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 47.0,
-   "bb": 80.0
+   "fcr": 47.0
   },
   {
    "d": "2026-11-02",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.12,
    "km": 10.4,
    "gym": 1
@@ -2058,22 +1660,18 @@
   {
    "d": "2026-11-03",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 47.0,
-   "bb": 80.0
+   "fcr": 47.0
   },
   {
    "d": "2026-11-04",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.16,
    "km": 10.2,
    "gym": 1
@@ -2081,22 +1679,18 @@
   {
    "d": "2026-11-05",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 47.0,
-   "bb": 80.0
+   "fcr": 47.0
   },
   {
    "d": "2026-11-06",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.2,
    "km": 10.0,
    "gym": 1
@@ -2104,113 +1698,93 @@
   {
    "d": "2026-11-07",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 47.0,
-   "bb": 80.0
+   "fcr": 47.0
   },
   {
    "d": "2026-11-08",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.24,
    "km": 9.8
   },
   {
    "d": "2026-11-09",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "gym": 1
   },
   {
    "d": "2026-11-10",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.28,
    "km": 9.6
   },
   {
    "d": "2026-11-11",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "gym": 1
   },
   {
    "d": "2026-11-12",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.32,
    "km": 9.4
   },
   {
    "d": "2026-11-13",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "gym": 1
   },
   {
    "d": "2026-11-14",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.36,
    "km": 9.2
   },
   {
    "d": "2026-11-15",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 47.0,
-   "bb": 80.0
+   "fcr": 47.0
   },
   {
    "d": "2026-11-16",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.4,
    "km": 9.0,
    "gym": 1
@@ -2218,22 +1792,18 @@
   {
    "d": "2026-11-17",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 47.0,
-   "bb": 80.0
+   "fcr": 47.0
   },
   {
    "d": "2026-11-18",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 47.0,
-   "bb": 80.0,
    "peso": 78.44,
    "km": 8.8,
    "gym": 1
@@ -2241,22 +1811,18 @@
   {
    "d": "2026-11-19",
    "sueno_h": 7.5,
-   "sueno_pts": 75.0,
    "hrv": 62.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 47.0,
-   "bb": 80.0
+   "fcr": 47.0
   },
   {
    "d": "2026-11-20",
    "sueno_h": 6.5,
-   "sueno_pts": 75.0,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 52.0,
-   "bb": 80.0,
    "peso": 78.48,
    "km": 8.6,
    "gym": 1
@@ -2264,68 +1830,56 @@
   {
    "d": "2026-11-21",
    "sueno_h": 6.5,
-   "sueno_pts": 75.0,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
-   "fcr": 52.0,
-   "bb": 80.0
+   "fcr": 52.0
   },
   {
    "d": "2026-11-22",
    "sueno_h": 6.5,
-   "sueno_pts": 75.0,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 52.0,
-   "bb": 80.0,
    "peso": 78.52,
    "km": 8.4
   },
   {
    "d": "2026-11-23",
    "sueno_h": 6.5,
-   "sueno_pts": 75.0,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 52.0,
-   "bb": 80.0,
    "gym": 1
   },
   {
    "d": "2026-11-24",
    "sueno_h": 6.5,
-   "sueno_pts": 75.0,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 52.0,
-   "bb": 80.0,
    "peso": 78.56,
-   "km": 8.2
+   "km": 13.0
   },
   {
    "d": "2026-11-25",
    "sueno_h": 6.5,
-   "sueno_pts": 75.0,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 52.0,
-   "bb": 80.0,
    "gym": 1
   },
   {
    "d": "2026-11-26",
    "sueno_h": 7.25,
-   "sueno_pts": null,
    "hrv": 50.0,
    "hrv_lo": 56.0,
    "hrv_hi": 70.0,
    "fcr": 52.0,
-   "bb": 80.0,
    "peso": 78.6,
    "km": 8.0
   }
