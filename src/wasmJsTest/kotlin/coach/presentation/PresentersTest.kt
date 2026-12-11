@@ -54,7 +54,7 @@ class PresentersTest {
         val alerts = Presenters.alerts(m)
         val volume = alerts.filter { it.text.startsWith("Volumen") }
         assertEquals(1, volume.size)
-        assertEquals("Volumen bajo en S47: Pecho, Espalda, Hombro lat., Hombro post., Cuádriceps, Glúteos", volume.single().text)
+        assertEquals("Volumen bajo en S47: Pecho, Espalda, Hombro lat., Hombro post., Cuádriceps, Glúteos, Core", volume.single().text)
         assertTrue(alerts.none { it.text.contains(" series en 2026-W") })
         assertTrue(alerts.none { it.text.startsWith("Preparación") })   // ya están en el semáforo
         assertEquals(Tone.WARN, alerts.first { it.text.startsWith("Pico de distancia") }.tone)
