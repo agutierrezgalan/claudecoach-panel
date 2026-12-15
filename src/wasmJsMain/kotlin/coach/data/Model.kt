@@ -14,7 +14,34 @@ data class Payload(
     val diario: List<Dia>,
     val estado: Map<String, Estado> = emptyMap(),
     val opiniones: List<Opinion> = emptyList(),
+    val revisiones: List<Revision> = emptyList(),
 )
+
+/** Resumen de la revisión semanal: números calculados por el código y texto del coach (de más nueva a más vieja). */
+@Serializable
+data class Revision(
+    val semana: String,
+    val desde: String,
+    val hasta: String,
+    val sesiones: SesionesSemana,
+    val series: Int = 0,
+    @SerialName("tonelaje_kg") val tonelajeKg: Int = 0,
+    @SerialName("tonelaje_prev_kg") val tonelajePrevKg: Int? = null,
+    val records: List<String> = emptyList(),
+    val titulo: String,
+    val tono: String = "bien",
+    val bien: List<String> = emptyList(),
+    val cambios: List<Cambio> = emptyList(),
+    val foco: List<String> = emptyList(),
+    val descarga: Boolean = false,
+)
+
+@Serializable
+data class SesionesSemana(val hechas: Int, val plan: Int)
+
+/** Un cambio de la rutina para la semana siguiente: antes -> después y por qué. */
+@Serializable
+data class Cambio(val ejercicio: String, val antes: String, val despues: String, val motivo: String)
 
 /** Opinión del coach tras un entreno (la escribe Claude; de más nueva a más vieja). */
 @Serializable

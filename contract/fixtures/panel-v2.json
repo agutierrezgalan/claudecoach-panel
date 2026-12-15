@@ -1931,5 +1931,70 @@
     "Cadencia más baja que la semana pasada"
    ]
   }
+ ],
+ "revisiones": [
+  {
+   "semana": "2026-W47",
+   "desde": "2026-11-16",
+   "hasta": "2026-11-22",
+   "sesiones": {
+    "hechas": 3,
+    "plan": 4
+   },
+   "series": 68,
+   "tonelaje_kg": 18240,
+   "tonelaje_prev_kg": 19850,
+   "records": [
+    "Press de ejemplo: 62,5 kg × 8 (más carga)",
+    "Jalón de ejemplo: 59 kg × 10 (más reps)"
+   ],
+   "titulo": "Buena semana pese a faltar la pierna",
+   "tono": "ojo",
+   "bien": [
+    "Press de ejemplo: subes un escalón",
+    "Jalón de ejemplo: 3×10 en todas las series"
+   ],
+   "cambios": [
+    {
+     "ejercicio": "Jalón de ejemplo",
+     "antes": "3×59",
+     "despues": "66 + 2×59",
+     "motivo": "Llegas al tope del rango en todas las series: serie top con el escalón nuevo"
+    },
+    {
+     "ejercicio": "Curl de ejemplo",
+     "antes": "3×8-12 · 25",
+     "despues": "3×8-12 · 22,5",
+     "motivo": "Mínimo fallado dos semanas seguidas: un escalón menos"
+    }
+   ],
+   "foco": [
+    "Recupera la sesión de pierna sin juntarla con la pista"
+   ],
+   "descarga": false
+  },
+  {
+   "semana": "2026-W46",
+   "desde": "2026-11-09",
+   "hasta": "2026-11-15",
+   "sesiones": {
+    "hechas": 4,
+    "plan": 4
+   },
+   "series": 90,
+   "tonelaje_kg": 19850,
+   "tonelaje_prev_kg": null,
+   "records": [],
+   "titulo": "Semana completa: toca descargar",
+   "tono": "bien",
+   "bien": [
+    "Las 4 sesiones hechas"
+   ],
+   "cambios": [],
+   "foco": [
+    "Semana de descarga: 2 series por ejercicio a RIR 3-4"
+   ],
+   "descarga": true
+  }
  ]
 }

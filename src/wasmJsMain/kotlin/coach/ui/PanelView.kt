@@ -7,6 +7,7 @@ import coach.presentation.PanelController
 import coach.presentation.PanelState
 import coach.presentation.Presenters
 import coach.presentation.latestOpinion
+import coach.presentation.latestReview
 import coach.presentation.easyPace
 import coach.presentation.efficiency
 import coach.presentation.energy
@@ -164,6 +165,7 @@ class PanelView(private val controller: PanelController, private val scope: Coro
         }
         renderRunning(m)
         // Fuerza
+        renderReview(Presenters.latestReview(p.revisiones))
         fillWeekSelect(p)
         renderWeek(p)
         renderE1rm(m)

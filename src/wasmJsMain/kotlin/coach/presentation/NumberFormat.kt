@@ -17,6 +17,14 @@ fun Double?.es(maxDecimals: Int = 1, suffix: String = ""): String {
 
 fun Int?.es(suffix: String = ""): String = if (this == null) "—" else "$this$suffix"
 
+/** Miles con punto a partir de 5 cifras (norma RAE: 9500, pero 24.457). */
+fun Int.grouped(): String {
+    val digits = abs(this).toString()
+    if (digits.length < 5) return toString()
+    val body = digits.reversed().chunked(3).joinToString(".").reversed()
+    return (if (this < 0) "-" else "") + body
+}
+
 fun weekLabel(isoWeek: String): String = "S" + isoWeek.substringAfter("-W")
 
 /** "2026-11-04" -> "04/11" (sin depender de Intl, para poder testearlo). */

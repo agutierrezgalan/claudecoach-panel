@@ -219,6 +219,18 @@ button { -webkit-user-select: none; user-select: none; }
 .op-points { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
 .op-points li::marker { color: var(--text-2); }
 
+/* Revisión semanal: cifras, lo que fue bien, cambios (antes -> después y por qué) y foco */
+.review .figs { margin: 14px 0 0; }
+.review .rev-delta { margin-top: 6px; font-size: 13px; color: var(--text-2); }
+.review .rev-h { margin: 18px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--text-2); }
+.review .rev-h + .op-points, .review .rev-h + .notes, .review .rev-h + .rev-changes { margin-top: 6px; }
+.review .notes + .rev-changes, .review .notes + .rev-none { margin-top: 10px; }
+.review .rev-none { margin-top: 6px; font-size: 15px; }
+.rev-changes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rev-changes .rev-ex { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.rev-changes .rev-to { margin-top: 2px; font-size: 15px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rev-changes .rev-why { margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--text-2); text-wrap: pretty; }
+
 /* Barra segmentada alta (intensidad) */
 .seg-bar { display: flex; gap: 2px; height: 28px; margin: 4px 0 10px; }
 .seg-bar .part {
