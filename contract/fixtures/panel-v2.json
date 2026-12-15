@@ -220,25 +220,25 @@
      "series": 6.0,
      "objetivo": [
       0,
-      10
+      12
      ],
      "estado": "ok"
     },
     "biceps": {
      "series": 9.0,
      "objetivo": [
-      6,
-      14
+      10,
+      20
      ],
-     "estado": "ok"
+     "estado": "bajo"
     },
     "triceps": {
      "series": 7.5,
      "objetivo": [
-      6,
-      14
+      10,
+      20
      ],
-     "estado": "ok"
+     "estado": "bajo"
     },
     "cuadriceps": {
      "series": 6.0,
@@ -1504,6 +1504,8 @@
    "espalda: 6 series en 2026-W47 (bajo; objetivo 10-20)",
    "hombro_lateral: 4,5 series en 2026-W47 (bajo; objetivo 8-18)",
    "hombro_posterior: 4,5 series en 2026-W47 (bajo; objetivo 6-14)",
+   "biceps: 9 series en 2026-W47 (bajo; objetivo 10-20)",
+   "triceps: 7,5 series en 2026-W47 (bajo; objetivo 10-20)",
    "cuadriceps: 6 series en 2026-W47 (bajo; objetivo 8-14)",
    "gluteos: 3 series en 2026-W47 (bajo; objetivo 6-14)",
    "core: 0 series en 2026-W47 (bajo; objetivo 6-10)",

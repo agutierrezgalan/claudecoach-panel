@@ -54,7 +54,7 @@ class PresentersTest {
         val alerts = Presenters.alerts(m)
         val volume = alerts.filter { it.text.startsWith("Volumen") }
         assertEquals(1, volume.size)
-        assertEquals("Volumen bajo en S47: Pecho, Espalda, Hombro lat., Hombro post., Cuádriceps, Glúteos, Core", volume.single().text)
+        assertEquals("Volumen bajo en S47: Pecho, Espalda, Hombro lat., Hombro post., Bíceps, Tríceps, Cuádriceps, Glúteos, Core", volume.single().text)
         assertTrue(alerts.none { it.text.contains(" series en 2026-W") })
         assertTrue(alerts.none { it.text.startsWith("Preparación") })   // ya están en el semáforo
         assertEquals(Tone.WARN, alerts.first { it.text.startsWith("Pico de distancia") }.tone)
@@ -66,7 +66,8 @@ class PresentersTest {
         val pecho = rows.first { it.key == "pecho" }
         assertEquals(6.0, pecho.sets)
         assertEquals(MuscleStatus.LOW, pecho.status)
-        assertEquals(MuscleStatus.OK, rows.first { it.key == "biceps" }.status)
+        assertEquals(MuscleStatus.LOW, rows.first { it.key == "biceps" }.status)   // 9 frente a 10-20
+        assertEquals(MuscleStatus.OK, rows.first { it.key == "isquios" }.status)
         assertTrue(rows.none { it.sets == 0.0 && (it.targetLow ?: 0.0) == 0.0 })
     }
 
