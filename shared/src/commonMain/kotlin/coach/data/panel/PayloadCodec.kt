@@ -1,6 +1,7 @@
-package coach.data
+package coach.data.panel
 
 import coach.core.Outcome
+import coach.data.LoadError
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int

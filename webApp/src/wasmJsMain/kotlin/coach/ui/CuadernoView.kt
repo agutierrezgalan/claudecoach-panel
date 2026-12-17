@@ -1,9 +1,9 @@
 package coach.ui
 
-import coach.data.Apartado
-import coach.data.Cuaderno
-import coach.data.CuadernoSnapshot
-import coach.data.ExerciseForm
+import coach.data.notebook.Apartado
+import coach.data.notebook.Cuaderno
+import coach.data.notebook.CuadernoSnapshot
+import coach.data.notebook.ExerciseForm
 import coach.platform.later
 import coach.presentation.BlockCard
 import coach.presentation.CuadernoController

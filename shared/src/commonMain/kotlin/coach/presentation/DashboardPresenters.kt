@@ -1,8 +1,7 @@
 package coach.presentation
 
-import coach.data.Dia
-import coach.data.Metricas
-
+import coach.data.panel.Dia
+import coach.data.panel.Metricas
 /** Tarjeta de cifra con su tendencia: valor grande, estado (icono + palabra), detalle y minigráfico. */
 data class KpiCard(
     val key: String,

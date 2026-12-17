@@ -1,10 +1,10 @@
 package coach.presentation
 
-import coach.data.DiaEnergia
-import coach.data.Energia
-import coach.data.MediaEnergia
-import coach.data.PayloadCodec
-import coach.data.SesionEnergia
+import coach.data.panel.DiaEnergia
+import coach.data.panel.Energia
+import coach.data.panel.MediaEnergia
+import coach.data.panel.PayloadCodec
+import coach.data.panel.SesionEnergia
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test

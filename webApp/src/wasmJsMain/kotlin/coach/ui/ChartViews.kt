@@ -1,6 +1,6 @@
 package coach.ui
 
-import coach.data.Dia
+import coach.data.panel.Dia
 import coach.presentation.ChartMath
 import coach.presentation.es
 import org.w3c.dom.HTMLElement

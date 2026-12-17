@@ -1,11 +1,11 @@
 package coach.presentation
 
-import coach.data.Eficiencia
-import coach.data.Intensidad
-import coach.data.Picos
-import coach.data.Predicciones
-import coach.data.RitmoRodaje
-import coach.data.Vo2max
+import coach.data.panel.Eficiencia
+import coach.data.panel.Intensidad
+import coach.data.panel.Picos
+import coach.data.panel.Predicciones
+import coach.data.panel.RitmoRodaje
+import coach.data.panel.Vo2max
 import kotlin.math.abs
 
 // Rendimiento de carrera -> modelos de vista. Funciones puras.

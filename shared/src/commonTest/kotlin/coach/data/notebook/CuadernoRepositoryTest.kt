@@ -1,6 +1,9 @@
-package coach.data
+package coach.data.notebook
 
 import coach.core.Outcome
+import coach.data.DeviceClock
+import coach.data.LoadError
+import coach.data.SessionToken
 import coach.err
 import coach.fixtures.ContractFixtures
 import coach.ok
@@ -66,7 +69,7 @@ class FakeCuadernoStore : CuadernoStore {
     override suspend fun clear() = data.clear()
 }
 
-class FakeClock(var now: Long = 1_000, var today: String = "2026-11-26") : Clock {
+class FakeClock(var now: Long = 1_000, var today: String = "2026-11-26") : DeviceClock {
     override fun now(): Long = now
     override fun today(): String = today
 }

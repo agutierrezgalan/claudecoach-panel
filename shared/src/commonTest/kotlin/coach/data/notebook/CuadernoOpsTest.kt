@@ -1,4 +1,4 @@
-package coach.data
+package coach.data.notebook
 
 import coach.fixtures.ContractFixtures
 import coach.ok

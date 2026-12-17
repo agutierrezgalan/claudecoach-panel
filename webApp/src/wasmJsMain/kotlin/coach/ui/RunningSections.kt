@@ -1,6 +1,6 @@
 package coach.ui
 
-import coach.data.Rendimiento
+import coach.data.panel.Rendimiento
 import coach.presentation.EasyPaceView
 import coach.presentation.EfficiencyView
 import coach.presentation.IntensityView

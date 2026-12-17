@@ -1,11 +1,11 @@
 package coach.presentation
 
-import coach.data.Composicion
-import coach.data.DiasPista
-import coach.data.Metricas
-import coach.data.Nivel
-import coach.data.Nutricion
-import coach.data.Preparacion
+import coach.data.panel.Composicion
+import coach.data.panel.DiasPista
+import coach.data.panel.Metricas
+import coach.data.panel.Nivel
+import coach.data.panel.Nutricion
+import coach.data.panel.Preparacion
 import kotlin.math.abs
 
 enum class Tone { GOOD, WARN, BAD, MUTED }

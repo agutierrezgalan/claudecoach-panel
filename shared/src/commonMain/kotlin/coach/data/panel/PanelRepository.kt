@@ -1,7 +1,10 @@
-package coach.data
+package coach.data.panel
 
 import coach.core.Outcome
 import coach.core.flatMap
+import coach.data.LoadError
+import coach.data.SessionStore
+import coach.data.SessionToken
 
 /** Reglas de la carga: sesión guardada, Face ID, registro de la passkey y cierre de sesión. */
 class PanelRepository(

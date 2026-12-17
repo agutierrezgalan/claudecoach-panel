@@ -2,10 +2,9 @@
 
 package coach.platform
 
-import coach.data.Clock
-
+import coach.data.DeviceClock
 /** Hora y fecha local del dispositivo. */
-object BrowserClock : Clock {
+object BrowserClock : DeviceClock {
     override fun now(): Long = nowMillis().toLong()
     override fun today(): String = localToday()
 }

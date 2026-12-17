@@ -1,8 +1,7 @@
 package coach.presentation
 
 import coach.data.LoadError
-import coach.data.Payload
-
+import coach.data.panel.Payload
 /** Estado completo de la pantalla: la UI solo lo pinta. */
 sealed interface PanelState {
     data object Loading : PanelState

@@ -1,8 +1,8 @@
 package coach
 
 import coach.core.Outcome
-import coach.data.CuadernoRepository
-import coach.data.PanelRepository
+import coach.data.notebook.CuadernoRepository
+import coach.data.panel.PanelRepository
 import coach.platform.BrowserClock
 import coach.platform.Connectivity
 import coach.platform.HttpCuadernoApi

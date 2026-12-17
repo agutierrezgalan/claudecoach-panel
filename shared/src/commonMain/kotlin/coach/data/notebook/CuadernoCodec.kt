@@ -1,6 +1,7 @@
-package coach.data
+package coach.data.notebook
 
 import coach.core.Outcome
+import coach.data.LoadError
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json

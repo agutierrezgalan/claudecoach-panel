@@ -1,6 +1,6 @@
 package coach.presentation
 
-import coach.data.Revision
+import coach.data.panel.Revision
 import kotlin.math.abs
 import kotlin.math.roundToInt
 

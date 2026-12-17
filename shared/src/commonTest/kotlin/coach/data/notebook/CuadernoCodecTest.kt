@@ -1,5 +1,6 @@
-package coach.data
+package coach.data.notebook
 
+import coach.data.LoadError
 import coach.err
 import coach.fixtures.ContractFixtures
 import coach.ok

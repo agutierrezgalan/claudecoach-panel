@@ -1,7 +1,7 @@
 package coach.ui
 
 import coach.data.LoadError
-import coach.data.Payload
+import coach.data.panel.Payload
 import coach.presentation.Messages
 import coach.presentation.PanelController
 import coach.presentation.PanelState

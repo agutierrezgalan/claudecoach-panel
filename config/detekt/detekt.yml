@@ -3,3 +3,5 @@
 style:
   MaxLineLength:
     maxLineLength: 140
+  UnusedImports:
+    active: true

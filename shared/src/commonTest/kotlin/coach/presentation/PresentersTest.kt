@@ -1,7 +1,7 @@
 package coach.presentation
 
-import coach.data.Nivel
-import coach.data.PayloadCodec
+import coach.data.panel.Nivel
+import coach.data.panel.PayloadCodec
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test

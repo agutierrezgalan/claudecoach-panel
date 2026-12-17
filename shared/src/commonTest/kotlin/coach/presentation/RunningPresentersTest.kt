@@ -1,12 +1,12 @@
 package coach.presentation
 
-import coach.data.Intensidad
-import coach.data.PayloadCodec
-import coach.data.Pico
-import coach.data.Picos
-import coach.data.Predicciones
-import coach.data.RitmoRodaje
-import coach.data.Tiempo
+import coach.data.panel.Intensidad
+import coach.data.panel.PayloadCodec
+import coach.data.panel.Pico
+import coach.data.panel.Picos
+import coach.data.panel.Predicciones
+import coach.data.panel.RitmoRodaje
+import coach.data.panel.Tiempo
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test

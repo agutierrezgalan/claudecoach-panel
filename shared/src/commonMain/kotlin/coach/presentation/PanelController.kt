@@ -2,8 +2,8 @@ package coach.presentation
 
 import coach.core.Outcome
 import coach.data.LoadError
-import coach.data.PanelRepository
-import coach.data.Payload
+import coach.data.panel.PanelRepository
+import coach.data.panel.Payload
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

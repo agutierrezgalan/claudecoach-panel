@@ -4,7 +4,6 @@ package coach.platform
 
 import coach.data.SessionStore
 import coach.data.SessionToken
-
 /**
  * Guarda el token de sesión en IndexedDB (no en localStorage). Si IndexedDB falla (modo privado,
  * bloqueado), se comporta como «sin sesión»: se vuelve a pedir Face ID, nunca rompe la app.

@@ -5,7 +5,7 @@ package coach.platform
 import coach.core.Outcome
 import coach.data.ApiErrors
 import coach.data.LoadError
-import coach.data.Passkeys
+import coach.data.panel.Passkeys
 import kotlinx.coroutines.await
 import kotlin.js.Promise
 

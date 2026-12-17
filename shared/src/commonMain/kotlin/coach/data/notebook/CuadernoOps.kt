@@ -1,4 +1,4 @@
-package coach.data
+package coach.data.notebook
 
 /**
  * Aplica cambios al cuaderno en el dispositivo, con las mismas reglas que el backend: gana la última edición

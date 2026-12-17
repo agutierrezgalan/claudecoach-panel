@@ -2,10 +2,10 @@ package coach.presentation
 
 import coach.core.Outcome
 import coach.data.LoadError
-import coach.data.PanelApi
-import coach.data.Passkeys
 import coach.data.SessionStore
 import coach.data.SessionToken
+import coach.data.panel.PanelApi
+import coach.data.panel.Passkeys
 import coach.fixtures.ContractFixtures
 
 /** API de mentira: «buena» es la contraseña de registro y «tok-ok» el único token válido. */

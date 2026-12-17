@@ -1,8 +1,8 @@
 package coach.ui
 
-import coach.data.Dia
-import coach.data.Estado
-import coach.data.Metricas
+import coach.data.panel.Dia
+import coach.data.panel.Estado
+import coach.data.panel.Metricas
 import coach.presentation.AlertItem
 import coach.presentation.CompositionView
 import coach.presentation.KpiCard
@@ -16,7 +16,6 @@ import coach.presentation.Tone
 import coach.presentation.es
 import coach.presentation.hoursMinutes
 import coach.presentation.weekLabel
-import kotlinx.browser.window
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.Event
 import kotlin.math.abs

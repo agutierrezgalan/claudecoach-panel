@@ -1,4 +1,4 @@
-package coach.data
+package coach.data.notebook
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -69,63 +69,3 @@ data class Cuaderno(
     val apartados: Apartados,
     val recuperacion: List<DiaRecuperacion> = emptyList(),
 )
-
-// ---------- Cambios (lo que se envía; registros completos: gana el editado_en más reciente) ----------
-
-@Serializable
-sealed interface Edicion {
-    val id: String
-    val editadoEn: Long
-    val borrado: Boolean
-}
-
-@Serializable
-@SerialName("bloque")
-data class EdicionBloque(
-    override val id: String,
-    val apartado: Apartado,
-    val orden: Int,
-    val titulo: String,
-    @SerialName("editado_en") override val editadoEn: Long,
-    override val borrado: Boolean = false,
-) : Edicion
-
-@Serializable
-@SerialName("ejercicio")
-data class EdicionEjercicio(
-    override val id: String,
-    @SerialName("bloque_id") val bloqueId: String,
-    val orden: Int,
-    val nombre: String,
-    val descripcion: String,
-    val dosis: String?,
-    val notas: String,
-    @SerialName("editado_en") override val editadoEn: Long,
-    override val borrado: Boolean = false,
-) : Edicion
-
-/** Recuperación hecha (o deshecha) un día. */
-@Serializable
-data class Marca(
-    val fecha: String,
-    @SerialName("ejercicio_id") val ejercicioId: String,
-    val hecho: Boolean,
-    @SerialName("editado_en") val editadoEn: Long,
-)
-
-/** Cola de lo que aún no ha llegado al backend (persistida en el dispositivo). Solo lo último de cada cosa. */
-@Serializable
-data class Pendientes(val cambios: List<Edicion> = emptyList(), val marcas: List<Marca> = emptyList()) {
-    val size: Int get() = cambios.size + marcas.size
-
-    fun plus(nuevos: List<Edicion>): Pendientes {
-        val ids = nuevos.map { it.id }.toSet()
-        return copy(cambios = cambios.filter { it.id !in ids } + nuevos)
-    }
-
-    fun plusMark(m: Marca): Pendientes = copy(marcas = marcas.filterNot { it.fecha == m.fecha && it.ejercicioId == m.ejercicioId } + m)
-}
-
-/** Casillas «hecho» de la sesión de hoy: solo en este dispositivo y se vacían al cambiar de día. */
-@Serializable
-data class Hechos(val fecha: String, val ids: Set<String> = emptySet())

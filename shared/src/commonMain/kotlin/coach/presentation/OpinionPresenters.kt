@@ -1,7 +1,6 @@
 package coach.presentation
 
-import coach.data.Opinion
-
+import coach.data.panel.Opinion
 // Opinión del coach tras cada entreno -> modelo de vista. Funciones puras.
 
 data class OpinionView(

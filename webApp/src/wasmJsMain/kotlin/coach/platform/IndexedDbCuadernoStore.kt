@@ -2,9 +2,8 @@
 
 package coach.platform
 
-import coach.data.CuadernoStore
-import coach.data.LocalKey
-
+import coach.data.notebook.CuadernoStore
+import coach.data.notebook.LocalKey
 /** Copia del cuaderno, cola sin conexión y casillas de hoy en IndexedDB (texto JSON por clave). */
 class IndexedDbCuadernoStore : CuadernoStore {
     override suspend fun read(key: LocalKey): String? =

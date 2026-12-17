@@ -1,8 +1,7 @@
 package coach.presentation
 
-import coach.data.Apartado
-import coach.data.Cuaderno
-
+import coach.data.notebook.Apartado
+import coach.data.notebook.Cuaderno
 /** Un ejercicio en la lista: lo vacío llega como null (no se pinta). */
 data class ExerciseRow(
     val id: String,

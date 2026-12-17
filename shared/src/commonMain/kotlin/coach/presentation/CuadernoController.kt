@@ -1,16 +1,16 @@
 package coach.presentation
 
 import coach.core.Outcome
-import coach.data.Apartado
-import coach.data.Clock
-import coach.data.Cuaderno
-import coach.data.CuadernoEdits
-import coach.data.CuadernoRepository
-import coach.data.CuadernoRules
-import coach.data.CuadernoSnapshot
-import coach.data.Edicion
-import coach.data.ExerciseForm
+import coach.data.DeviceClock
 import coach.data.LoadError
+import coach.data.notebook.Apartado
+import coach.data.notebook.Cuaderno
+import coach.data.notebook.CuadernoEdits
+import coach.data.notebook.CuadernoRepository
+import coach.data.notebook.CuadernoRules
+import coach.data.notebook.CuadernoSnapshot
+import coach.data.notebook.Edicion
+import coach.data.notebook.ExerciseForm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,7 +31,7 @@ sealed interface CuadernoState {
 class CuadernoController(
     private val repo: CuadernoRepository,
     private val scope: CoroutineScope,
-    private val clock: Clock,
+    private val clock: DeviceClock,
     private val newId: () -> String,
 ) {
     private val _state = MutableStateFlow<CuadernoState>(CuadernoState.Idle)

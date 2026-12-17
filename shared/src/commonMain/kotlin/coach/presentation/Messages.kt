@@ -1,7 +1,6 @@
 package coach.presentation
 
 import coach.data.LoadError
-
 /** Texto para el usuario de cada error tipado (exhaustivo: un error nuevo no compila sin su texto). */
 object Messages {
     /** En la pantalla de acceso: sin red no se puede pedir Face ID. */

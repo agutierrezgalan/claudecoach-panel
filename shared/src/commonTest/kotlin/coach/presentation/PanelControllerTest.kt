@@ -2,8 +2,8 @@ package coach.presentation
 
 import coach.core.Outcome
 import coach.data.LoadError
-import coach.data.PanelRepository
 import coach.data.SessionToken
+import coach.data.panel.PanelRepository
 import coach.fixtures.ContractFixtures
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope

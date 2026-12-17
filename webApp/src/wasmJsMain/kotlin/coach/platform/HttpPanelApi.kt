@@ -5,11 +5,11 @@ package coach.platform
 import coach.core.Outcome
 import coach.data.ApiCall
 import coach.data.ApiErrors
-import coach.data.CuadernoApi
 import coach.data.DataLocation
 import coach.data.LoadError
-import coach.data.PanelApi
 import coach.data.SessionToken
+import coach.data.notebook.CuadernoApi
+import coach.data.panel.PanelApi
 import kotlinx.coroutines.await
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject

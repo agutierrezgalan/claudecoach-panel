@@ -1,14 +1,14 @@
 package coach.presentation
 
-import coach.data.Apartado
-import coach.data.CuadernoCodec
-import coach.data.CuadernoRepository
-import coach.data.ExerciseForm
-import coach.data.FakeClock
-import coach.data.FakeCuadernoApi
-import coach.data.FakeCuadernoStore
 import coach.data.LoadError
 import coach.data.SessionToken
+import coach.data.notebook.Apartado
+import coach.data.notebook.CuadernoCodec
+import coach.data.notebook.CuadernoRepository
+import coach.data.notebook.ExerciseForm
+import coach.data.notebook.FakeClock
+import coach.data.notebook.FakeCuadernoApi
+import coach.data.notebook.FakeCuadernoStore
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlinx.coroutines.ExperimentalCoroutinesApi

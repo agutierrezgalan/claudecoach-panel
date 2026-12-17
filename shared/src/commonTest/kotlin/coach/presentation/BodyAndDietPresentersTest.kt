@@ -1,6 +1,6 @@
 package coach.presentation
 
-import coach.data.PayloadCodec
+import coach.data.panel.PayloadCodec
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test
@@ -80,14 +80,14 @@ class BodyAndDietPresentersTest {
         val c = m.composicion.copy(
             peso7 = null,
             kgSemana = null,
-            ultimo = coach.data.Pesaje("2026-11-04", 81.5, null),
+            ultimo = coach.data.panel.Pesaje("2026-11-04", 81.5, null),
             ritmo = m.composicion.ritmo?.copy(kgSemana = -0.35, fuente = "InBody", enRango = true),
         )
         assertEquals(
             TileView("Último peso · 04/11", "81,5", " kg", "-0,35 kg/sem (InBody) · en rango", Tone.GOOD),
             Presenters.weightTile(c),
         )
-        assertEquals("Peso", Presenters.weightTile(coach.data.Composicion(sinDatos = true)).label)
+        assertEquals("Peso", Presenters.weightTile(coach.data.panel.Composicion(sinDatos = true)).label)
     }
 
     @Test
@@ -101,7 +101,7 @@ class BodyAndDietPresentersTest {
     @Test
     fun chartsOnlyUseScansFromTheLatestDevice() {
         val ib = assertNotNull(m.composicion.inbody)
-        val old = coach.data.Medicion("2026-09-01", "OtroEquipo", 82.0, 35.0, 16.0, 19.5)
+        val old = coach.data.panel.Medicion("2026-09-01", "OtroEquipo", 82.0, 35.0, 16.0, 19.5)
         val v = assertNotNull(Presenters.composition(m.composicion.copy(inbody = ib.copy(serie = listOf(old) + ib.serie)), "definicion"))
         assertEquals(listOf("2026-10-01", "2026-11-01"), v.muscleSeries.map { it.first })
         assertEquals("Gráficas: solo mediciones del InBodyX (mismo equipo)", v.seriesNote)
@@ -121,7 +121,7 @@ class BodyAndDietPresentersTest {
     @Test
     fun trackDaysOnlyWhenThereAreSessions() {
         assertNull(Presenters.trackDays(m.carrera.diasPista))
-        val p = coach.data.DiasPista(dias = listOf("mar", "jue"), horaMedia = "18:55", sesiones = 6, ultima = "2026-10-27")
+        val p = coach.data.panel.DiasPista(dias = listOf("mar", "jue"), horaMedia = "18:55", sesiones = 6, ultima = "2026-10-27")
         assertEquals("Pista con tu entrenador: mar y jue (~18:55) · última 27/10", Presenters.trackDays(p))
     }
 }

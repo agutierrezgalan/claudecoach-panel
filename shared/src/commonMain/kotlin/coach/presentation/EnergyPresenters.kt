@@ -1,7 +1,7 @@
 package coach.presentation
 
-import coach.data.DiaEnergia
-import coach.data.Energia
+import coach.data.panel.DiaEnergia
+import coach.data.panel.Energia
 import kotlin.math.abs
 
 /** Fila con etiqueta, cifra en kcal y detalle. */

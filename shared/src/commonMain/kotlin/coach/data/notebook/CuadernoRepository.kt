@@ -1,24 +1,12 @@
-package coach.data
+package coach.data.notebook
 
 import coach.core.Outcome
 import coach.core.flatMap
+import coach.data.DeviceClock
+import coach.data.LoadError
+import coach.data.SessionStore
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-
-/** Lo que se ve del cuaderno: el del backend (o su copia sin red) con lo pendiente ya aplicado. */
-data class CuadernoSnapshot(
-    val cuaderno: Cuaderno,
-    val pendientes: Int,
-    val sinConexion: Boolean,
-    /** Casillas «hecho» de hoy (solo en este dispositivo). */
-    val hechos: Set<String>,
-    /** Recuperación marcada hoy. */
-    val recuperacionHoy: Set<String>,
-    /** Hoy en el dispositivo (AAAA-MM-DD): el día de las casillas y de la recuperación. */
-    val hoy: String,
-    /** Cambios que el backend no aceptó y se descartaron en la última sincronización. */
-    val descartados: Int = 0,
-)
 
 /**
  * Reglas del cuaderno sin conexión:
@@ -32,7 +20,7 @@ class CuadernoRepository(
     private val api: CuadernoApi,
     private val store: CuadernoStore,
     private val sessions: SessionStore,
-    private val clock: Clock,
+    private val clock: DeviceClock,
 ) {
     private val mutex = Mutex()
     private var loaded = false
