@@ -16,7 +16,7 @@ object ApiErrors {
         else -> LoadError.Network(status)
     }
 
-    /** Nombre del DOMException de navigator.credentials. */
+    /** Error de la passkey por su nombre (el de la especificación WebAuthn, que usan todas las plataformas). */
     fun ofPasskey(name: String): LoadError = when (name) {
         "NotAllowedError", "AbortError" -> LoadError.PasskeyCancelled
         "NotSupportedError", "SecurityError" -> LoadError.NoPasskeySupport

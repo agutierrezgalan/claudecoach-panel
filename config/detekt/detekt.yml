@@ -1,0 +1,5 @@
+# Sobre la configuración por defecto de detekt (buildUponDefaultConfig): solo lo que cambia.
+# Lo que ya había antes del refactor está en detekt-baseline.xml de cada módulo; nada nuevo entra.
+style:
+  MaxLineLength:
+    maxLineLength: 140

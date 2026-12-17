@@ -33,7 +33,8 @@ val contractFixtures = tasks.register("generateContractFixtures") {
             |    /** GET /v1/cuaderno de ejemplo (cuaderno SINTÉTICO, contrato cuaderno v1). */
             |    val CUADERNO: String = Base64.decode("${b64("cuaderno-v1.json")}").decodeToString()
             |}
-            |""".trimMargin(),
+            |
+            """.trimMargin(),
         )
     }
 }
@@ -59,3 +60,23 @@ kotlin {
         }
     }
 }
+
+// commonMain no puede usar APIs del navegador: si aparece alguna, la compilación falla y dice dónde.
+val checkCommonMainIsPlatformFree = tasks.register("checkCommonMainIsPlatformFree") {
+    val sources = fileTree("src/commonMain") { include("**/*.kt") }
+    val root = projectDir
+    inputs.files(sources)
+    doLast {
+        val browserApi = Regex(
+            """\b(kotlinx\.browser|org\.w3c|kotlin\.js\.|js\(|external\s|Js(Any|String|Number|Boolean|Array|Export|Fun|Name)\b|""" +
+                """unsafeCast|ExperimentalWasmJsInterop|window\.|document\.|localStorage|sessionStorage|navigator\.)""",
+        )
+        val hits = sources.flatMap { file ->
+            file.readLines().mapIndexedNotNull { index, line ->
+                if (browserApi.containsMatchIn(line)) "${file.relativeTo(root)}:${index + 1}: ${line.trim()}" else null
+            }
+        }
+        if (hits.isNotEmpty()) throw GradleException("APIs del navegador en commonMain:\n" + hits.joinToString("\n"))
+    }
+}
+tasks.named("compileKotlinWasmJs") { dependsOn(checkCommonMainIsPlatformFree) }
