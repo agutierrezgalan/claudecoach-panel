@@ -1,16 +1,16 @@
 package coach.ui
 
+import coach.core.ui.Messages
 import coach.data.notebook.Apartado
 import coach.data.notebook.Cuaderno
 import coach.data.notebook.CuadernoSnapshot
 import coach.data.notebook.ExerciseForm
+import coach.feature.notebook.BlockCard
+import coach.feature.notebook.CuadernoController
+import coach.feature.notebook.CuadernoState
+import coach.feature.notebook.ExerciseRow
+import coach.feature.notebook.NotebookPresenters
 import coach.platform.later
-import coach.presentation.BlockCard
-import coach.presentation.CuadernoController
-import coach.presentation.CuadernoState
-import coach.presentation.ExerciseRow
-import coach.presentation.Messages
-import coach.presentation.NotebookPresenters
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

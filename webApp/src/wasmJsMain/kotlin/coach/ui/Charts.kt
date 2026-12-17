@@ -1,7 +1,7 @@
 package coach.ui
 
-import coach.presentation.ChartMath
-import coach.presentation.es
+import coach.core.format.es
+import coach.core.ui.chart.ChartMath
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.Element

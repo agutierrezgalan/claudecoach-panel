@@ -1,8 +1,8 @@
 package coach.ui
 
+import coach.core.format.es
+import coach.core.ui.chart.ChartMath
 import coach.data.panel.Dia
-import coach.presentation.ChartMath
-import coach.presentation.es
 import org.w3c.dom.HTMLElement
 
 // Gráficos concretos del panel montados sobre el motor de Charts. Color fijo por entidad:

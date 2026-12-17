@@ -1,6 +1,6 @@
 package coach.ui
 
-import coach.presentation.Tone
+import coach.core.ui.Tone
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLElement
 
@@ -107,7 +107,7 @@ private val KPI_COLOR = mapOf("km" to "c-run", "series" to "c-gym")
  * Tarjeta de cifra: etiqueta y estado arriba, cifra grande con su unidad, minigráfico de tendencia y detalle.
  * Con [onOpen], toda la tarjeta es un botón que lleva a su gráfico completo.
  */
-fun kpiCard(c: coach.presentation.KpiCard, compact: Boolean, onOpen: ((String) -> Unit)?): HTMLElement {
+fun kpiCard(c: coach.feature.panel.today.KpiCard, compact: Boolean, onOpen: ((String) -> Unit)?): HTMLElement {
     val card = if (onOpen != null) el("button", "kpi" + if (compact) " tile" else "") else el("div", "kpi" + if (compact) " tile" else "")
     if (onOpen != null) {
         card.setAttribute("type", "button")
@@ -125,7 +125,7 @@ fun kpiCard(c: coach.presentation.KpiCard, compact: Boolean, onOpen: ((String) -
     v.add(el("b", null, c.value))
     v.add(el("small", null, c.unit))
     body.add(spark(c.spark, KPI_COLOR[c.key] ?: "c-body", bars = c.bars, band = c.band, reference = c.reference))
-    card.add(el("p", "kpi-cap" + if (c.state == null && c.tone != coach.presentation.Tone.MUTED) " " + c.tone.css() else "", c.caption))
+    card.add(el("p", "kpi-cap" + if (c.state == null && c.tone != coach.core.ui.Tone.MUTED) " " + c.tone.css() else "", c.caption))
     card.setAttribute("aria-label", listOfNotNull(c.label, "${c.value} ${c.unit}", c.state, c.caption).joinToString(". "))
     return card
 }

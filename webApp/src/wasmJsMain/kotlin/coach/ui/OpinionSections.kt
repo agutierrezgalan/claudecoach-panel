@@ -1,6 +1,6 @@
 package coach.ui
 
-import coach.presentation.OpinionView
+import coach.feature.panel.opinion.OpinionView
 import org.w3c.dom.HTMLElement
 
 // Opinión del coach tras un entreno: misma tarjeta en Hoy (la última), Carrera y Fuerza (la última de cada tipo).

@@ -1,13 +1,13 @@
 package coach.ui
 
+import coach.core.ui.Tone
 import coach.data.panel.Rendimiento
-import coach.presentation.EasyPaceView
-import coach.presentation.EfficiencyView
-import coach.presentation.IntensityView
-import coach.presentation.MetricView
-import coach.presentation.PredictionsView
-import coach.presentation.SpikesView
-import coach.presentation.Tone
+import coach.feature.panel.running.EasyPaceView
+import coach.feature.panel.running.EfficiencyView
+import coach.feature.panel.running.IntensityView
+import coach.feature.panel.running.MetricView
+import coach.feature.panel.running.PredictionsView
+import coach.feature.panel.running.SpikesView
 import org.w3c.dom.HTMLElement
 
 // Pestaña Carrera: ritmo de rodaje, picos de distancia, predicciones, VO2max, intensidad y eficiencia.

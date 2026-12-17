@@ -2,12 +2,12 @@ package coach.data.notebook
 
 import coach.core.Outcome
 import coach.data.DeviceClock
+import coach.data.FakeSessionStore
 import coach.data.LoadError
 import coach.data.SessionToken
 import coach.err
 import coach.fixtures.ContractFixtures
 import coach.ok
-import coach.presentation.FakeSessionStore
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray

@@ -1,6 +1,6 @@
 package coach.ui
 
-import coach.presentation.ReviewView
+import coach.feature.panel.strength.ReviewView
 import org.w3c.dom.HTMLElement
 
 // Revisión semanal: veredicto, cifras de la semana y qué cambia en la siguiente (antes -> después y por qué).

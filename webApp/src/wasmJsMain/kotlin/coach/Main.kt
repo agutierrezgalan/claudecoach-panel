@@ -3,6 +3,8 @@ package coach
 import coach.core.Outcome
 import coach.data.notebook.CuadernoRepository
 import coach.data.panel.PanelRepository
+import coach.feature.notebook.CuadernoController
+import coach.feature.panel.PanelController
 import coach.platform.BrowserClock
 import coach.platform.Connectivity
 import coach.platform.HttpCuadernoApi
@@ -12,8 +14,6 @@ import coach.platform.IndexedDbSessionStore
 import coach.platform.WebAuthnPasskeys
 import coach.platform.randomId
 import coach.platform.registerServiceWorker
-import coach.presentation.CuadernoController
-import coach.presentation.PanelController
 import coach.ui.CuadernoView
 import coach.ui.PanelView
 import kotlinx.coroutines.MainScope
