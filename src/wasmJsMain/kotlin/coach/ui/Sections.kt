@@ -33,7 +33,9 @@ fun renderHeader(fecha: String, semana: String, estado: Map<String, Estado>) {
         val s = estado[src]
         val ok = s?.ok == true
         val item = el("span")
-        item.add(el("i", if (ok) "dot" else "dot off"))
+        // Fuente caída: icono de aviso (no basta con un punto hueco para verlo de un vistazo)
+        if (ok) item.add(el("i", "dot")) else item.add(icon(Icon.ALERT))
+        if (!ok) item.className = "off"
         item.add(el("span", null, name))
         item.setAttribute("aria-label", name + if (ok) " sincronizado" else " sin sincronizar")
         item.setAttribute("title", when {
