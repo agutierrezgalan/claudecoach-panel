@@ -81,16 +81,19 @@ object Presenters {
     )
     private val SIGNALS = listOf("hrv" to "HRV", "sueno" to "Sueño", "fc_reposo" to "FC en reposo")
     private val VOLUME_ALERT = Regex(""" series en \d{4}-W\d{2} """)
+
     /** Los motivos de la preparación ya salen en el semáforo: no se repiten como alertas. */
     private val READINESS_ALERT = Regex("""^Preparación """)
     private val SERIOUS = Regex("""[Pp]ico|por debajo|Sueño|FC en reposo|e1RM -|kg/semana""")
     private val PHASES = mapOf(
-        "definicion" to "definición", "recomposicion" to "recomposición",
-        "volumen" to "volumen", "mantenimiento" to "mantenimiento",
+        "definicion" to "definición",
+        "recomposicion" to "recomposición",
+        "volumen" to "volumen",
+        "mantenimiento" to "mantenimiento",
     )
     private val SEGMENTS = listOf("magro_brazos_kg" to "Brazos", "magro_piernas_kg" to "Piernas", "magro_tronco_kg" to "Tronco")
     private val DAY_TYPES = mapOf("gym_o_descanso" to "Gym/descanso", "carrera" to "Carrera")
-    private const val MUSCLE_LOSS_KG = -0.5   // misma regla que la alerta de ClaudeCoach
+    private const val MUSCLE_LOSS_KG = -0.5 // misma regla que la alerta de ClaudeCoach
     private const val MUSCLE_STABLE_KG = -0.2 // por debajo de esto es ruido de medida
     private const val PROTEIN_MIN_G_KG = 1.6
 
@@ -171,7 +174,14 @@ object Presenters {
         val stats = listOf(
             StatDelta("Peso", u.peso.es(1, " kg"), signed(d("peso_kg")), Tone.MUTED),
             StatDelta("Masa muscular", u.musculo.es(1, " kg"), signed(muscle), tone(muscle, ::muscleTone)),
-            StatDelta("Grasa" + u.grasaPct?.let { " · ${it.es(1, " %")}" }.orEmpty(), u.grasa.es(1, " kg"), signed(fat), tone(fat) { fatTone(it, fase) }),
+            StatDelta(
+                "Grasa" + u.grasaPct?.let {
+                    " · ${it.es(1, " %")}"
+                }.orEmpty(),
+                u.grasa.es(1, " kg"),
+                signed(fat),
+                tone(fat) { fatTone(it, fase) },
+            ),
         )
         val segments = SEGMENTS.mapNotNull { (key, label) ->
             d(key)?.let { StatDelta(label, "", signed(it, 2) + " kg", tone(it, ::muscleTone)) }
@@ -196,7 +206,13 @@ object Presenters {
                 ib.mismoEquipo == false -> "Equipo distinto al de la medición anterior: compara con cautela."
                 else -> null
             },
-            seriesNote = if (same.size < ib.serie.size && u.equipo != null) "Gráficas: solo mediciones del ${u.equipo} (mismo equipo)" else null,
+            seriesNote = if (same.size < ib.serie.size &&
+                u.equipo != null
+            ) {
+                "Gráficas: solo mediciones del ${u.equipo} (mismo equipo)"
+            } else {
+                null
+            },
         )
     }
 
@@ -207,8 +223,14 @@ object Presenters {
     }
 
     private fun fatTone(delta: Double, fase: String?): Tone = when (fase) {
-        "definicion", "recomposicion" -> when { delta < 0 -> Tone.GOOD; delta > 0.3 -> Tone.WARN; else -> Tone.MUTED }
+        "definicion", "recomposicion" -> when {
+            delta < 0 -> Tone.GOOD
+            delta > 0.3 -> Tone.WARN
+            else -> Tone.MUTED
+        }
+
         "volumen" -> if (delta > 1.0) Tone.WARN else Tone.MUTED
+
         else -> if (abs(delta) > 1.0) Tone.WARN else Tone.MUTED
     }
 
@@ -226,9 +248,17 @@ object Presenters {
         val r = c.ritmo
         val rate = r?.kgSemana?.let { "${signed(it, 2)} kg/sem" + (r.fuente?.let { f -> " ($f)" }.orEmpty()) }
             ?: c.kgSemana?.let { "${signed(it, 2)} kg/sem" }
-        val range = when (r?.enRango) { true -> "en rango"; false -> "fuera de rango"; null -> null }
+        val range = when (r?.enRango) {
+            true -> "en rango"
+            false -> "fuera de rango"
+            null -> null
+        }
         val sub = listOfNotNull(rate, range).joinToString(" · ").ifEmpty { null }
-        val tone = when (r?.enRango) { true -> Tone.GOOD; false -> Tone.WARN; null -> null }
+        val tone = when (r?.enRango) {
+            true -> Tone.GOOD
+            false -> Tone.WARN
+            null -> null
+        }
         if (c.peso7 != null) return TileView("Peso medio 7 días", c.peso7.es(), " kg", sub, tone)
         val garmin = c.ultimo?.takeIf { it.peso != null }?.let { Triple(it.fecha, it.peso, "Último peso") }
         val inbody = c.inbody?.ultimo?.takeIf { it.peso != null }?.let { Triple(it.fecha, it.peso, "Peso InBody") }
@@ -250,12 +280,19 @@ object Presenters {
                 proteinPerKg = protein.es(2),
                 carbsPerKg = n.hidratos[k].es(2),
                 fat = t.grasa.es(0),
-                proteinTone = when { protein == null -> Tone.MUTED; protein >= PROTEIN_MIN_G_KG -> Tone.GOOD; else -> Tone.WARN },
+                proteinTone = when {
+                    protein == null -> Tone.MUTED
+                    protein >= PROTEIN_MIN_G_KG -> Tone.GOOD
+                    else -> Tone.WARN
+                },
             )
         }
-        val week = if (n.dias.isEmpty()) null else
+        val week = if (n.dias.isEmpty()) {
+            null
+        } else {
             "Últimos 7 días: ${n.dias["carrera"] ?: 0} de carrera y ${n.dias["gym_o_descanso"] ?: 0} de gym o descanso" +
                 n.kcalMedia?.let { " · ~${it.es(0)} kcal/día según el plan" }.orEmpty()
+        }
         val note = listOfNotNull(
             "Plan ${n.plan ?: "del mes"}",
             "valores estimados a partir de las raciones (±15 %)".takeIf { n.estimado },

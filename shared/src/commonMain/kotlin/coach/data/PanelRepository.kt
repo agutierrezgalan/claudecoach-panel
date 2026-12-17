@@ -40,6 +40,5 @@ class PanelRepository(
         wipeLocal()
     }
 
-    private suspend fun load(token: SessionToken): Outcome<Payload, LoadError> =
-        api.panel(token).flatMap { PayloadCodec.decodePayload(it) }
+    private suspend fun load(token: SessionToken): Outcome<Payload, LoadError> = api.panel(token).flatMap { PayloadCodec.decodePayload(it) }
 }

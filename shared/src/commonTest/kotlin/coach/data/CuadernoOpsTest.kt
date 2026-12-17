@@ -66,8 +66,7 @@ class CuadernoOpsTest {
         assertEquals(2, q.size)
     }
 
-    private fun Ejercicio.change(bloqueId: String) =
-        EdicionEjercicio(id, bloqueId, orden, nombre, descripcion, dosis, notas, editadoEn)
+    private fun Ejercicio.change(bloqueId: String) = EdicionEjercicio(id, bloqueId, orden, nombre, descripcion, dosis, notas, editadoEn)
 }
 
 class CuadernoEditsTest {

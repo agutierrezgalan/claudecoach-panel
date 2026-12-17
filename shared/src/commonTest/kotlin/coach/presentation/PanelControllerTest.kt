@@ -19,8 +19,10 @@ class PanelControllerTest {
     private val passkeys = FakePasskeys()
     private val sessions = FakeSessionStore()
 
-    private fun TestScope.started(): PanelController =
-        PanelController(PanelRepository(api, passkeys, sessions), this).also { it.start(); advanceUntilIdle() }
+    private fun TestScope.started(): PanelController = PanelController(PanelRepository(api, passkeys, sessions), this).also {
+        it.start()
+        advanceUntilIdle()
+    }
 
     @Test
     fun startsLoading() = runTest {
@@ -51,7 +53,8 @@ class PanelControllerTest {
     @Test
     fun faceIdLoginOpensAndKeepsTheSession() = runTest {
         val c = started()
-        c.login(); advanceUntilIdle()
+        c.login()
+        advanceUntilIdle()
         assertIs<PanelState.Ready>(c.state.value)
         assertEquals(SessionToken("tok-ok"), sessions.stored)
         assertEquals(listOf("loginOptions", "login", "panel"), api.calls)
@@ -61,7 +64,8 @@ class PanelControllerTest {
     fun cancelledFaceIdStaysLockedWithAMessage() = runTest {
         passkeys.cancel = true
         val c = started()
-        c.login(); advanceUntilIdle()
+        c.login()
+        advanceUntilIdle()
         assertEquals(PanelState.Locked(error = LoadError.PasskeyCancelled), c.state.value)
         assertEquals(null, sessions.stored)
     }
@@ -70,7 +74,8 @@ class PanelControllerTest {
     fun withoutAPasskeyYetAsksToRegister() = runTest {
         api.hasPasskey = false
         val c = started()
-        c.login(); advanceUntilIdle()
+        c.login()
+        advanceUntilIdle()
         assertEquals(PanelState.Locked(error = LoadError.NoPasskey), c.state.value)
     }
 
@@ -78,7 +83,8 @@ class PanelControllerTest {
     fun registeringWithThePasswordCreatesThePasskeyAndLogsIn() = runTest {
         api.hasPasskey = false
         val c = started()
-        c.register("buena"); advanceUntilIdle()
+        c.register("buena")
+        advanceUntilIdle()
         assertIs<PanelState.Ready>(c.state.value)
         assertEquals(1, passkeys.creates)
         assertEquals(listOf("registrationOptions", "register", "loginOptions", "login", "panel"), api.calls)
@@ -87,11 +93,13 @@ class PanelControllerTest {
     @Test
     fun wrongPasswordOrTooManyAttemptsStayLocked() = runTest {
         val c = started()
-        c.register("mala"); advanceUntilIdle()
+        c.register("mala")
+        advanceUntilIdle()
         assertEquals(PanelState.Locked(error = LoadError.WrongPassword), c.state.value)
         assertEquals(0, passkeys.creates)
         api.tooManyAttempts = true
-        c.register("buena"); advanceUntilIdle()
+        c.register("buena")
+        advanceUntilIdle()
         assertEquals(PanelState.Locked(error = LoadError.TooManyAttempts), c.state.value)
     }
 
@@ -113,7 +121,8 @@ class PanelControllerTest {
     fun logoutClosesTheSessionOnTheServerAndHere() = runTest {
         sessions.stored = SessionToken("tok-ok")
         val c = started()
-        c.logout(); advanceUntilIdle()
+        c.logout()
+        advanceUntilIdle()
         assertEquals(PanelState.Locked(error = null), c.state.value)
         assertEquals(null, sessions.stored)
         assertEquals("logout", api.calls.last())
@@ -128,7 +137,8 @@ class PanelControllerTest {
         assertEquals(SessionToken("tok-ok"), sessions.stored) // no se olvida la sesión por no tener red
         // vuelve la red: el panel se carga sin pasar por «Cargando…»
         api.panelResult = Outcome.Ok(ContractFixtures.PLAIN)
-        c.refresh(); advanceUntilIdle()
+        c.refresh()
+        advanceUntilIdle()
         assertIs<PanelState.Ready>(c.state.value)
     }
 
@@ -137,7 +147,8 @@ class PanelControllerTest {
         sessions.stored = SessionToken("tok-ok")
         api.panelResult = Outcome.Err(LoadError.Network(null))
         val c = started()
-        c.refresh(); advanceUntilIdle()
+        c.refresh()
+        advanceUntilIdle()
         assertEquals(PanelState.Offline, c.state.value)
     }
 
@@ -145,7 +156,8 @@ class PanelControllerTest {
     fun faceIdWithoutNetworkStaysLockedAndSaysWhy() = runTest {
         api.offline = true
         val c = started()
-        c.login(); advanceUntilIdle()
+        c.login()
+        advanceUntilIdle()
         assertEquals(PanelState.Locked(error = LoadError.Network(null)), c.state.value)
     }
 
@@ -153,14 +165,20 @@ class PanelControllerTest {
     fun logoutAlsoWipesTheNotebookOnThisDevice() = runTest {
         sessions.stored = SessionToken("tok-ok")
         var wiped = 0
-        val c = PanelController(PanelRepository(api, passkeys, sessions) { wiped++ }, this).also { it.start(); advanceUntilIdle() }
-        c.logout(); advanceUntilIdle()
+        val c = PanelController(PanelRepository(api, passkeys, sessions) { wiped++ }, this).also {
+            it.start()
+            advanceUntilIdle()
+        }
+        c.logout()
+        advanceUntilIdle()
         assertEquals(1, wiped)
     }
 
     @Test
     fun unavailablePlatformFailsFast() = runTest {
-        assertEquals(PanelState.Failed(LoadError.NoPasskeySupport),
-            PanelController.unavailable(LoadError.NoPasskeySupport).state.value)
+        assertEquals(
+            PanelState.Failed(LoadError.NoPasskeySupport),
+            PanelController.unavailable(LoadError.NoPasskeySupport).state.value,
+        )
     }
 }

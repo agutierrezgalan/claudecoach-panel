@@ -50,6 +50,7 @@ class CuadernoController(
         scope.launch {
             _state.value = when (val r = repo.sync()) {
                 is Outcome.Ok -> CuadernoState.Ready(r.value, discardedNote(r.value.descartados))
+
                 is Outcome.Err -> {
                     val shown = repo.current()
                     if (shown == null) CuadernoState.Failed(r.error) else CuadernoState.Ready(shown, warning(r.error))
@@ -118,8 +119,10 @@ class CuadernoController(
     }
 
     private fun warning(e: LoadError): String = when (e) {
-        LoadError.Unauthorized -> "La sesión ha caducado. Tus cambios se guardan en este móvil y se enviarán cuando " +
-            "vuelvas a entrar con Face ID."
+        LoadError.Unauthorized ->
+            "La sesión ha caducado. Tus cambios se guardan en este móvil y se enviarán cuando " +
+                "vuelvas a entrar con Face ID."
+
         else -> Messages.of(e)
     }
 }

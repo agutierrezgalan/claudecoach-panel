@@ -43,9 +43,16 @@ fun Presenters.energy(e: Energia): EnergyView? {
         }
     }
     val rows = listOf(
-        EnergyRow("Ayer", e.ayer?.total.es(0), e.ayer?.let { breakdown(it) + it.plan?.let { p -> " · plan ${p.es(0)}" }.orEmpty() }.orEmpty()),
         EnergyRow(
-            "Media 7 días", m.gasto.es(0),
+            "Ayer",
+            e.ayer?.total.es(0),
+            e.ayer?.let {
+                breakdown(it) + it.plan?.let { p -> " · plan ${p.es(0)}" }.orEmpty()
+            }.orEmpty(),
+        ),
+        EnergyRow(
+            "Media 7 días",
+            m.gasto.es(0),
             listOfNotNull(m.plan?.let { "Plan ${it.es(0)}" }, balance).joinToString(" · ")
                 .ifEmpty { "${m.dias} días con dato" },
         ),
@@ -68,13 +75,20 @@ fun Presenters.energy(e: Energia): EnergyView? {
         EnergySession(
             title = s.titulo ?: "Entreno",
             sub = shortDate(s.fecha) + s.minutos?.let { " · ${it.es(0)} min" }.orEmpty(),
-            value = when { s.reloj -> "Ya en Garmin"; s.kcal == null -> "—"; else -> "+${s.kcal.es(0)}" },
+            value = when {
+                s.reloj -> "Ya en Garmin"
+                s.kcal == null -> "—"
+                else -> "+${s.kcal.es(0)}"
+            },
         )
     }
     return EnergyView(
         today = hoy?.total.es(0),
         todaySub = hoy?.let { "Hasta ahora · " + breakdown(it) }.orEmpty(),
-        rows = rows, note = note, days = days, sessions = sessions,
+        rows = rows,
+        note = note,
+        days = days,
+        sessions = sessions,
     )
 }
 
@@ -85,8 +99,13 @@ private fun dayTip(d: DiaEnergia, partial: Boolean): List<String> {
     if (d.total == null) return listOf("Sin datos de Garmin")
     return listOfNotNull(
         "Total ${d.total.es(0)} kcal" + (if (partial) " (hasta ahora)" else ""),
-        "Garmin ${d.garmin.es(0)}" + (if (d.reposo != null && d.activas != null)
-            " (reposo ${d.reposo.es(0)} + activas ${d.activas.es(0)})" else ""),
+        "Garmin ${d.garmin.es(0)}" + (
+            if (d.reposo != null && d.activas != null) {
+                " (reposo ${d.reposo.es(0)} + activas ${d.activas.es(0)})"
+            } else {
+                ""
+            }
+            ),
         d.gym?.takeIf { it > 0 }?.let { "Gimnasio sin reloj +${it.es(0)}" },
         d.plan?.let { "Plan ${it.es(0)}" },
     )

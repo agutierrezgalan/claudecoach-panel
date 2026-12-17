@@ -77,7 +77,16 @@ fun renderPredictions(v: PredictionsView) {
 fun renderVo2(v: MetricView, r: Rendimiento) {
     val fig = required<HTMLElement>("vo2-fig")
     bigFigure(fig, v.value, " ml/kg/min", v.detail, v.tone)
-    pointsChart(required("ch-vo2"), r.vo2max.serie.map { it.fecha to it.valor }, "c-run", "VO2max de Garmin, últimos 180 días", "", decimals = 1)
+    pointsChart(
+        required("ch-vo2"),
+        r.vo2max.serie.map {
+            it.fecha to it.valor
+        },
+        "c-run",
+        "VO2max de Garmin, últimos 180 días",
+        "",
+        decimals = 1,
+    )
 }
 
 fun renderIntensity(v: IntensityView?) {
@@ -99,8 +108,10 @@ fun renderIntensity(v: IntensityView?) {
         if (p.pct >= 12) part.textContent = "${p.pct} %"
         part.setAttribute("title", "${p.label} (${p.zones}): ${p.pct} %")
     }
-    legend(host.add(el("div", "legend")) as HTMLElement,
-        v.parts.mapIndexed { i, p -> "k$i" to "${p.label} ${p.zones} · ${p.pct} %" })
+    legend(
+        host.add(el("div", "legend")) as HTMLElement,
+        v.parts.mapIndexed { i, p -> "k$i" to "${p.label} ${p.zones} · ${p.pct} %" },
+    )
     host.add(el("p", "muted small", v.detail + ". Lo que mejor funciona en fondo: ~80 % suave y el resto fuerte (Seiler)."))
 }
 
@@ -108,5 +119,14 @@ fun renderEfficiency(v: EfficiencyView, r: Rendimiento) {
     val fig = required<HTMLElement>("ef-fig")
     bigFigure(fig, v.value, "", v.change, v.tone)
     fig.add(el("div", "row-sub", v.detail)).also { (it as HTMLElement).css("flex-basis", "100%") }
-    pointsChart(required("ch-ef"), r.eficiencia.serie.map { it.fecha to it.ef }, "c-run", "Eficiencia por rodaje suave, 56 días", "", decimals = 2)
+    pointsChart(
+        required("ch-ef"),
+        r.eficiencia.serie.map {
+            it.fecha to it.ef
+        },
+        "c-run",
+        "Eficiencia por rodaje suave, 56 días",
+        "",
+        decimals = 2,
+    )
 }

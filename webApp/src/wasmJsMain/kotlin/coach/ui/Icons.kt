@@ -14,7 +14,9 @@ enum class Icon(val paths: List<String>) {
     CLOCK(listOf("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 7.5V12l3 2")),
     PLUS(listOf("M12 5v14", "M5 12h14")),
     PENCIL(listOf("M4.5 19.5l1-4L15.5 5.5a2.1 2.1 0 0 1 3 3L8.5 18.5z", "M13.5 7.5l3 3")),
-    OFFLINE(listOf("M3 4l18 16", "M8.5 8.6A9.6 9.6 0 0 0 4.5 11", "M12 8a9.7 9.7 0 0 1 7.5 3", "M8 14.5a5.3 5.3 0 0 1 6.4-.6", "M12 18.5v.1")),
+    OFFLINE(
+        listOf("M3 4l18 16", "M8.5 8.6A9.6 9.6 0 0 0 4.5 11", "M12 8a9.7 9.7 0 0 1 7.5 3", "M8 14.5a5.3 5.3 0 0 1 6.4-.6", "M12 18.5v.1"),
+    ),
 }
 
 fun icon(i: Icon, cls: String = "ico"): Element {

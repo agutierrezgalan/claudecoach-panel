@@ -91,7 +91,10 @@ class CuadernoControllerTest {
 
     private fun TestScope.opened(): CuadernoController =
         CuadernoController(CuadernoRepository(api, store, sessions, clock), this, clock) { "nuevo-${++n}" }
-            .also { it.open(); advanceUntilIdle() }
+            .also {
+                it.open()
+                advanceUntilIdle()
+            }
 
     private fun CuadernoController.ready() = assertIs<CuadernoState.Ready>(state.value)
 
@@ -133,12 +136,14 @@ class CuadernoControllerTest {
     fun offlineEditsWaitAndGoWhenTheNetworkComesBack() = runTest {
         val c = opened()
         api.online = false
-        c.moveBlock(api.server.apartados[Apartado.CALENTAMIENTO][1].id, -1); advanceUntilIdle()
+        c.moveBlock(api.server.apartados[Apartado.CALENTAMIENTO][1].id, -1)
+        advanceUntilIdle()
         val offline = c.ready().snapshot
         assertTrue(offline.sinConexion)
         assertEquals(2, offline.pendientes)
         api.online = true
-        c.sync(); advanceUntilIdle()
+        c.sync()
+        advanceUntilIdle()
         assertEquals(0, c.ready().snapshot.pendientes)
         assertEquals("Movilidad de ejemplo", api.server.apartados[Apartado.CALENTAMIENTO][0].titulo)
     }
@@ -147,7 +152,8 @@ class CuadernoControllerTest {
     fun anExpiredSessionKeepsTheNotebookAndWarns() = runTest {
         val c = opened()
         api.status = LoadError.Unauthorized
-        c.deleteExercise(api.server.apartados[Apartado.TECNICA][0].ejercicios[0].id); advanceUntilIdle()
+        c.deleteExercise(api.server.apartados[Apartado.TECNICA][0].ejercicios[0].id)
+        advanceUntilIdle()
         val s = c.ready()
         assertEquals(2, s.snapshot.pendientes) // la lápida y el hermano que se renumera
         assertTrue(s.snapshot.cuaderno.apartados[Apartado.TECNICA][0].ejercicios.none { it.nombre == "Skipping de ejemplo" })
@@ -158,10 +164,12 @@ class CuadernoControllerTest {
     fun recoveryIsMarkedForTodayAndCanBeUndone() = runTest {
         val c = opened()
         val id = api.server.apartados[Apartado.RECUPERACION][0].ejercicios[2].id
-        c.toggleRecovery(id); advanceUntilIdle()
+        c.toggleRecovery(id)
+        advanceUntilIdle()
         assertEquals(setOf(id), c.ready().snapshot.recuperacionHoy)
         assertEquals(listOf(id), api.server.recuperacion.last().hechos)
-        c.toggleRecovery(id); advanceUntilIdle()
+        c.toggleRecovery(id)
+        advanceUntilIdle()
         assertEquals(emptySet(), c.ready().snapshot.recuperacionHoy)
     }
 
@@ -169,7 +177,8 @@ class CuadernoControllerTest {
     fun doneTicksStayOnTheDevice() = runTest {
         val c = opened()
         val id = api.server.apartados[Apartado.CALENTAMIENTO][0].ejercicios[0].id
-        c.toggleDone(id); advanceUntilIdle()
+        c.toggleDone(id)
+        advanceUntilIdle()
         assertEquals(setOf(id), c.ready().snapshot.hechos)
         assertEquals(listOf("GET"), api.calls)
     }

@@ -1,8 +1,8 @@
 package coach.data
 
 import coach.err
-import coach.ok
 import coach.fixtures.ContractFixtures
+import coach.ok
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

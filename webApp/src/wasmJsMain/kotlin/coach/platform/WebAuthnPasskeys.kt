@@ -21,8 +21,11 @@ class WebAuthnPasskeys private constructor() : Passkeys {
         } catch (e: Throwable) {
             return Outcome.Err(LoadError.PasskeyRejected)
         }
-        return if (result.startsWith("ERR:")) Outcome.Err(ApiErrors.ofPasskey(result.removePrefix("ERR:")))
-        else Outcome.Ok(result)
+        return if (result.startsWith("ERR:")) {
+            Outcome.Err(ApiErrors.ofPasskey(result.removePrefix("ERR:")))
+        } else {
+            Outcome.Ok(result)
+        }
     }
 
     companion object {

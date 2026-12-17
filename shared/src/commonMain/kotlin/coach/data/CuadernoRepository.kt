@@ -57,8 +57,12 @@ class CuadernoRepository(
         val shown = CuadernoOps.applyAll(base, queue)
         val today = clock.today()
         return CuadernoSnapshot(
-            cuaderno = shown, pendientes = queue.size, sinConexion = sinConexion, hechos = todayDone(),
-            recuperacionHoy = shown.recuperacion.firstOrNull { it.fecha == today }?.hechos.orEmpty().toSet(), hoy = today,
+            cuaderno = shown,
+            pendientes = queue.size,
+            sinConexion = sinConexion,
+            hechos = todayDone(),
+            recuperacionHoy = shown.recuperacion.firstOrNull { it.fecha == today }?.hechos.orEmpty().toSet(),
+            hoy = today,
             descartados = descartados,
         )
     }

@@ -37,7 +37,15 @@ fun clock(seconds: Int): String {
     return if (h > 0) "$h:${m.toString().padStart(2, '0')}:$s" else "$m:$s"
 }
 
-private fun signedClock(delta: Int): String = (if (delta > 0) "+" else if (delta < 0) "−" else "") + clock(abs(delta))
+private fun signedClock(delta: Int): String = (
+    if (delta > 0) {
+        "+"
+    } else if (delta < 0) {
+        "−"
+    } else {
+        ""
+    }
+    ) + clock(abs(delta))
 
 private val DISTANCES = mapOf("5K" to "5 km", "10K" to "10 km", "21K" to "Media")
 private val SPIKE_LEVELS = mapOf(
@@ -53,7 +61,11 @@ fun Presenters.predictions(p: Predicciones): PredictionsView {
             distance = DISTANCES[t.distancia] ?: t.distancia,
             time = clock(t.segundos),
             change = delta?.let(::signedClock).orEmpty(),
-            tone = when { delta == null || delta == 0 -> Tone.MUTED; delta < 0 -> Tone.GOOD; else -> Tone.WARN },
+            tone = when {
+                delta == null || delta == 0 -> Tone.MUTED
+                delta < 0 -> Tone.GOOD
+                else -> Tone.WARN
+            },
         )
     }
     val source = p.esfuerzo?.let { e ->
@@ -77,7 +89,13 @@ fun Presenters.easyPace(r: RitmoRodaje): EasyPaceView? {
 fun Presenters.spikes(p: Picos): SpikesView {
     val rows = p.sesiones.map { s ->
         val (label, tone) = SPIKE_LEVELS[s.nivel] ?: ("Pico" to Tone.WARN)
-        SpikeRow(shortDate(s.fecha), s.km.es(1), "+${s.excesoPct} %", "$label · tu más larga de 30 días era ${s.referenciaKm.es(1)} km", tone)
+        SpikeRow(
+            shortDate(s.fecha),
+            s.km.es(1),
+            "+${s.excesoPct} %",
+            "$label · tu más larga de 30 días era ${s.referenciaKm.es(1)} km",
+            tone,
+        )
     }
     val worst = rows.firstOrNull { it.tone == Tone.BAD } ?: rows.firstOrNull()
     val summary = when {
@@ -111,7 +129,12 @@ fun Presenters.vo2(v: Vo2max): MetricView {
     return MetricView(
         value = v.actual.es(),
         detail = parts.joinToString(" · ").ifEmpty { if (v.actual == null) "Sin lecturas de Garmin" else "Primeras lecturas" },
-        tone = when { c == null -> Tone.MUTED; c >= 0.5 -> Tone.GOOD; c <= -0.5 -> Tone.WARN; else -> Tone.MUTED },
+        tone = when {
+            c == null -> Tone.MUTED
+            c >= 0.5 -> Tone.GOOD
+            c <= -0.5 -> Tone.WARN
+            else -> Tone.MUTED
+        },
     )
 }
 
@@ -125,7 +148,12 @@ fun Presenters.efficiency(e: Eficiencia): EfficiencyView {
     return EfficiencyView(
         value = e.ef28d.es(2),
         change = c?.let { "${signedEs(it)} % vs 4 semanas previas" } ?: "Sin 4 semanas previas con que comparar",
-        tone = when { c == null -> Tone.MUTED; c >= 2 -> Tone.GOOD; c <= -2 -> Tone.WARN; else -> Tone.MUTED },
+        tone = when {
+            c == null -> Tone.MUTED
+            c >= 2 -> Tone.GOOD
+            c <= -2 -> Tone.WARN
+            else -> Tone.MUTED
+        },
         detail = detail,
     )
 }

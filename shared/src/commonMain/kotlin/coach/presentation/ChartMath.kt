@@ -18,7 +18,12 @@ object ChartMath {
         if (raw <= 0 || raw.isNaN()) return 1.0
         val mag = 10.0.pow(floor(log10(raw)))
         val f = raw / mag
-        return mag * when { f <= 1.0 + 1e-9 -> 1.0; f <= 2.0 + 1e-9 -> 2.0; f <= 5.0 + 1e-9 -> 5.0; else -> 10.0 }
+        return mag * when {
+            f <= 1.0 + 1e-9 -> 1.0
+            f <= 2.0 + 1e-9 -> 2.0
+            f <= 5.0 + 1e-9 -> 5.0
+            else -> 10.0
+        }
     }
 
     /** Marcas redondas que cubren [min, max]; con [zero], el eje arranca en 0 (barras). */
@@ -46,11 +51,10 @@ object ChartMath {
     }
 
     /** Media móvil hacia atrás de [window] posiciones; null si hay menos de [minPoints] datos en la ventana. */
-    fun rollingMean(values: List<Double?>, window: Int, minPoints: Int = (window + 1) / 2): List<Double?> =
-        values.indices.map { i ->
-            val w = values.subList(maxOf(0, i - window + 1), i + 1).filterNotNull()
-            if (w.size >= minPoints) w.average() else null
-        }
+    fun rollingMean(values: List<Double?>, window: Int, minPoints: Int = (window + 1) / 2): List<Double?> = values.indices.map { i ->
+        val w = values.subList(maxOf(0, i - window + 1), i + 1).filterNotNull()
+        if (w.size >= minPoints) w.average() else null
+    }
 
     /** Índice de la posición más cercana a [x] (posiciones en orden creciente). */
     fun nearestIndex(positions: List<Double>, x: Double): Int {

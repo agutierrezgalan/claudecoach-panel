@@ -45,15 +45,18 @@ object CuadernoOps {
         val target = Apartado.entries.firstOrNull { a -> c.apartados[a].any { it.id == x.bloqueId } }
         var ap = c.apartados
         for (a in Apartado.entries) {
-            ap = ap.with(a, ap[a].map { b ->
-                val without = b.ejercicios.filter { it.id != x.id }
-                val ejercicios = if (!x.borrado && a == target && b.id == x.bloqueId) {
-                    sortExercises(without + Ejercicio(x.id, x.orden, x.nombre, x.descripcion, x.dosis, x.notas, x.editadoEn))
-                } else {
-                    without
-                }
-                if (ejercicios == b.ejercicios) b else b.copy(ejercicios = ejercicios)
-            })
+            ap = ap.with(
+                a,
+                ap[a].map { b ->
+                    val without = b.ejercicios.filter { it.id != x.id }
+                    val ejercicios = if (!x.borrado && a == target && b.id == x.bloqueId) {
+                        sortExercises(without + Ejercicio(x.id, x.orden, x.nombre, x.descripcion, x.dosis, x.notas, x.editadoEn))
+                    } else {
+                        without
+                    }
+                    if (ejercicios == b.ejercicios) b else b.copy(ejercicios = ejercicios)
+                },
+            )
         }
         return c.copy(apartados = ap)
     }

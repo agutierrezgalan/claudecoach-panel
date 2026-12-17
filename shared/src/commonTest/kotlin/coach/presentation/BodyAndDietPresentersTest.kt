@@ -33,8 +33,11 @@ class BodyAndDietPresentersTest {
             v.stats,
         )
         assertEquals(
-            listOf(StatDelta("Brazos", "", "+0,1 kg", Tone.GOOD), StatDelta("Piernas", "", "+0,1 kg", Tone.GOOD),
-                StatDelta("Tronco", "", "+0,1 kg", Tone.GOOD)),
+            listOf(
+                StatDelta("Brazos", "", "+0,1 kg", Tone.GOOD),
+                StatDelta("Piernas", "", "+0,1 kg", Tone.GOOD),
+                StatDelta("Tronco", "", "+0,1 kg", Tone.GOOD),
+            ),
             v.segments,
         )
         assertEquals(listOf(36.0, 36.2), v.muscleSeries.map { it.second })
@@ -46,7 +49,12 @@ class BodyAndDietPresentersTest {
     @Test
     fun muscleLossInDefinitionIsAWarning() {
         val ib = assertNotNull(m.composicion.inbody)
-        val lost = m.composicion.copy(inbody = ib.copy(cambios = ib.cambios.orEmpty() + mapOf("masa_muscular_kg" to -0.6, "magro_piernas_kg" to -0.81)))
+        val lost = m.composicion.copy(
+            inbody = ib.copy(
+                cambios =
+                ib.cambios.orEmpty() + mapOf("masa_muscular_kg" to -0.6, "magro_piernas_kg" to -0.81),
+            ),
+        )
         val v = assertNotNull(Presenters.composition(lost, "definicion"))
         assertEquals(StatDelta("Masa muscular", "36,2 kg", "-0,6", Tone.WARN), v.stats[1])
         assertEquals(StatDelta("Piernas", "", "-0,81 kg", Tone.WARN), v.segments[1])
@@ -70,7 +78,8 @@ class BodyAndDietPresentersTest {
     @Test
     fun withoutRecentWeighInsTheTileShowsTheLatestWeightAndInBodyRate() {
         val c = m.composicion.copy(
-            peso7 = null, kgSemana = null,
+            peso7 = null,
+            kgSemana = null,
             ultimo = coach.data.Pesaje("2026-11-04", 81.5, null),
             ritmo = m.composicion.ritmo?.copy(kgSemana = -0.35, fuente = "InBody", enRango = true),
         )
@@ -104,7 +113,7 @@ class BodyAndDietPresentersTest {
         assertEquals(listOf("Gym/descanso", "Carrera"), v.rows.map { it.type })
         val gym = v.rows.first()
         assertEquals(NutritionRow("Gym/descanso", "1400", "1,55", "1,75", "36", Tone.WARN), gym)
-        assertEquals(Tone.GOOD, v.rows[1].proteinTone)   // 1,65 ≥ 1,6
+        assertEquals(Tone.GOOD, v.rows[1].proteinTone) // 1,65 ≥ 1,6
         assertEquals("Últimos 7 días: 4 de carrera y 3 de gym o descanso · ~1596 kcal/día según el plan", v.week)
         assertEquals("Plan 2026-11 · valores estimados a partir de las raciones (±15 %) · g/kg sobre 78,6 kg", v.note)
     }

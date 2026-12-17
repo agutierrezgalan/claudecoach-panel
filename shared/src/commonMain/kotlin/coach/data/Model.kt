@@ -87,9 +87,14 @@ data class Metricas(
 /** Semáforo: verde (todo en tu normalidad), amarillo (una señal fuera) o rojo (HRV baja y otra señal). */
 @Serializable
 enum class Nivel {
-    @SerialName("verde") VERDE,
-    @SerialName("amarillo") AMARILLO,
-    @SerialName("rojo") ROJO,
+    @SerialName("verde")
+    VERDE,
+
+    @SerialName("amarillo")
+    AMARILLO,
+
+    @SerialName("rojo")
+    ROJO,
 }
 
 /** Preparación v3: HRV, sueño y FC en reposo frente a tu normalidad; las piernas solo avisan. */
@@ -206,11 +211,7 @@ data class Salida(
 )
 
 @Serializable
-data class Recuperacion(
-    val sueno: Sueno,
-    val hrv: Hrv,
-    @SerialName("fc_reposo") val fcReposo: Medias,
-)
+data class Recuperacion(val sueno: Sueno, val hrv: Hrv, @SerialName("fc_reposo") val fcReposo: Medias)
 
 @Serializable
 data class Sueno(
@@ -384,11 +385,7 @@ data class Predicciones(
 data class Esfuerzo(val fecha: String, val distancia: String, val segundos: Int)
 
 @Serializable
-data class Tiempo(
-    val distancia: String,
-    val segundos: Int,
-    @SerialName("hace_90d_segundos") val hace90d: Int? = null,
-)
+data class Tiempo(val distancia: String, val segundos: Int, @SerialName("hace_90d_segundos") val hace90d: Int? = null)
 
 /** Ritmo de rodaje de referencia: tu eficiencia a la FC tope de la zona suave, dentro del ritmo E de Daniels. */
 @Serializable

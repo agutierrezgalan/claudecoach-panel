@@ -32,8 +32,11 @@ class ReviewPresentersTest {
         assertEquals(2, v.records.size)
         assertEquals(2, v.good.size)
         assertEquals(
-            ChangeView("Jalón de ejemplo", "3×59 → 66 + 2×59",
-                "Llegas al tope del rango en todas las series: serie top con el escalón nuevo"),
+            ChangeView(
+                "Jalón de ejemplo",
+                "3×59 → 66 + 2×59",
+                "Llegas al tope del rango en todas las series: serie top con el escalón nuevo",
+            ),
             v.changes[0],
         )
         assertEquals(listOf("Recupera la sesión de pierna sin juntarla con la pista"), v.focus)
@@ -52,10 +55,14 @@ class ReviewPresentersTest {
     @Test
     fun tonnageChangeIsSignedAndRounded() {
         val base = revs[0]
-        assertEquals("+5 % de tonelaje frente a la semana anterior",
-            Presenters.review(base.copy(tonelajeKg = 21000, tonelajePrevKg = 20000)).tonnageChange)
-        assertEquals("Mismo tonelaje que la semana anterior",
-            Presenters.review(base.copy(tonelajeKg = 20040, tonelajePrevKg = 20000)).tonnageChange)
+        assertEquals(
+            "+5 % de tonelaje frente a la semana anterior",
+            Presenters.review(base.copy(tonelajeKg = 21000, tonelajePrevKg = 20000)).tonnageChange,
+        )
+        assertEquals(
+            "Mismo tonelaje que la semana anterior",
+            Presenters.review(base.copy(tonelajeKg = 20040, tonelajePrevKg = 20000)).tonnageChange,
+        )
         assertNull(Presenters.review(base.copy(tonelajePrevKg = 0)).tonnageChange)
     }
 

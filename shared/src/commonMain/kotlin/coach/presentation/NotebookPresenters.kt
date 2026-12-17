@@ -50,14 +50,22 @@ object NotebookPresenters {
         val bloques = c.apartados[a]
         return bloques.mapIndexed { i, b ->
             BlockCard(
-                id = b.id, numero = (i + 1).toString(), titulo = b.titulo, seguido = b.ejercicios.size > 1,
+                id = b.id,
+                numero = (i + 1).toString(),
+                titulo = b.titulo,
+                seguido = b.ejercicios.size > 1,
                 ejercicios = b.ejercicios.map { e ->
                     ExerciseRow(
-                        e.id, e.nombre, e.dosis?.takeIf { it.isNotBlank() }, e.notas.takeIf { it.isNotBlank() },
-                        e.descripcion.takeIf { it.isNotBlank() }, e.id in hechos,
+                        e.id,
+                        e.nombre,
+                        e.dosis?.takeIf { it.isNotBlank() },
+                        e.notas.takeIf { it.isNotBlank() },
+                        e.descripcion.takeIf { it.isNotBlank() },
+                        e.id in hechos,
                     )
                 },
-                first = i == 0, last = i == bloques.lastIndex,
+                first = i == 0,
+                last = i == bloques.lastIndex,
             )
         }
     }
@@ -85,7 +93,11 @@ object NotebookPresenters {
             val done = byDay[fecha].orEmpty()
             val names = opts.filter { it.id in done }.map { it.nombre }
             MonthCell(
-                fecha = fecha, dia = day, hechos = opts.map { it.id in done }, hoy = day == d, futuro = day > d,
+                fecha = fecha,
+                dia = day,
+                hechos = opts.map { it.id in done },
+                hoy = day == d,
+                futuro = day > d,
                 etiqueta = "$day de ${MESES[m - 1]}: " + if (names.isEmpty()) "nada" else names.joinToString(", "),
             )
         }

@@ -23,7 +23,10 @@ fun main() {
     val scope = MainScope()
     val sessions = IndexedDbSessionStore()
     val notebook = CuadernoController(
-        CuadernoRepository(HttpCuadernoApi(), IndexedDbCuadernoStore(), sessions, BrowserClock), scope, BrowserClock, ::randomId,
+        CuadernoRepository(HttpCuadernoApi(), IndexedDbCuadernoStore(), sessions, BrowserClock),
+        scope,
+        BrowserClock,
+        ::randomId,
     )
     val controller = when (val passkeys = WebAuthnPasskeys.create()) {
         is Outcome.Err -> PanelController.unavailable(passkeys.error)

@@ -51,8 +51,15 @@ class EnergyPresentersTest {
         assertEquals(1400.0, ayer.plan)
         assertEquals("25", ayer.label)
         assertEquals(false, ayer.partial)
-        assertEquals(listOf("Total 2554 kcal", "Garmin 2325 (reposo 1700 + activas 625)", "Gimnasio sin reloj +229",
-            "Plan 1400"), ayer.tip)
+        assertEquals(
+            listOf(
+                "Total 2554 kcal",
+                "Garmin 2325 (reposo 1700 + activas 625)",
+                "Gimnasio sin reloj +229",
+                "Plan 1400",
+            ),
+            ayer.tip,
+        )
         assertTrue(v.days.last().partial)
     }
 
@@ -75,8 +82,8 @@ class EnergyPresentersTest {
 
     @Test
     fun balanceWordingAndMissingData() {
-        fun sub(b: Double?) = Presenters.energy(
-            Energia(hoy = DiaEnergia("d", total = 1.0), media7d = MediaEnergia(3, 2000.0, 2100.0, b)))!!.rows[1].sub
+        fun sub(b: Double?) =
+            Presenters.energy(Energia(hoy = DiaEnergia("d", total = 1.0), media7d = MediaEnergia(3, 2000.0, 2100.0, b)))!!.rows[1].sub
         assertEquals("Plan 2100 · si comes lo del plan, superávit de ~100 kcal/día", sub(-100.0))
         assertEquals("Plan 2100 · en línea con el plan", sub(-30.0))
         assertNull(Presenters.energy(Energia()))

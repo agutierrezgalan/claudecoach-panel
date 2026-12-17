@@ -6,7 +6,6 @@ import coach.data.Metricas
 import coach.presentation.AlertItem
 import coach.presentation.CompositionView
 import coach.presentation.KpiCard
-import coach.presentation.hoursMinutes
 import coach.presentation.MuscleRow
 import coach.presentation.MuscleStatus
 import coach.presentation.NutritionView
@@ -15,6 +14,7 @@ import coach.presentation.ReadinessView
 import coach.presentation.SignalState
 import coach.presentation.Tone
 import coach.presentation.es
+import coach.presentation.hoursMinutes
 import coach.presentation.weekLabel
 import kotlinx.browser.window
 import org.w3c.dom.HTMLElement
@@ -38,11 +38,14 @@ fun renderHeader(fecha: String, semana: String, estado: Map<String, Estado>) {
         if (!ok) item.className = "off"
         item.add(el("span", null, name))
         item.setAttribute("aria-label", name + if (ok) " sincronizado" else " sin sincronizar")
-        item.setAttribute("title", when {
-            s == null -> "$name: sin datos"
-            ok -> "$name: última sincronización ${s.ultimaOk.orEmpty()}"
-            else -> "$name: falló (último OK ${s.ultimaOk ?: "nunca"})"
-        })
+        item.setAttribute(
+            "title",
+            when {
+                s == null -> "$name: sin datos"
+                ok -> "$name: última sincronización ${s.ultimaOk.orEmpty()}"
+                else -> "$name: falló (último OK ${s.ultimaOk ?: "nunca"})"
+            },
+        )
         sync.add(item)
     }
 }
@@ -127,10 +130,15 @@ fun renderMuscles(rows: List<MuscleRow>, unmapped: Collection<String>) {
             MuscleStatus.OK -> value.add(icon(Icon.CHECK, "ico t-good")).also { value.setAttribute("title", "Dentro del objetivo") }
             MuscleStatus.NONE -> Unit
         }
-        value.setAttribute("aria-label", r.sets.es() + when (r.status) {
-            MuscleStatus.LOW -> " series, bajo"; MuscleStatus.HIGH -> " series, alto"; MuscleStatus.OK -> " series, en objetivo"
-            MuscleStatus.NONE -> " series"
-        })
+        value.setAttribute(
+            "aria-label",
+            r.sets.es() + when (r.status) {
+                MuscleStatus.LOW -> " series, bajo"
+                MuscleStatus.HIGH -> " series, alto"
+                MuscleStatus.OK -> " series, en objetivo"
+                MuscleStatus.NONE -> " series"
+            },
+        )
         row.add(value)
         host.add(row)
     }
@@ -153,13 +161,23 @@ fun renderE1rm(m: Metricas) {
         val ex = row.add(el("span", "ex"))
         ex.add(el("span", "ex-name", e.ejercicio))
         val last = e.ultima
-        ex.add(el("span", "ex-sub", "e1RM ${e.reciente.es(1, " kg")}" +
-            (if (last != null) " · últ. ${last.kg.es(1, " kg")} × ${last.reps ?: "—"}" else "")))
+        ex.add(
+            el(
+                "span",
+                "ex-sub",
+                "e1RM ${e.reciente.es(1, " kg")}" +
+                    (if (last != null) " · últ. ${last.kg.es(1, " kg")} × ${last.reps ?: "—"}" else ""),
+            ),
+        )
         val series = weeks.map { e.porSemana[it] }
         row.add(spark(series, "c-gym", w = 84.0, h = 30.0))
         val c = e.cambio
         val chg = el("span", "chg " + Presenters.changeTone(c).css())
-        when { c == null -> Unit; c > 0 -> chg.add(icon(Icon.UP)); c < 0 -> chg.add(icon(Icon.DOWN)) }
+        when {
+            c == null -> Unit
+            c > 0 -> chg.add(icon(Icon.UP))
+            c < 0 -> chg.add(icon(Icon.DOWN))
+        }
         chg.add(el("span", null, if (c == null) "—" else abs(c).es(1, " %")))
         chg.setAttribute("aria-label", if (c == null) "sin cambio calculable" else "cambio ${c.es(1)} %")
         row.add(chg)
@@ -171,19 +189,25 @@ fun renderE1rm(m: Metricas) {
             row.setAttribute("aria-expanded", open.toString())
             if (open && detail.firstChild == null) {
                 val ch = detail.add(el("div")) as HTMLElement
-                Charts.mount(ch, ChartSpec(
-                    label = "e1RM de ${e.ejercicio} por semana",
-                    n = weeks.size,
-                    xLabel = { weekLabel(weeks[it]) },
-                    series = listOf(Series("e1RM", "c-gym", series, Mark.AREA, connect = true)),
-                    decimals = 0,
-                    height = 150,
-                    xTicks = 4,
-                    readout = { i ->
-                        if (i == null) Readout("Mejor e1RM por semana", listOf("c-gym" to "ahora ${e.reciente.es(1, " kg")}"))
-                        else Readout("Semana ${weekLabel(weeks[i])}", listOf("c-gym" to (series[i]?.es(1, " kg") ?: "sin series")))
-                    },
-                ))
+                Charts.mount(
+                    ch,
+                    ChartSpec(
+                        label = "e1RM de ${e.ejercicio} por semana",
+                        n = weeks.size,
+                        xLabel = { weekLabel(weeks[it]) },
+                        series = listOf(Series("e1RM", "c-gym", series, Mark.AREA, connect = true)),
+                        decimals = 0,
+                        height = 150,
+                        xTicks = 4,
+                        readout = { i ->
+                            if (i == null) {
+                                Readout("Mejor e1RM por semana", listOf("c-gym" to "ahora ${e.reciente.es(1, " kg")}"))
+                            } else {
+                                Readout("Semana ${weekLabel(weeks[i])}", listOf("c-gym" to (series[i]?.es(1, " kg") ?: "sin series")))
+                            }
+                        },
+                    ),
+                )
             }
         })
     }
@@ -256,33 +280,42 @@ fun renderRunning(m: Metricas) {
     setText("track", Presenters.trackDays(m.carrera.diasPista))
     val weeks = m.carrera.semanas
     val current = weeks.indexOfFirst { it.semana == m.semanaActual }
-    Charts.mount(required("run-weeks"), ChartSpec(
-        label = "Km de carrera por semana",
-        n = weeks.size,
-        xLabel = { weekLabel(weeks[it].semana) },
-        series = listOf(Series("Km", "c-run", weeks.map { it.km }, Mark.BARS)),
-        partial = if (current >= 0) setOf(current) else emptySet(),
-        xTicks = weeks.size,
-        height = 190,
-        empty = "Sin carreras registradas",
-        readout = { i ->
-            if (i == null) {
-                val done = weeks.filterIndexed { k, _ -> k != current }.filter { it.km > 0 }
-                Readout("${weeks.size} semanas", listOfNotNull(
-                    done.takeIf { it.isNotEmpty() }?.let { "c-run" to "media ${it.map { w -> w.km }.average().es(1, " km")}" },
-                    done.maxByOrNull { it.km }?.let { null to "máx. ${it.km.es(1)}" },
-                ))
-            } else {
-                val w = weeks[i]
-                Readout("${weekLabel(w.semana)}${if (i == current) " · en curso" else ""}", listOfNotNull(
-                    "c-run" to w.km.es(1, " km"),
-                    null to "${w.salidas} salidas",
-                    w.ritmo?.let { null to "$it /km" },
-                    w.larga.takeIf { it > 0 }?.let { null to "larga ${it.es(1)}" },
-                ))
-            }
-        },
-    ))
+    Charts.mount(
+        required("run-weeks"),
+        ChartSpec(
+            label = "Km de carrera por semana",
+            n = weeks.size,
+            xLabel = { weekLabel(weeks[it].semana) },
+            series = listOf(Series("Km", "c-run", weeks.map { it.km }, Mark.BARS)),
+            partial = if (current >= 0) setOf(current) else emptySet(),
+            xTicks = weeks.size,
+            height = 190,
+            empty = "Sin carreras registradas",
+            readout = { i ->
+                if (i == null) {
+                    val done = weeks.filterIndexed { k, _ -> k != current }.filter { it.km > 0 }
+                    Readout(
+                        "${weeks.size} semanas",
+                        listOfNotNull(
+                            done.takeIf { it.isNotEmpty() }?.let { "c-run" to "media ${it.map { w -> w.km }.average().es(1, " km")}" },
+                            done.maxByOrNull { it.km }?.let { null to "máx. ${it.km.es(1)}" },
+                        ),
+                    )
+                } else {
+                    val w = weeks[i]
+                    Readout(
+                        "${weekLabel(w.semana)}${if (i == current) " · en curso" else ""}",
+                        listOfNotNull(
+                            "c-run" to w.km.es(1, " km"),
+                            null to "${w.salidas} salidas",
+                            w.ritmo?.let { null to "$it /km" },
+                            w.larga.takeIf { it > 0 }?.let { null to "larga ${it.es(1)}" },
+                        ),
+                    )
+                }
+            },
+        ),
+    )
     val host = required<HTMLElement>("runs")
     host.clear()
     val runs = m.carrera.recientes.reversed()
@@ -306,22 +339,45 @@ fun renderRunning(m: Metricas) {
 fun renderRecovery(all: List<Dia>, n: Int, sleepTarget: Double) {
     val days = all.takeLast(n)
     dailyChart(required("ch-hrv"), days, { it.hrv }, "HRV", " ms", band = Dia::hrvLo to Dia::hrvHi)
-    dailyChart(required("ch-sleep"), days, { it.sueno }, "Sueño", " h", bars = true,
-        reference = sleepTarget to "objetivo ${sleepTarget.es()} h", format = { hoursMinutes(it) })
+    dailyChart(
+        required("ch-sleep"),
+        days,
+        { it.sueno },
+        "Sueño",
+        " h",
+        bars = true,
+        reference = sleepTarget to "objetivo ${sleepTarget.es()} h",
+        format = { hoursMinutes(it) },
+    )
     dailyChart(required("ch-rhr"), days, { it.fcr }, "FC en reposo", " ppm")
     dailyChart(required("ch-weight"), days, { it.peso }, "Peso", " kg", decimals = 1)
     val host = required<HTMLElement>("daily-table")
     host.clear()
-    host.add(table(listOf("Día", "Sueño", "HRV", "FC rep.", "Peso", "Km", "Gym"),
-        all.reversed().map {
-            listOf(shortDayLabel(it.d), it.sueno?.let(::hoursMinutes) ?: "—", it.hrv.es(), it.fcr.es(), it.peso.es(2), it.km.es(),
-                if ((it.gym ?: 0) > 0) "sí" else "")
-        }, setOf(1, 2, 3, 4, 5)))
+    host.add(
+        table(
+            listOf("Día", "Sueño", "HRV", "FC rep.", "Peso", "Km", "Gym"),
+            all.reversed().map {
+                listOf(
+                    shortDayLabel(it.d),
+                    it.sueno?.let(::hoursMinutes) ?: "—",
+                    it.hrv.es(),
+                    it.fcr.es(),
+                    it.peso.es(2),
+                    it.km.es(),
+                    if ((it.gym ?: 0) > 0) "sí" else "",
+                )
+            },
+            setOf(1, 2, 3, 4, 5),
+        ),
+    )
 }
 
 private val FRESH_NAMES = mapOf(
-    "hevy_ultimo_entreno" to "Último entreno (Hevy)", "garmin_ultima_actividad" to "Última actividad (Garmin)",
-    "garmin_ultimo_sueno" to "Último sueño", "garmin_ultimo_hrv" to "Último HRV", "garmin_ultimo_peso" to "Último peso",
+    "hevy_ultimo_entreno" to "Último entreno (Hevy)",
+    "garmin_ultima_actividad" to "Última actividad (Garmin)",
+    "garmin_ultimo_sueno" to "Último sueño",
+    "garmin_ultimo_hrv" to "Último HRV",
+    "garmin_ultimo_peso" to "Último peso",
 )
 
 fun renderFresh(frescura: Map<String, String?>) {

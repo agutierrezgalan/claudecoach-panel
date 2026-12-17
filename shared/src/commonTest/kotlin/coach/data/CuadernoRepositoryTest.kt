@@ -60,7 +60,9 @@ class FakeCuadernoApi : CuadernoApi {
 class FakeCuadernoStore : CuadernoStore {
     val data = mutableMapOf<LocalKey, String>()
     override suspend fun read(key: LocalKey): String? = data[key]
-    override suspend fun write(key: LocalKey, value: String) { data[key] = value }
+    override suspend fun write(key: LocalKey, value: String) {
+        data[key] = value
+    }
     override suspend fun clear() = data.clear()
 }
 

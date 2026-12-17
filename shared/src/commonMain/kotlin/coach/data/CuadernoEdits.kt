@@ -1,13 +1,7 @@
 package coach.data
 
 /** Lo que se escribe en la ficha de un ejercicio. */
-data class ExerciseForm(
-    val nombre: String,
-    val dosis: String,
-    val notas: String,
-    val descripcion: String,
-    val bloqueId: String,
-)
+data class ExerciseForm(val nombre: String, val dosis: String, val notas: String, val descripcion: String, val bloqueId: String)
 
 /** Límites del backend (backend/src/cuaderno.ts, LIMITS), con el texto que ve el usuario. */
 object CuadernoRules {
@@ -61,7 +55,11 @@ object CuadernoEdits {
     private fun renumberBlocks(apartado: Apartado, list: List<Bloque>, now: Long): List<Edicion> =
         list.mapIndexedNotNull { i, b -> if (b.orden != i + 1) b.change(apartado, i + 1, now) else null }
 
-    private fun <T> List<T>.swap(i: Int, j: Int): List<T> = toMutableList().also { val t = it[i]; it[i] = it[j]; it[j] = t }
+    private fun <T> List<T>.swap(i: Int, j: Int): List<T> = toMutableList().also {
+        val t = it[i]
+        it[i] = it[j]
+        it[j] = t
+    }
 
     fun moveExercise(c: Cuaderno, id: String, delta: Int, now: Long): List<Edicion> {
         val p = findExercise(c, id) ?: return emptyList()
@@ -89,8 +87,14 @@ object CuadernoEdits {
         val kept = current?.ejercicio?.orden
         val orden = if (sameBlock && kept != null) kept else (target.bloque.ejercicios.maxOfOrNull { it.orden } ?: -1) + 1
         val x = EdicionEjercicio(
-            id = current?.ejercicio?.id ?: newId, bloqueId = f.bloqueId, orden = orden, nombre = f.nombre.trim(),
-            descripcion = f.descripcion.trim(), dosis = f.dosis.trim().ifEmpty { null }, notas = f.notas.trim(), editadoEn = now,
+            id = current?.ejercicio?.id ?: newId,
+            bloqueId = f.bloqueId,
+            orden = orden,
+            nombre = f.nombre.trim(),
+            descripcion = f.descripcion.trim(),
+            dosis = f.dosis.trim().ifEmpty { null },
+            notas = f.notas.trim(),
+            editadoEn = now,
         )
         return listOf(x)
     }

@@ -89,7 +89,7 @@ object Charts {
         host.classList.add("chart")
         host.classList.remove("scrub")
         val values = spec.series.flatMap { s -> s.values.filterNotNull() }
-        if (spec.n < 2 || values.size < 2 && spec.series.none { it.mark == Mark.BARS && it.values.any { v -> v != null } }) {
+        if (spec.n < 2 || (values.size < 2 && spec.series.none { it.mark == Mark.BARS && it.values.any { v -> v != null } })) {
             host.add(el("div", "empty", spec.empty))
             return
         }
@@ -110,7 +110,10 @@ object Charts {
 
         // ---- escalas ----
         val h = spec.height.toDouble()
-        val r = 34.0; val t = 8.0; val b = 22.0; val l = 2.0
+        val r = 34.0
+        val t = 8.0
+        val b = 22.0
+        val l = 2.0
         val pw = w - l - r
         val bars = spec.series.filter { it.mark == Mark.BARS }
         val isBars = bars.isNotEmpty()
@@ -118,8 +121,13 @@ object Charts {
         if (spec.stacked) {
             for (i in 0 until spec.n) all += bars.sumOf { it.values.getOrNull(i) ?: 0.0 }
             spec.series.filter { it.mark != Mark.BARS }.forEach { s -> all += s.values.filterNotNull() }
-        } else spec.series.forEach { s -> all += s.values.filterNotNull() }
-        spec.band?.let { (lo, hi) -> all += lo.filterNotNull(); all += hi.filterNotNull() }
+        } else {
+            spec.series.forEach { s -> all += s.values.filterNotNull() }
+        }
+        spec.band?.let { (lo, hi) ->
+            all += lo.filterNotNull()
+            all += hi.filterNotNull()
+        }
         spec.reference?.let { all += it.first }
         spec.targets?.let { all += it.filterNotNull() }
         val ticks = ChartMath.ticks(all.min(), all.max(), target = 3, zero = spec.zero || isBars)
@@ -128,27 +136,71 @@ object Charts {
         fun y(v: Double) = t + (1 - (v - ticks.lo) / (ticks.hi - ticks.lo)) * (h - t - b)
         val xs = (0 until spec.n).map(::x)
 
-        val s = svg("svg", mapOf(
-            "viewBox" to "0 0 $w $h", "width" to w, "height" to h, "role" to "img",
-            "aria-label" to spec.label, "tabindex" to 0, "focusable" to "true",
-        ))
+        val s = svg(
+            "svg",
+            mapOf(
+                "viewBox" to "0 0 $w $h",
+                "width" to w,
+                "height" to h,
+                "role" to "img",
+                "aria-label" to spec.label,
+                "tabindex" to 0,
+                "focusable" to "true",
+            ),
+        )
         val defs = svg("defs", emptyMap(), s)
         // ---- rejilla y ejes ----
         val ax = svg("g", mapOf("class" to "axis"), s)
         for (tv in ticks.values) {
             val gy = y(tv)
-            svg("line", mapOf("class" to if (tv == 0.0 && isBars) "baseline" else "gridline", "x1" to l, "x2" to w - r + 4, "y1" to gy, "y2" to gy), ax)
+            svg(
+                "line",
+                mapOf(
+                    "class" to if (tv == 0.0 &&
+                        isBars
+                    ) {
+                        "baseline"
+                    } else {
+                        "gridline"
+                    },
+                    "x1" to l,
+                    "x2" to w - r + 4,
+                    "y1" to gy,
+                    "y2" to gy,
+                ),
+                ax,
+            )
             svg("text", mapOf("x" to w, "y" to gy + 4, "text-anchor" to "end"), ax, tv.es(ticks.decimals))
         }
-        val tickIdx = if (spec.n <= spec.xTicks) (0 until spec.n).toList()
-        else (0 until spec.xTicks).map { k -> (k * (spec.n - 1).toDouble() / (spec.xTicks - 1)).let { kotlin.math.round(it).toInt() } }.distinct()
+        val tickIdx = if (spec.n <= spec.xTicks) {
+            (0 until spec.n).toList()
+        } else {
+            (0 until spec.xTicks).map { k ->
+                (k * (spec.n - 1).toDouble() / (spec.xTicks - 1)).let { kotlin.math.round(it).toInt() }
+            }.distinct()
+        }
         for (i in tickIdx) {
-            val anchor = when { isBars -> "middle"; i == 0 -> "start"; i == spec.n - 1 -> "end"; else -> "middle" }
+            val anchor = when {
+                isBars -> "middle"
+                i == 0 -> "start"
+                i == spec.n - 1 -> "end"
+                else -> "middle"
+            }
             svg("text", mapOf("x" to xs[i], "y" to h - 6, "text-anchor" to anchor), ax, spec.xLabel(i))
         }
         // ---- franja de tu normalidad ----
         spec.band?.let { (bl, bh) ->
-            val pts = (0 until spec.n).mapNotNull { i -> val a = bl.getOrNull(i); val c = bh.getOrNull(i); if (a != null && c != null) Triple(i, a, c) else null }
+            val pts = (0 until spec.n).mapNotNull { i ->
+                val a = bl.getOrNull(i)
+                val c = bh.getOrNull(i)
+                if (a != null &&
+                    c != null
+                ) {
+                    Triple(i, a, c)
+                } else {
+                    null
+                }
+            }
             if (pts.size > 1) {
                 val top = pts.mapIndexed { k, (i, _, hi) -> (if (k == 0) "M" else "L") + "${xs[i]} ${y(hi)}" }
                 val bot = pts.reversed().map { (i, lo, _) -> "L${xs[i]} ${y(lo)}" }
@@ -169,17 +221,30 @@ object Charts {
                     val y0 = y(base) - if (k > 0) 2.0 else 0.0
                     val y1 = y(base + v)
                     if (y0 - y1 > 0.5) {
-                        val x0 = xs[i] - bw / 2; val x1 = xs[i] + bw / 2
+                        val x0 = xs[i] - bw / 2
+                        val x1 = xs[i] + bw / 2
                         val d = if (k == visible.lastIndex) {
                             val rr = min(3.0, y0 - y1)
                             "M$x0 ${y0}V${y1 + rr}Q$x0 $y1 ${x0 + rr} ${y1}H${x1 - rr}Q$x1 $y1 $x1 ${y1 + rr}V${y0}Z"
-                        } else "M$x0 ${y0}V${y1}H${x1}V${y0}Z"
+                        } else {
+                            "M$x0 ${y0}V${y1}H${x1}V${y0}Z"
+                        }
                         svg("path", mapOf("class" to "bar-part ${se.cls}", "d" to d), g)
                     }
                     base += v
                 }
                 spec.targets?.getOrNull(i)?.let { tv ->
-                    svg("line", mapOf("class" to "target", "x1" to xs[i] - bw / 2 - 3, "x2" to xs[i] + bw / 2 + 3, "y1" to y(tv), "y2" to y(tv)), g)
+                    svg(
+                        "line",
+                        mapOf(
+                            "class" to "target",
+                            "x1" to xs[i] - bw / 2 - 3,
+                            "x2" to xs[i] + bw / 2 + 3,
+                            "y1" to y(tv),
+                            "y2" to y(tv),
+                        ),
+                        g,
+                    )
                 }
                 barGroups += g
             }
@@ -209,14 +274,22 @@ object Charts {
                 svg("stop", mapOf("offset" to "1", "class" to "stop-b"), grad)
                 // Área bajo cada tramo continuo
                 val area = StringBuilder()
-                var runStart = -1; var last = -10
+                var runStart = -1
+                var last = -10
                 val flush = { endIdx: Int ->
                     if (runStart >= 0) area.append("L${xs[endIdx]} ${h - b}L${xs[runStart]} ${h - b}Z")
                 }
                 for ((i, v) in pts) {
-                    if (i != last + 1 && !se.connect) { if (last >= 0) flush(last); runStart = i; area.append("M${xs[i]} ${y(v)}") }
-                    else if (runStart < 0) { runStart = i; area.append("M${xs[i]} ${y(v)}") }
-                    else area.append("L${xs[i]} ${y(v)}")
+                    if (i != last + 1 && !se.connect) {
+                        if (last >= 0) flush(last)
+                        runStart = i
+                        area.append("M${xs[i]} ${y(v)}")
+                    } else if (runStart < 0) {
+                        runStart = i
+                        area.append("M${xs[i]} ${y(v)}")
+                    } else {
+                        area.append("L${xs[i]} ${y(v)}")
+                    }
                     last = i
                 }
                 flush(last)
@@ -225,8 +298,10 @@ object Charts {
             svg("path", mapOf("class" to "line ${se.cls}", "d" to path.toString()), s)
             // Puntos sueltos (sin vecinos) para que no desaparezcan
             val present = pts.map { it.first }.toSet()
-            for ((i, v) in pts) if (!se.connect && (i - 1) !in present && (i + 1) !in present) {
-                svg("circle", mapOf("class" to "dot solo ${se.cls}", "cx" to xs[i], "cy" to y(v), "r" to 2.6), s)
+            for ((i, v) in pts) {
+                if (!se.connect && (i - 1) !in present && (i + 1) !in present) {
+                    svg("circle", mapOf("class" to "dot solo ${se.cls}", "cx" to xs[i], "cy" to y(v), "r" to 2.6), s)
+                }
             }
             pts.lastOrNull()?.let { (i, v) -> svg("circle", mapOf("class" to "end ${se.cls}", "cx" to xs[i], "cy" to y(v), "r" to 4), s) }
         }
@@ -250,13 +325,18 @@ object Charts {
             }
             host.classList.add("scrub")
             if (!isBars) {
-                cross.setAttribute("x1", "${xs[i]}"); cross.setAttribute("x2", "${xs[i]}")
+                cross.setAttribute("x1", "${xs[i]}")
+                cross.setAttribute("x2", "${xs[i]}")
                 cross.setAttribute("visibility", "visible")
             }
             for ((se, c) in hots) {
                 val v = se.values.getOrNull(i)
-                if (v == null) c.setAttribute("visibility", "hidden") else {
-                    c.setAttribute("cx", "${xs[i]}"); c.setAttribute("cy", "${y(v)}"); c.setAttribute("visibility", "visible")
+                if (v == null) {
+                    c.setAttribute("visibility", "hidden")
+                } else {
+                    c.setAttribute("cx", "${xs[i]}")
+                    c.setAttribute("cy", "${y(v)}")
+                    c.setAttribute("visibility", "visible")
                 }
             }
             showReadout(spec.readout(i))
@@ -315,22 +395,37 @@ fun spark(
     val pad = 4.0
     fun y(value: Double) = pad + (1 - (value - lo) / span) * (h - 2 * pad)
     val n = values.size
-    band?.let { (a, c) -> svg("rect", mapOf("class" to "sp-band", "x" to 0, "width" to w, "y" to y(c), "height" to max(1.0, y(a) - y(c))), s) }
+    band?.let { (a, c) ->
+        svg("rect", mapOf("class" to "sp-band", "x" to 0, "width" to w, "y" to y(c), "height" to max(1.0, y(a) - y(c))), s)
+    }
     if (bars) {
         val slot = w / n
         val bw = max(2.0, slot * 0.62)
         values.forEachIndexed { i, value ->
             if (value == null || value <= 0) return@forEachIndexed
             val top = y(value)
-            svg("rect", mapOf("class" to if (i == n - 1) "sp-bar last" else "sp-bar", "x" to i * slot + (slot - bw) / 2,
-                "y" to top, "width" to bw, "height" to max(1.0, h - pad - top), "rx" to 1.5), s)
+            svg(
+                "rect",
+                mapOf(
+                    "class" to if (i == n - 1) "sp-bar last" else "sp-bar",
+                    "x" to i * slot + (slot - bw) / 2,
+                    "y" to top,
+                    "width" to bw,
+                    "height" to max(1.0, h - pad - top),
+                    "rx" to 1.5,
+                ),
+                s,
+            )
         }
     } else {
         fun x(i: Int) = pad + i * (w - 2 * pad) / max(1, n - 1)
         val d = StringBuilder()
         var prev = -10
         values.forEachIndexed { i, value ->
-            if (value != null) { d.append(if (prev >= 0) "L" else "M").append("${x(i)} ${y(value)}"); prev = i }
+            if (value != null) {
+                d.append(if (prev >= 0) "L" else "M").append("${x(i)} ${y(value)}")
+                prev = i
+            }
         }
         svg("path", mapOf("class" to "sp-line", "d" to d.toString()), s)
     }

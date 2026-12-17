@@ -20,8 +20,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Una llamada a la API: 2xx -> cuerpo; sin respuesta -> Network(null); el resto, error tipado. */
-internal suspend fun apiCall(url: String, kind: ApiCall, method: String, body: String?, token: SessionToken?):
-    Outcome<String, LoadError> {
+internal suspend fun apiCall(url: String, kind: ApiCall, method: String, body: String?, token: SessionToken?): Outcome<String, LoadError> {
     val res = try {
         apiFetch(url, method, body, token?.value).await<ApiResponse>()
     } catch (e: Throwable) {
@@ -46,12 +45,12 @@ class HttpPanelApi(private val url: (String) -> String = DataLocation::url) : Pa
             is Outcome.Err -> r
         }
 
-    override suspend fun loginOptions(): Outcome<String, LoadError> =
-        call(ApiCall.LOGIN_OPTIONS, "POST", "/auth/login/options", null)
+    override suspend fun loginOptions(): Outcome<String, LoadError> = call(ApiCall.LOGIN_OPTIONS, "POST", "/auth/login/options", null)
 
     override suspend fun login(assertionJson: String): Outcome<SessionToken, LoadError> =
         when (val r = call(ApiCall.LOGIN, "POST", "/auth/login/verify", wrap(assertionJson))) {
             is Outcome.Err -> r
+
             is Outcome.Ok -> try {
                 val token = Json.parseToJsonElement(r.value).jsonObject["token"]?.jsonPrimitive?.contentOrNull
                 if (token.isNullOrBlank()) Outcome.Err(LoadError.Corrupt("sin token")) else Outcome.Ok(SessionToken(token))
@@ -60,8 +59,7 @@ class HttpPanelApi(private val url: (String) -> String = DataLocation::url) : Pa
             }
         }
 
-    override suspend fun panel(token: SessionToken): Outcome<String, LoadError> =
-        call(ApiCall.PANEL, "GET", "/v1/panel", null, token)
+    override suspend fun panel(token: SessionToken): Outcome<String, LoadError> = call(ApiCall.PANEL, "GET", "/v1/panel", null, token)
 
     override suspend fun logout(token: SessionToken) {
         call(ApiCall.PANEL, "POST", "/auth/logout", null, token)

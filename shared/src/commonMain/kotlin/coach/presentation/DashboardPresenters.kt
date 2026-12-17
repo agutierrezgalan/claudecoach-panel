@@ -56,7 +56,12 @@ fun Presenters.signalCards(m: Metricas, days: List<Dia>): List<KpiCard> {
             recent.map { it.sueno }, reference = target, bars = true,
         ),
         KpiCard(
-            "fc_reposo", "FC en reposo", r.fcReposo.m7.es(0), "ppm · media 7 días", rhrState, rhrTone,
+            "fc_reposo",
+            "FC en reposo",
+            r.fcReposo.m7.es(0),
+            "ppm · media 7 días",
+            rhrState,
+            rhrTone,
             r.fcReposo.m28?.let { "28 días: ${it.es()} ppm" } ?: "Sin media de 28 días",
             recent.map { it.fcr },
         ),
@@ -87,13 +92,26 @@ fun Presenters.weekTiles(m: Metricas, days: List<Dia>): List<KpiCard> {
     val c = m.composicion
     val r = c.ritmo
     val rate = (r?.kgSemana ?: c.kgSemana)?.let { signedEs(it, 2) + " kg/sem" }
-    val range = when (r?.enRango) { true -> "en rango"; false -> "fuera de rango"; null -> null }
+    val range = when (r?.enRango) {
+        true -> "en rango"
+        false -> "fuera de rango"
+        null -> null
+    }
     val weightSpark = lastDays(days, 28).map { it.peso }
     if (c.peso7 != null) {
         tiles += KpiCard(
-            "peso", "Peso", c.peso7.es(), "kg · media 7 días", null,
-            when (r?.enRango) { true -> Tone.GOOD; false -> Tone.WARN; null -> Tone.MUTED },
-            listOfNotNull(rate, range).joinToString(" · ").ifEmpty { "Sin ritmo calculable" }, weightSpark,
+            "peso",
+            "Peso",
+            c.peso7.es(),
+            "kg · media 7 días",
+            null,
+            when (r?.enRango) {
+                true -> Tone.GOOD
+                false -> Tone.WARN
+                null -> Tone.MUTED
+            },
+            listOfNotNull(rate, range).joinToString(" · ").ifEmpty { "Sin ritmo calculable" },
+            weightSpark,
         )
     } else {
         val w = weightTile(c)

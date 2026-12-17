@@ -45,10 +45,14 @@ class CuadernoCodecTest {
 
     @Test
     fun changesGoOutInTheBackendShape() {
-        val body = Json.parseToJsonElement(CuadernoCodec.changesBody(listOf(
-            EdicionBloque("b-1234", Apartado.TECNICA, 3, "Cuestas", 10),
-            EdicionEjercicio("e-1234", "b-1234", 0, "Skipping", "", null, "", 11, borrado = true),
-        ))).jsonObject
+        val body = Json.parseToJsonElement(
+            CuadernoCodec.changesBody(
+                listOf(
+                    EdicionBloque("b-1234", Apartado.TECNICA, 3, "Cuestas", 10),
+                    EdicionEjercicio("e-1234", "b-1234", 0, "Skipping", "", null, "", 11, borrado = true),
+                ),
+            ),
+        ).jsonObject
         val (b, e) = body.getValue("cambios").jsonArray.map { it.jsonObject }
         assertEquals("bloque", b.str("tipo"))
         assertEquals("tecnica", b.str("apartado"))

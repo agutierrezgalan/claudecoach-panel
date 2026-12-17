@@ -12,7 +12,10 @@ object PayloadCodec {
     /** Versiones del payload (`schema_version`) que esta app sabe leer. */
     val SUPPORTED_SCHEMA: IntRange = 3..3
 
-    private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     fun decodePayload(text: String): Outcome<Payload, LoadError> = try {
         val root = json.parseToJsonElement(text).jsonObject

@@ -6,18 +6,18 @@ import coach.presentation.Messages
 import coach.presentation.PanelController
 import coach.presentation.PanelState
 import coach.presentation.Presenters
-import coach.presentation.latestOpinion
-import coach.presentation.latestReview
 import coach.presentation.easyPace
 import coach.presentation.efficiency
 import coach.presentation.energy
 import coach.presentation.intensity
+import coach.presentation.latestOpinion
+import coach.presentation.latestReview
 import coach.presentation.predictions
+import coach.presentation.signalCards
 import coach.presentation.spikes
 import coach.presentation.vo2
-import coach.presentation.signalCards
-import coach.presentation.weekTiles
 import coach.presentation.weekLabel
+import coach.presentation.weekTiles
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
@@ -33,11 +33,7 @@ import org.w3c.dom.events.Event
 private val REGISTER_ERRORS = setOf(LoadError.NoPasskey, LoadError.WrongPassword, LoadError.TooManyAttempts)
 
 /** Enlaza el estado del controlador con el DOM y los gestos del usuario con sus acciones. */
-class PanelView(
-    private val controller: PanelController,
-    private val notebook: CuadernoView,
-    private val scope: CoroutineScope,
-) {
+class PanelView(private val controller: PanelController, private val notebook: CuadernoView, private val scope: CoroutineScope) {
     private val boot = required<HTMLElement>("boot")
     private val lock = required<HTMLElement>("lock")
     private val app = required<HTMLElement>("app")
@@ -55,8 +51,10 @@ class PanelView(
     private var selectedWeek: String? = null
     private var payload: Payload? = null
     private var currentTab = "hoy"
+
     /** Sin conexión (con sesión de antes): solo el cuaderno; el resto enseña «Sin red». */
     private var offline = false
+
     /** Días de las gráficas de recuperación (14, 28 o 56). */
     private var recoveryDays = 28
 
@@ -153,10 +151,12 @@ class PanelView(
                 boot.textContent = "Cargando…"
                 show(boot)
             }
+
             is PanelState.Failed -> {
                 boot.textContent = Messages.of(state.error)
                 show(boot)
             }
+
             is PanelState.Locked -> {
                 document.body?.removeAttribute("data-nivel")
                 document.body?.let { b ->
@@ -175,6 +175,7 @@ class PanelView(
                 if (state.error in REGISTER_ERRORS) registerBox.setAttribute("open", "")
                 show(lock)
             }
+
             is PanelState.Ready -> {
                 password.value = ""
                 payload = state.payload
@@ -186,6 +187,7 @@ class PanelView(
                     selectTab(currentTab, force = true)
                 }
             }
+
             PanelState.Offline -> {
                 offline = true
                 show(app)

@@ -68,6 +68,11 @@ class FakePasskeys(var cancel: Boolean = false) : Passkeys {
 class FakeSessionStore(var stored: SessionToken? = null) : SessionStore {
     var clears = 0
     override suspend fun load(): SessionToken? = stored
-    override suspend fun save(token: SessionToken) { stored = token }
-    override suspend fun clear() { clears++; stored = null }
+    override suspend fun save(token: SessionToken) {
+        stored = token
+    }
+    override suspend fun clear() {
+        clears++
+        stored = null
+    }
 }

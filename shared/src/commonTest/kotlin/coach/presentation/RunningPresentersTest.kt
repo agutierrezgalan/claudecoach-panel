@@ -23,9 +23,9 @@ class RunningPresentersTest {
     @Test
     fun easyPaceShowsPaceHeartRateCapAndDanielsRange() {
         val v = requireNotNull(Presenters.easyPace(r.ritmoRodaje))
-        assertEquals("5:40", v.pace)                                   // 340 s/km
+        assertEquals("5:40", v.pace) // 340 s/km
         assertEquals("FC media hasta 134 ppm, ritmo constante", v.hrCap)
-        assertEquals("Zona suave de Daniels: 5:36-6:42 /km", v.range)  // 336-402 s/km
+        assertEquals("Zona suave de Daniels: 5:36-6:42 /km", v.range) // 336-402 s/km
         assertTrue(v.note.orEmpty().contains("entrenador"))
     }
 
@@ -53,10 +53,16 @@ class RunningPresentersTest {
 
     @Test
     fun theWorstSpikeSetsTheTitle() {
-        val s = Presenters.spikes(Picos(20.0, 22.0, listOf(
-            Pico("2026-12-01T07:00", 12.0, 10.0, 20, "pequeno"),
-            Pico("2026-12-03T07:00", 20.0, 12.0, 67, "moderado"),
-        )))
+        val s = Presenters.spikes(
+            Picos(
+                20.0,
+                22.0,
+                listOf(
+                    Pico("2026-12-01T07:00", 12.0, 10.0, 20, "pequeno"),
+                    Pico("2026-12-03T07:00", 20.0, 12.0, 67, "moderado"),
+                ),
+            ),
+        )
         assertEquals("Pico moderado" to Tone.BAD, s.title to s.tone)
     }
 
@@ -74,7 +80,7 @@ class RunningPresentersTest {
         val p = Presenters.predictions(r.predicciones)
         assertEquals(listOf("5 km", "10 km", "Media"), p.rows.map { it.distance })
         assertEquals(listOf("23:00", "47:42", "1:45:46"), p.rows.map { it.time })
-        assertEquals("", p.rows[0].change)                    // sin esfuerzo hace 90 días
+        assertEquals("", p.rows[0].change) // sin esfuerzo hace 90 días
         assertEquals("Salen de tu tramo de 5 km en 23:00 del 26/11 (VDOT 42,3)", p.source)
         assertTrue(p.note.orEmpty().contains("Sin maratón"))
     }

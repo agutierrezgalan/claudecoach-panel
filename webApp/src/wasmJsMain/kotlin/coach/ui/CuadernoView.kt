@@ -52,7 +52,11 @@ class CuadernoView(private val controller: CuadernoController, private val scope
             t.addEventListener("click", { _: Event -> select(apartadoOf(t)) })
             t.addEventListener("keydown", { ev: Event ->
                 val k = (ev as? KeyboardEvent)?.key
-                val delta = when (k) { "ArrowRight" -> 1; "ArrowLeft" -> -1; else -> 0 }
+                val delta = when (k) {
+                    "ArrowRight" -> 1
+                    "ArrowLeft" -> -1
+                    else -> 0
+                }
                 if (delta != 0) {
                     ev.preventDefault()
                     val next = Apartado.entries[(apartado.ordinal + delta).mod(Apartado.entries.size)]
@@ -124,6 +128,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
                     built = "loading"
                 }
             }
+
             is CuadernoState.Failed -> {
                 status.hidden = true
                 page.clear()
@@ -134,6 +139,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
                 retry.addEventListener("click", { _: Event -> controller.open() })
                 built = null
             }
+
             is CuadernoState.Ready -> {
                 val line = listOfNotNull(NotebookPresenters.status(s.snapshot.pendientes, s.snapshot.sinConexion), s.aviso)
                 status.hidden = line.isEmpty()

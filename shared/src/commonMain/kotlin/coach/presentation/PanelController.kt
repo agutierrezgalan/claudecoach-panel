@@ -11,11 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** Máquina de estados del panel (flujo unidireccional: acciones -> repositorio -> estado). */
-class PanelController private constructor(
-    private val repo: PanelRepository?,
-    private val scope: CoroutineScope?,
-    initial: PanelState,
-) {
+class PanelController private constructor(private val repo: PanelRepository?, private val scope: CoroutineScope?, initial: PanelState) {
     constructor(repo: PanelRepository, scope: CoroutineScope) : this(repo, scope, PanelState.Loading)
 
     private val _state = MutableStateFlow(initial)
@@ -57,6 +53,7 @@ class PanelController private constructor(
     /** `offlineOk`: con sesión guardada y sin red se abre sin conexión (solo el cuaderno). */
     private fun Outcome<Payload, LoadError>.toState(offlineOk: Boolean = false): PanelState = when (this) {
         is Outcome.Ok -> PanelState.Ready(value)
+
         is Outcome.Err -> when {
             error == OFFLINE && offlineOk -> PanelState.Offline
             error in RETRYABLE_ON_LOCK -> PanelState.Locked(error)
@@ -69,8 +66,13 @@ class PanelController private constructor(
 
         /** Errores que se resuelven desde la pantalla de acceso (reintentar Face ID o activar el dispositivo). */
         private val RETRYABLE_ON_LOCK: Set<LoadError> = setOf(
-            LoadError.Unauthorized, LoadError.NoPasskey, LoadError.PasskeyCancelled, LoadError.PasskeyRejected,
-            LoadError.WrongPassword, LoadError.TooManyAttempts, OFFLINE,
+            LoadError.Unauthorized,
+            LoadError.NoPasskey,
+            LoadError.PasskeyCancelled,
+            LoadError.PasskeyRejected,
+            LoadError.WrongPassword,
+            LoadError.TooManyAttempts,
+            OFFLINE,
         )
 
         /** Plataforma sin lo imprescindible (p. ej. sin passkeys): estado final, sin acciones. */

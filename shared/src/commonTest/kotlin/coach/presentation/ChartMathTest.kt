@@ -38,11 +38,11 @@ class ChartMathTest {
     fun rollingMeanIsTrailingAndSkipsGaps() {
         val v = listOf(1.0, null, 3.0, 5.0, null, null, null, 7.0)
         val m = ChartMath.rollingMean(v, window = 3, minPoints = 2)
-        assertNull(m[0])            // un solo dato
+        assertNull(m[0]) // un solo dato
         assertNull(m[1])
-        assertEquals(2.0, m[2])     // (1 + 3) / 2
-        assertEquals(4.0, m[3])     // (3 + 5) / 2 en la ventana [null, 3, 5]
-        assertNull(m[5])            // ventana [5, null, null]: un dato
+        assertEquals(2.0, m[2]) // (1 + 3) / 2
+        assertEquals(4.0, m[3]) // (3 + 5) / 2 en la ventana [null, 3, 5]
+        assertNull(m[5]) // ventana [5, null, null]: un dato
         assertNull(m[7])
     }
 
