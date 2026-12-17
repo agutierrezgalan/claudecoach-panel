@@ -296,6 +296,47 @@ const SCENARIOS = {
       }
     },
   },
+  'graficos': {
+    session: true,
+    steps: async (page, snap) => {
+      // Lectura de cada gráfico con el teclado: resumen, último punto y uno intermedio.
+      const readouts = {};
+      for (const id of ['hoy', 'carrera', 'fuerza', 'cuerpo']) {
+        await tab(page, id);
+        await page.waitForTimeout(200);
+        if (id === 'fuerza') {
+          // Ficha de cada ejercicio: se abre (su gráfico se monta al abrir).
+          const rows = await page.$$('#e1rm .erow');
+          for (const row of rows) await row.click();
+          await page.waitForTimeout(200);
+        }
+        const charts = await page.$$(`#tab-${id} .chart svg[tabindex]`);
+        for (let i = 0; i < charts.length; i++) {
+          const host = await charts[i].evaluateHandle((svg) => svg.parentElement);
+          const key = `${id}#${i}:` + await host.evaluate((h) => h.id || h.parentElement?.id || h.className);
+          const text = () => host.evaluate((h) => h.querySelector('.readout')?.textContent ?? '');
+          const steps = [await text()];
+          await charts[i].focus();
+          for (const k of ['End', 'ArrowLeft', 'ArrowLeft', 'Home', 'ArrowRight', 'Escape']) {
+            await page.keyboard.press(k);
+            steps.push(await text());
+          }
+          readouts[key] = steps;
+        }
+        await snap(`tras-${id}`);
+      }
+      fs.writeFileSync(path.join(outDir, 'graficos.lecturas.json'), JSON.stringify(readouts, null, 2));
+      // Rango de las gráficas de recuperación (14, 28, 56 días).
+      for (const days of ['14', '56']) {
+        const button = await page.$(`#range button[data-days="${days}"]`);
+        if (button) {
+          await button.click();
+          await page.waitForTimeout(200);
+          await snap(`rango-${days}`);
+        }
+      }
+    },
+  },
   'panel-401': { session: true, backend: { 'GET /v1/panel': { status: 401, body: '' } }, steps: async (page, snap) => { await snap(); } },
   'panel-500': { session: true, backend: { 'GET /v1/panel': { status: 500, body: '' } }, steps: async (page, snap) => { await snap(); } },
   'panel-corrupto': { session: true, backend: { 'GET /v1/panel': { status: 200, body: '{"schema_version":99}' } }, steps: async (page, snap) => { await snap(); } },
