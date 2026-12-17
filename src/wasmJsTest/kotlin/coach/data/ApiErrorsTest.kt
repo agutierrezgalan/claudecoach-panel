@@ -14,6 +14,11 @@ class ApiErrorsTest {
         assertEquals(LoadError.TooManyAttempts, ApiErrors.of(429, ApiCall.REGISTER))
         assertEquals(LoadError.PasskeyRejected, ApiErrors.of(400, ApiCall.REGISTER_VERIFY))
         assertEquals(LoadError.Network(503), ApiErrors.of(503, ApiCall.PANEL))
+        // cuaderno: lo que el backend no acepta no se reintenta; un 5xx sí
+        assertEquals(LoadError.Rejected, ApiErrors.of(400, ApiCall.CUADERNO_WRITE))
+        assertEquals(LoadError.Rejected, ApiErrors.of(413, ApiCall.CUADERNO_WRITE))
+        assertEquals(LoadError.Network(503), ApiErrors.of(503, ApiCall.CUADERNO_WRITE))
+        assertEquals(LoadError.Network(400), ApiErrors.of(400, ApiCall.PANEL))
     }
 
     @Test

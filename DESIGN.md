@@ -21,6 +21,9 @@ colors:
   level-verde: "#0e9f5e"
   level-amarillo: "#f5b400"
   level-rojo: "#e5322d"
+  notebook-dark: "#d4ff3a"
+  notebook-light: "#cdf733"
+  notebook-text-light: "#4b6400"
 typography:
   bib-word:
     fontFamily: "-apple-system, SF Pro Display, system-ui, sans-serif"
@@ -102,7 +105,7 @@ Fuente del sistema (SF Pro), sin fuentes web (la CSP no las permite y no hacen f
 
 Móvil primero: una columna con 14 px de margen y 26 px entre grupos. Desde 700 px, dashboard a 2 columnas
 (máx. 1180 px): las señales de Hoy pasan a 3 columnas, la semana a 4 y los gráficos de recuperación a 2.
-El dock de pestañas flota abajo (24 px de radio) respetando el área segura; las pantallas reservan 108 px.
+El dock de pestañas (5: Hoy, Carrera, Fuerza, Cuerpo, Cuaderno) flota abajo (24 px de radio) respetando el área segura; las pantallas reservan 108 px.
 
 ## Components
 
@@ -132,6 +135,23 @@ Marcadores de meta: tres tarjetas (5 km, 10 km, media) con franja de tartán arr
 ### Progresión de fuerza
 Fila por ejercicio (nombre, e1RM, minigráfico, cambio). Al tocarla se abre su gráfico semanal de e1RM.
 
+### Cuaderno
+Un cuaderno de entreno, no un panel: sin fechas ni cifras, papel con trama de puntos y un solo acento, el amarillo
+fosforito (`--nb`, `#d4ff3a`; texto `--nb-text` en claro). Ese amarillo es solo del Cuaderno.
+- **Sub-pestañas** en píldora (Calentamiento, Técnica de carrera, Recuperación) con tinta que se desliza; flechas del
+  teclado. Cambiar de apartado entra desde el lado hacia el que vas.
+- **Bloque** = tarjeta con su número enorme en cursiva. Los ejercicios del bloque se hacen de seguido: una línea
+  une sus casillas (como las superseries de Hevy).
+- **Ejercicio**: nombre, dosis y nota; al tocarlo se despliega la descripción. La casilla «hecho» tacha el nombre con
+  un trazo de rotulador; se borra sola al día siguiente. Barra de progreso «N de M hechos».
+- **Recuperación**: tres filas grandes (estiramientos, rodillo, calor) que se marcan cada día, y el calendario del mes
+  con un punto amarillo cuya intensidad sube con lo que hiciste ese día; al tocar un día se lee qué fue.
+- **Edición** (botón Editar/Listo): flechas para reordenar, lápiz para editar y botones para añadir. Se edita en una
+  hoja inferior; borrar pide confirmación en dos pasos.
+- **Sin conexión**: una línea de estado («Sin conexión · 1 cambio pendiente») y el resto de pestañas muestran «Sin red».
+- **Movimiento**: entrada escalonada de tarjetas, rotulador al tachar, descripción que se despliega con
+  `grid-template-rows`. Con «reducir movimiento» todo pasa a fundido y el tachado es instantáneo.
+
 ## Do's and Don'ts
 
 ### Do
@@ -140,7 +160,7 @@ Fila por ejercicio (nombre, e1RM, minigráfico, cambio). Al tocarla se abre su g
 - Pintar los datos con `textContent` o atributos; estilos solo desde style.css (CSP).
 
 ### Don't
-- No usar el color del nivel fuera del dorsal y la pestaña Hoy.
+- No usar el color del nivel fuera del dorsal y la pestaña Hoy, ni el amarillo del Cuaderno fuera del Cuaderno.
 - No reutilizar un color de dominio para otra entidad (el turquesa no es «bueno», es «cuerpo»).
 - No usar emojis ni glifos como iconos: solo SVG de trazo.
 - No mezclar dos escalas en un gráfico (dos ejes Y).

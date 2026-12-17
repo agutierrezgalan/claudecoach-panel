@@ -120,6 +120,45 @@ class PanelControllerTest {
     }
 
     @Test
+    fun withoutNetworkButWithASessionOpensOffline() = runTest {
+        sessions.stored = SessionToken("tok-ok")
+        api.panelResult = Outcome.Err(LoadError.Network(null))
+        val c = started()
+        assertEquals(PanelState.Offline, c.state.value)
+        assertEquals(SessionToken("tok-ok"), sessions.stored) // no se olvida la sesión por no tener red
+        // vuelve la red: el panel se carga sin pasar por «Cargando…»
+        api.panelResult = Outcome.Ok(ContractFixtures.PLAIN)
+        c.refresh(); advanceUntilIdle()
+        assertIs<PanelState.Ready>(c.state.value)
+    }
+
+    @Test
+    fun refreshWhileStillOfflineStaysOffline() = runTest {
+        sessions.stored = SessionToken("tok-ok")
+        api.panelResult = Outcome.Err(LoadError.Network(null))
+        val c = started()
+        c.refresh(); advanceUntilIdle()
+        assertEquals(PanelState.Offline, c.state.value)
+    }
+
+    @Test
+    fun faceIdWithoutNetworkStaysLockedAndSaysWhy() = runTest {
+        api.offline = true
+        val c = started()
+        c.login(); advanceUntilIdle()
+        assertEquals(PanelState.Locked(error = LoadError.Network(null)), c.state.value)
+    }
+
+    @Test
+    fun logoutAlsoWipesTheNotebookOnThisDevice() = runTest {
+        sessions.stored = SessionToken("tok-ok")
+        var wiped = 0
+        val c = PanelController(PanelRepository(api, passkeys, sessions) { wiped++ }, this).also { it.start(); advanceUntilIdle() }
+        c.logout(); advanceUntilIdle()
+        assertEquals(1, wiped)
+    }
+
+    @Test
     fun unavailablePlatformFailsFast() = runTest {
         assertEquals(PanelState.Failed(LoadError.NoPasskeySupport),
             PanelController.unavailable(LoadError.NoPasskeySupport).state.value)

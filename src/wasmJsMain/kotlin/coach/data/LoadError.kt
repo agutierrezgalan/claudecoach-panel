@@ -29,6 +29,9 @@ sealed interface LoadError {
     /** El contrato de datos tiene una versión que esta app no sabe leer. */
     data class UnsupportedVersion(val found: Int, val supported: IntRange) : LoadError
 
+    /** El backend no aceptó unos cambios del cuaderno (forma o tamaño): no se reintentan. */
+    data object Rejected : LoadError
+
     /** Los datos no tienen el formato esperado. */
     data class Corrupt(val reason: String) : LoadError
 }

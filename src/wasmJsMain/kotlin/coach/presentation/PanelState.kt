@@ -12,5 +12,8 @@ sealed interface PanelState {
 
     data class Ready(val payload: Payload) : PanelState
 
+    /** Sin conexión pero con sesión de antes: solo el cuaderno (su copia local); el resto espera a la red. */
+    data object Offline : PanelState
+
     data class Failed(val error: LoadError) : PanelState
 }

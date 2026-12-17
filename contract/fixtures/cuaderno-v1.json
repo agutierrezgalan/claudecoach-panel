@@ -1,0 +1,145 @@
+{
+ "schema_version": 1,
+ "hoy": "2026-11-26",
+ "apartados": {
+  "calentamiento": [
+   {
+    "id": "s-calentamiento-b1",
+    "orden": 1,
+    "titulo": "Activación de ejemplo",
+    "editado_en": 0,
+    "ejercicios": [
+     {
+      "id": "s-calentamiento-b1-e1",
+      "orden": 0,
+      "nombre": "Saltitos de ejemplo",
+      "descripcion": "Descripción inventada para el fixture.",
+      "dosis": "10 saltos",
+      "notas": "Seguido del siguiente.",
+      "editado_en": 0
+     },
+     {
+      "id": "s-calentamiento-b1-e2",
+      "orden": 1,
+      "nombre": "Rebotes de ejemplo",
+      "descripcion": "",
+      "dosis": "10 rebotes",
+      "notas": "",
+      "editado_en": 0
+     }
+    ]
+   },
+   {
+    "id": "s-calentamiento-b2",
+    "orden": 2,
+    "titulo": "Movilidad de ejemplo",
+    "editado_en": 0,
+    "ejercicios": [
+     {
+      "id": "s-calentamiento-b2-e1",
+      "orden": 0,
+      "nombre": "Círculos de cadera de ejemplo",
+      "descripcion": "Otra descripción inventada, algo más larga para probar el texto desplegable.",
+      "dosis": "6 por lado",
+      "notas": "Nota de ejemplo.",
+      "editado_en": 0
+     }
+    ]
+   }
+  ],
+  "tecnica": [
+   {
+    "id": "s-tecnica-b1",
+    "orden": 1,
+    "titulo": "Drills de ejemplo",
+    "editado_en": 0,
+    "ejercicios": [
+     {
+      "id": "s-tecnica-b1-e1",
+      "orden": 0,
+      "nombre": "Skipping de ejemplo",
+      "descripcion": "Rodillas arriba.",
+      "dosis": "2 × 30 m",
+      "notas": "",
+      "editado_en": 0
+     },
+     {
+      "id": "s-tecnica-b1-e2",
+      "orden": 1,
+      "nombre": "Talones de ejemplo",
+      "descripcion": "",
+      "dosis": null,
+      "notas": "Sin dosis: a sensación.",
+      "editado_en": 0
+     }
+    ]
+   }
+  ],
+  "recuperacion": [
+   {
+    "id": "s-recuperacion-b1",
+    "orden": 1,
+    "titulo": "Después de entrenar",
+    "editado_en": 0,
+    "ejercicios": [
+     {
+      "id": "s-recuperacion-b1-e1",
+      "orden": 0,
+      "nombre": "Estiramientos",
+      "descripcion": "",
+      "dosis": null,
+      "notas": "",
+      "editado_en": 0
+     },
+     {
+      "id": "s-recuperacion-b1-e2",
+      "orden": 1,
+      "nombre": "Rodillo",
+      "descripcion": "",
+      "dosis": null,
+      "notas": "",
+      "editado_en": 0
+     },
+     {
+      "id": "s-recuperacion-b1-e3",
+      "orden": 2,
+      "nombre": "Calor",
+      "descripcion": "",
+      "dosis": null,
+      "notas": "",
+      "editado_en": 0
+     }
+    ]
+   }
+  ]
+ },
+ "recuperacion": [
+  {
+   "fecha": "2026-11-20",
+   "hechos": [
+    "s-recuperacion-b1-e1"
+   ]
+  },
+  {
+   "fecha": "2026-11-22",
+   "hechos": [
+    "s-recuperacion-b1-e1",
+    "s-recuperacion-b1-e2"
+   ]
+  },
+  {
+   "fecha": "2026-11-24",
+   "hechos": [
+    "s-recuperacion-b1-e3"
+   ]
+  },
+  {
+   "fecha": "2026-11-25",
+   "hechos": [
+    "s-recuperacion-b1-e1",
+    "s-recuperacion-b1-e2",
+    "s-recuperacion-b1-e3"
+   ]
+  }
+ ]
+}

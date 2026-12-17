@@ -46,6 +46,7 @@ external interface IDBObjectStore : JsAny {
     fun get(key: String): IDBRequest
     fun put(value: JsAny, key: String): IDBRequest
     fun delete(key: String): IDBRequest
+    fun clear(): IDBRequest
 }
 
 internal fun globalIndexedDb(): IDBFactory? = js("globalThis.indexedDB ?? null")

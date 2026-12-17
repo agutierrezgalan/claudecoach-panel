@@ -33,7 +33,11 @@ import org.w3c.dom.events.Event
 private val REGISTER_ERRORS = setOf(LoadError.NoPasskey, LoadError.WrongPassword, LoadError.TooManyAttempts)
 
 /** Enlaza el estado del controlador con el DOM y los gestos del usuario con sus acciones. */
-class PanelView(private val controller: PanelController, private val scope: CoroutineScope) {
+class PanelView(
+    private val controller: PanelController,
+    private val notebook: CuadernoView,
+    private val scope: CoroutineScope,
+) {
     private val boot = required<HTMLElement>("boot")
     private val lock = required<HTMLElement>("lock")
     private val app = required<HTMLElement>("app")
@@ -44,12 +48,15 @@ class PanelView(private val controller: PanelController, private val scope: Coro
     private val registerButton = required<HTMLButtonElement>("register")
     private val lockMessage = required<HTMLElement>("lock-msg")
     private val weekSelect = required<HTMLSelectElement>("week")
-    private val tabs = listOf("hoy", "carrera", "fuerza", "cuerpo")
+    private val tabs = listOf("hoy", "carrera", "fuerza", "cuerpo", "cuaderno")
+    private val offlineScreen = required<HTMLElement>("tab-offline")
 
     /** Estado solo de interfaz: semana elegida en el selector (no global, no persistente). */
     private var selectedWeek: String? = null
     private var payload: Payload? = null
     private var currentTab = "hoy"
+    /** Sin conexión (con sesión de antes): solo el cuaderno; el resto enseña «Sin red». */
+    private var offline = false
     /** Días de las gráficas de recuperación (14, 28 o 56). */
     private var recoveryDays = 28
 
@@ -75,28 +82,33 @@ class PanelView(private val controller: PanelController, private val scope: Coro
         }
         for (t in tabs) required<HTMLButtonElement>("t-$t").addEventListener("click", { _: Event -> selectTab(t) })
         required<HTMLButtonElement>("go-run").addEventListener("click", { _: Event -> selectTab("carrera") })
+        required<HTMLButtonElement>("go-nb").addEventListener("click", { _: Event -> selectTab("cuaderno") })
+        notebook.bind()
         scope.launch { controller.state.collect(::render) }
     }
 
     /** Pestañas: solo estado de interfaz. Al cambiar, arriba del todo y una entrada corta (200 ms). */
-    private fun selectTab(tab: String) {
+    private fun selectTab(tab: String, force: Boolean = false) {
         Charts.clearAll()
-        if (tab == currentTab) {
+        if (tab == currentTab && !force) {
             window.scrollTo(0.0, 0.0)
             return
         }
         currentTab = tab
+        val blocked = offline && tab != "cuaderno"
         for (t in tabs) {
             val selected = t == tab
             required<HTMLButtonElement>("t-$t").setAttribute("aria-selected", selected.toString())
             val screen = required<HTMLElement>("tab-$t")
-            screen.hidden = !selected
+            screen.hidden = !selected || blocked
             screen.classList.remove("enter")
-            if (selected) {
+            if (selected && !blocked) {
                 screen.getBoundingClientRect() // reinicia la animación de entrada
                 screen.classList.add("enter")
             }
         }
+        offlineScreen.hidden = !blocked
+        if (tab == "cuaderno") notebook.shown()
         window.scrollTo(0.0, 0.0)
         Charts.refresh() // los gráficos de una pestaña oculta se dibujan al mostrarse
         updateThemeColor()
@@ -155,7 +167,7 @@ class PanelView(private val controller: PanelController, private val scope: Coro
                 lockMessage.className = if (state.busy || state.error == null) "lock-msg ok" else "lock-msg"
                 lockMessage.textContent = when {
                     state.busy -> "Verificando…"
-                    state.error != null -> Messages.of(state.error)
+                    state.error != null -> Messages.onLock(state.error)
                     else -> ""
                 }
                 // Sin passkey todavía o contraseña mal: se abre el registro con la contraseña
@@ -167,6 +179,16 @@ class PanelView(private val controller: PanelController, private val scope: Coro
                 payload = state.payload
                 renderReady(state.payload)
                 show(app)
+                notebook.preload() // copia local al día para poder abrirlo sin red más tarde
+                if (offline) {
+                    offline = false
+                    selectTab(currentTab, force = true)
+                }
+            }
+            PanelState.Offline -> {
+                offline = true
+                show(app)
+                selectTab("cuaderno", force = true)
             }
         }
     }

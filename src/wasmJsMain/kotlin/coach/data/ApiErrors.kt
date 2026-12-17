@@ -1,7 +1,7 @@
 package coach.data
 
 /** Llamadas a la API, para interpretar cada código HTTP en su contexto. */
-enum class ApiCall { REGISTER, REGISTER_VERIFY, LOGIN_OPTIONS, LOGIN, PANEL }
+enum class ApiCall { REGISTER, REGISTER_VERIFY, LOGIN_OPTIONS, LOGIN, PANEL, CUADERNO_WRITE }
 
 /** Códigos HTTP y errores del navegador -> errores tipados. */
 object ApiErrors {
@@ -12,6 +12,7 @@ object ApiErrors {
         status == 401 -> LoadError.Unauthorized
         status == 404 && call == ApiCall.LOGIN_OPTIONS -> LoadError.NoPasskey
         status == 400 && call == ApiCall.REGISTER_VERIFY -> LoadError.PasskeyRejected
+        (status == 400 || status == 413) && call == ApiCall.CUADERNO_WRITE -> LoadError.Rejected
         else -> LoadError.Network(status)
     }
 

@@ -23,7 +23,13 @@ class PanelController private constructor(
 
     fun start() = act { repo ->
         _state.value = PanelState.Loading
-        _state.value = repo.openWithSession()?.toState() ?: PanelState.Locked(error = null)
+        _state.value = repo.openWithSession()?.toState(offlineOk = true) ?: PanelState.Locked(error = null)
+    }
+
+    /** Vuelve la red estando sin conexión: carga el panel sin pasar por «Cargando…». */
+    fun refresh() = act { repo ->
+        if (_state.value != PanelState.Offline) return@act
+        _state.value = repo.openWithSession()?.toState(offlineOk = true) ?: PanelState.Locked(error = null)
     }
 
     /** Entrar con Face ID. */
@@ -48,16 +54,23 @@ class PanelController private constructor(
         scope?.launch { block(r) }
     }
 
-    private fun Outcome<Payload, LoadError>.toState(): PanelState = when (this) {
+    /** `offlineOk`: con sesión guardada y sin red se abre sin conexión (solo el cuaderno). */
+    private fun Outcome<Payload, LoadError>.toState(offlineOk: Boolean = false): PanelState = when (this) {
         is Outcome.Ok -> PanelState.Ready(value)
-        is Outcome.Err -> if (error in RETRYABLE_ON_LOCK) PanelState.Locked(error) else PanelState.Failed(error)
+        is Outcome.Err -> when {
+            error == OFFLINE && offlineOk -> PanelState.Offline
+            error in RETRYABLE_ON_LOCK -> PanelState.Locked(error)
+            else -> PanelState.Failed(error)
+        }
     }
 
     companion object {
+        private val OFFLINE = LoadError.Network(null)
+
         /** Errores que se resuelven desde la pantalla de acceso (reintentar Face ID o activar el dispositivo). */
         private val RETRYABLE_ON_LOCK: Set<LoadError> = setOf(
             LoadError.Unauthorized, LoadError.NoPasskey, LoadError.PasskeyCancelled, LoadError.PasskeyRejected,
-            LoadError.WrongPassword, LoadError.TooManyAttempts,
+            LoadError.WrongPassword, LoadError.TooManyAttempts, OFFLINE,
         )
 
         /** Plataforma sin lo imprescindible (p. ej. sin passkeys): estado final, sin acciones. */

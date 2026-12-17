@@ -4,6 +4,11 @@ import coach.data.LoadError
 
 /** Texto para el usuario de cada error tipado (exhaustivo: un error nuevo no compila sin su texto). */
 object Messages {
+    /** En la pantalla de acceso: sin red no se puede pedir Face ID. */
+    fun onLock(error: LoadError): String =
+        if (error == LoadError.Network(null)) "Sin conexión: Face ID necesita internet. Si ya entraste antes en este móvil, " +
+            "el cuaderno se abre sin red." else of(error)
+
     fun of(error: LoadError): String = when (error) {
         is LoadError.Network -> if (error.status == null) "Sin conexión. Reintenta en un momento."
         else "No se pudieron cargar los datos (HTTP ${error.status}). Reintenta en un momento."
@@ -17,6 +22,7 @@ object Messages {
         is LoadError.UnsupportedVersion ->
             if (error.found > error.supported.last) "Los datos son de una versión más nueva (v${error.found}). Recarga la app."
             else "Los datos son de una versión anterior (v${error.found}); se actualizarán en la próxima sincronización."
+        LoadError.Rejected -> "El servidor no aceptó unos cambios del cuaderno."
         is LoadError.Corrupt -> "Los datos recibidos no tienen el formato esperado."
     }
 }

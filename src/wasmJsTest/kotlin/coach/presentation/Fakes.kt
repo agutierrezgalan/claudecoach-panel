@@ -13,6 +13,7 @@ class FakeApi : PanelApi {
     var hasPasskey = true
     var panelResult: Outcome<String, LoadError> = Outcome.Ok(ContractFixtures.PLAIN)
     var tooManyAttempts = false
+    var offline = false
     val calls = mutableListOf<String>()
 
     override suspend fun registrationOptions(password: String): Outcome<String, LoadError> {
@@ -32,6 +33,7 @@ class FakeApi : PanelApi {
 
     override suspend fun loginOptions(): Outcome<String, LoadError> {
         calls += "loginOptions"
+        if (offline) return Outcome.Err(LoadError.Network(null))
         return if (hasPasskey) Outcome.Ok("""{"challenge":"login"}""") else Outcome.Err(LoadError.NoPasskey)
     }
 

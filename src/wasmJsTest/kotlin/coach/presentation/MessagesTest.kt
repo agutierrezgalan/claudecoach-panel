@@ -12,7 +12,7 @@ class MessagesTest {
             LoadError.Network(503), LoadError.Network(null), LoadError.WrongPassword,
             LoadError.UnsupportedVersion(4, 3..3), LoadError.UnsupportedVersion(1, 3..3), LoadError.Corrupt("x"),
             LoadError.Unauthorized, LoadError.NoPasskey, LoadError.PasskeyCancelled, LoadError.PasskeyRejected,
-            LoadError.TooManyAttempts, LoadError.NoPasskeySupport,
+            LoadError.TooManyAttempts, LoadError.NoPasskeySupport, LoadError.Rejected,
         )
         errors.forEach { assertTrue(Messages.of(it).isNotBlank(), "$it") }
     }
@@ -26,6 +26,12 @@ class MessagesTest {
     @Test
     fun networkMessageShowsStatus() {
         assertEquals("No se pudieron cargar los datos (HTTP 503). Reintenta en un momento.", Messages.of(LoadError.Network(503)))
+    }
+
+    @Test
+    fun offlineLockScreenExplainsFaceIdNeedsNetwork() {
+        assertTrue(Messages.onLock(LoadError.Network(null)).startsWith("Sin conexión: Face ID necesita internet"))
+        assertEquals(Messages.of(LoadError.PasskeyCancelled), Messages.onLock(LoadError.PasskeyCancelled))
     }
 
     @Test

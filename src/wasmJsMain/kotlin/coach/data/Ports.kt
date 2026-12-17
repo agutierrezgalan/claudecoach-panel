@@ -27,3 +27,35 @@ interface SessionStore {
     suspend fun save(token: SessionToken)
     suspend fun clear()
 }
+
+/** API del cuaderno en el backend: los cuerpos y respuestas viajan como JSON (ver CuadernoCodec). */
+interface CuadernoApi {
+    suspend fun cuaderno(token: SessionToken): Outcome<String, LoadError>
+    suspend fun guardar(token: SessionToken, body: String): Outcome<String, LoadError>
+    suspend fun recuperacion(token: SessionToken, body: String): Outcome<String, LoadError>
+}
+
+/** Qué guarda el cuaderno en el dispositivo. */
+enum class LocalKey {
+    /** Última copia del backend: SOLO se usa sin conexión. */
+    COPIA,
+
+    /** Cambios hechos sin red, pendientes de enviar. */
+    COLA,
+
+    /** Casillas «hecho» de hoy. */
+    HECHOS,
+}
+
+/** Almacén local del cuaderno (texto JSON por clave). Si falla, se comporta como vacío. */
+interface CuadernoStore {
+    suspend fun read(key: LocalKey): String?
+    suspend fun write(key: LocalKey, value: String)
+    suspend fun clear()
+}
+
+/** Hora (epoch ms) y fecha local del dispositivo (AAAA-MM-DD). */
+interface Clock {
+    fun now(): Long
+    fun today(): String
+}

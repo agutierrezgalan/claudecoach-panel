@@ -8,6 +8,8 @@ class PanelRepository(
     private val api: PanelApi,
     private val passkeys: Passkeys,
     private val sessions: SessionStore,
+    /** Borra lo demás que la app guarda en el dispositivo (copia del cuaderno, cola y casillas). */
+    private val wipeLocal: suspend () -> Unit = {},
 ) {
     /** Abre con la sesión guardada; null si no hay o ha caducado (entonces se olvida). */
     suspend fun openWithSession(): Outcome<Payload, LoadError>? {
@@ -35,6 +37,7 @@ class PanelRepository(
     suspend fun logout() {
         sessions.load()?.let { api.logout(it) }
         sessions.clear()
+        wipeLocal()
     }
 
     private suspend fun load(token: SessionToken): Outcome<Payload, LoadError> =

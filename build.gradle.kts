@@ -28,6 +28,8 @@ val contractFixtures = tasks.register("generateContractFixtures") {
             |    const val PASSWORD: String = "contrato-de-prueba-123"
             |    val PLAIN: String = Base64.decode("${b64("panel-v2.json")}").decodeToString()
             |    val ENCRYPTED: String = Base64.decode("${b64("panel-v2.enc.json")}").decodeToString()
+            |    /** GET /v1/cuaderno de ejemplo (cuaderno SINTÉTICO, contrato cuaderno v1). */
+            |    val CUADERNO: String = Base64.decode("${b64("cuaderno-v1.json")}").decodeToString()
             |}
             |""".trimMargin(),
         )
