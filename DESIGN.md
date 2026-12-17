@@ -1,156 +1,147 @@
 ---
 name: ClaudeCoach · panel
-description: Una pregunta por la mañana («¿cómo estoy hoy?») respondida en el primer vistazo del iPhone.
+description: «Dorsal y tartán». Un panel de corredor que responde en el primer vistazo del iPhone («¿cómo estoy hoy?») y se lee con el dedo.
 colors:
-  ground: "#f2f4f7"
-  surface: "#ffffff"
-  surface-2: "#eef1f5"
-  text: "#0f1720"
-  text-2: "#5b6775"
-  line: "#e1e6ec"
-  grid: "#e9edf1"
-  axis: "#c3cad3"
-  series-1: "#257de0"
-  series-2: "#f47230"
-  good-text: "#0f7a3d"
-  warn-text: "#8a5a00"
-  bad-text: "#b42318"
-  level-verde: "#157a4a"
-  level-azul: "#1d5fc4"
-  level-amarillo: "#8c6a00"
-  level-naranja: "#b04a0c"
-  level-rojo: "#b3261e"
-  ground-dark: "#0a0e13"
-  surface-dark: "#141a21"
-  text-dark: "#e9eef3"
-  text-2-dark: "#96a3b1"
+  ground-dark: "#0b0d10"
+  surface-dark: "#14171c"
+  surface-2-dark: "#1c2026"
+  line-dark: "#242930"
+  text-dark: "#f2f4f6"
+  text-2-dark: "#9aa3ae"
+  ground-light: "#f2f0eb"
+  surface-light: "#ffffff"
+  text-light: "#0e0f11"
+  text-2-light: "#5e636b"
+  run-dark: "#ff5a1f"
+  gym-dark: "#4d7cff"
+  body-dark: "#16b5ab"
+  run-light: "#e0480e"
+  gym-light: "#2f5fe8"
+  body-light: "#0b958c"
+  level-verde: "#0e9f5e"
+  level-amarillo: "#f5b400"
+  level-rojo: "#e5322d"
 typography:
-  score:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, system-ui, Segoe UI, Roboto, sans-serif"
-    fontSize: "72px"
-    fontWeight: 700
-    lineHeight: 0.95
-    letterSpacing: "-0.035em"
-  headline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, system-ui, Segoe UI, Roboto, sans-serif"
-    fontSize: "32px"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
-  title:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, system-ui, Segoe UI, Roboto, sans-serif"
-    fontSize: "22px"
-    fontWeight: 650
-    lineHeight: 1.2
-  body:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, system-ui, Segoe UI, Roboto, sans-serif"
-    fontSize: "16px"
-    fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, system-ui, Segoe UI, Roboto, sans-serif"
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: 1.4
+  bib-word:
+    fontFamily: "-apple-system, SF Pro Display, system-ui, sans-serif"
+    fontSize: "88px (120px ancho)"
+    fontWeight: 900
+    fontStyle: italic
+    letterSpacing: "-0.055em"
+    textTransform: uppercase
+  screen-title:
+    fontSize: "52px (72px ancho)"
+    fontWeight: 900
+    fontStyle: italic
+    textTransform: uppercase
+  figure:
+    fontSize: "34-76px"
+    fontWeight: 850
+    fontStyle: italic
     fontFeature: "tnum"
+  kicker:
+    fontSize: "12px"
+    fontWeight: 750
+    letterSpacing: "0.14em"
+    textTransform: uppercase
+  body:
+    fontSize: "15-16px"
+    fontWeight: 400
 rounded:
-  bar: "4px"
-  group: "14px"
-  hero: "22px"
+  bar: "3px"
+  card: "16px"
+  bib: "20px"
+  dock: "24px"
   pill: "999px"
-spacing:
-  gutter: "16px"
-  row: "12px"
-  section: "28px"
-components:
-  hero:
-    backgroundColor: "{colors.level-rojo}"
-    textColor: "{colors.surface}"
-    padding: "14px 20px 22px"
-  list-group:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.group}"
-  tab-selected:
-    textColor: "{colors.level-rojo}"
-  pill:
-    backgroundColor: "{colors.surface-2}"
-    rounded: "{rounded.pill}"
 ---
 
 # Design System: ClaudeCoach · panel
 
 ## Overview
 
-**La placa del día.** El panel toma el código de color de los discos de competición (verde, azul, amarillo, naranja, rojo) y lo usa para una sola cosa: el nivel de preparación de hoy. Ese color inunda la cabecera de «Hoy» y es el acento de toda la app; el resto es un suelo pizarra frío con listas agrupadas al estilo iOS. Es una herramienta (modo Operate): se lee en el iPhone, a menudo recién despierto con poca luz o en la pista a pleno sol, así que manda la escaneabilidad sobre la expresión.
+**Dorsal y tartán.** El panel es de un corredor que además hace fuerza, y se nota: asfalto de madrugada (oscuro)
+o papel de dorsal (claro), cifras de cronómetro enormes en cursiva gruesa y rótulos en mayúsculas espaciadas
+como los de un dorsal. Es una herramienta (modo Operate) que se mira en el iPhone recién despierto o en la pista:
+primero la cifra, luego el porqué, y todo se puede tocar para ver más.
 
-Cuatro pestañas nativas (Hoy, Carrera, Fuerza, Cuerpo). Cada pantalla abre con su veredicto y luego el porqué.
+Referencias consultadas (sin copiar ninguna): los diales de Whoop (puntuación grande y tendencia debajo), Nike Run
+Club (tipografía atlética, una cifra por pantalla), Bevel/Athlytic (estado del día con su motivo) y las pistas de
+atletismo (el tartán y sus calles son el motivo gráfico propio).
 
 ## Colors
 
-### Primary
-- **Color del nivel** (verde, azul, amarillo, naranja, rojo de los tokens `level-*`): cabecera de Hoy a sangre, pestaña activa, foco y enlaces. En oscuro el acento sube de luminosidad; la cabecera conserva el tono.
+### La placa del día (semáforo)
+Verde, amarillo y rojo SOLO para la preparación de hoy: llenan el dorsal de Hoy y la pestaña Hoy activa. Nunca
+para series, avisos ni decoración.
 
-### Neutral
-- **Suelo pizarra** (`ground`) bajo **tarjetas blancas** (`surface`); en oscuro, casi negro azulado con tarjetas grafito.
-- **Tinta** (`text`) y **tinta secundaria** (`text-2`) para todo el texto; separadores (`line`) con sangría de 16 px.
+### Dominios (color por entidad)
+- **Carrera = tartán** (`run`): el naranja rojizo de la pista. Km, ritmo, VO2max, eficiencia, intensidad (rampa del tartán).
+- **Fuerza = cobalto** (`gym`): series, e1RM, gimnasio en el gasto.
+- **Cuerpo = turquesa** (`body`): recuperación (HRV, sueño, FC en reposo), peso, composición, gasto de Garmin.
 
-### Series de datos
-- **Serie 1 azul** (`series-1`) y **serie 2 naranja** (`series-2`): color fijo por entidad (forma física = azul, fatiga = naranja). Intensidad: azul (baja), ámbar `#f2a600` (umbral), rojo `#ec4647` (alta).
+Validado con `dataviz/scripts/validate_palette.js` (todas las parejas, claro sobre #ffffff y oscuro sobre #14171c):
+pasan luminosidad, croma, separación CVD (≥ 15) y contraste ≥ 3:1. Cada dominio da color a su pantalla
+(franja del título, pestaña activa, foco).
 
-### Named Rules
-**La regla de la placa única.** El color del nivel solo significa «cómo estás hoy». Nunca se usa para una serie ni para un estado de otra métrica.
-**La regla del color que no va solo.** Bueno/aviso/malo llevan siempre icono SVG o texto («sube», «−25») además del color.
+### Neutros
+Suelo (`ground`) bajo tarjetas (`surface`) con borde de 1 px (`line`); tinta (`text`, `text-2`, `text-3`).
+
+**La regla del color que no va solo.** Bueno, aviso y malo llevan siempre icono SVG o palabra.
 
 ## Typography
 
-Fuente del sistema (SF Pro en iPhone), sin fuentes web. Cifras tabulares en tablas, ejes y valores.
-
-### Hierarchy
-- **Nota** (72 px, 700, −0,035 em): solo la puntuación de Hoy, con «/100» a 22 px.
-- **Titular de pantalla** (32 px, 700): Carrera, Fuerza, Cuerpo.
-- **Título** (22 px, 650): nivel de Hoy y títulos de grupo (20 px).
-- **Cuerpo** (16 px / 15 px en filas): etiquetas y explicación.
-- **Etiqueta** (13 px): texto secundario de fila, notas de método, ejes (11 px).
+Fuente del sistema (SF Pro), sin fuentes web (la CSP no las permite y no hacen falta).
+- **Cifras**: 850-900, cursiva, −0,035 em, `tabular-nums`: la palabra del dorsal, los valores de las tarjetas,
+  el ritmo de rodaje, las predicciones.
+- **Títulos de pantalla**: 52 px (72 px en ancho), 900, cursiva, mayúsculas, con una franja de velocidad sesgada del
+  color del dominio debajo.
+- **Rótulos (kicker)**: 12 px, 750, mayúsculas, +0,14 em. Encabezan cada grupo y cada tarjeta.
+- **Cuerpo**: 15-16 px; notas de método 13 px en `text-2`.
 
 ## Layout
 
-Columna única de 390 px pensada para iPhone, con márgenes de 16 px y como máximo 720 px de ancho (centrada en pantallas grandes, cabecera con esquinas inferiores de 22 px a partir de 752 px). Barra de pestañas fija abajo con el área segura; las pantallas reservan 84 px debajo. Grupos separados ~28 px, filas de 12 px de relleno vertical.
-
-## Elevation & Depth
-
-Plano. La profundidad la dan el tono (suelo vs tarjeta) y un borde de 1 px; la única translucidez es la barra de pestañas (desenfoque 20 px, saturación 180 %). Los tooltips de gráficos llevan una sombra suave para separarse del dato.
-
-## Shapes
-
-Esquinas de 14 px en grupos, 4 px en barras y extremos de datos, pastillas redondas. Sin bordes decorativos ni franjas laterales.
+Móvil primero: una columna con 14 px de margen y 26 px entre grupos. Desde 700 px, dashboard a 2 columnas
+(máx. 1180 px): las señales de Hoy pasan a 3 columnas, la semana a 4 y los gráficos de recuperación a 2.
+El dock de pestañas flota abajo (24 px de radio) respetando el área segura; las pantallas reservan 108 px.
 
 ## Components
 
-### Navigation
-Barra inferior de 4 pestañas con icono SVG de trazo + nombre; la activa toma el color del nivel y engrosa el trazo. `:active` escala 0,94.
+### El dorsal (Hoy)
+Tarjeta del color del nivel con 4 imperdibles (agujeros del color del suelo), banda rayada arriba y el número de la
+semana enorme al fondo (`data-num`). Dentro: fecha y sincronización, «Preparación de hoy», la palabra del nivel
+(ROJO), qué hacer y una ficha por señal (rellena si está fuera de tu normalidad, con borde si no, discontinua sin dato).
 
-### Cards / Containers
-Lista agrupada: tarjeta blanca, filas con etiqueta, subtítulo y valor a la derecha; separadores con sangría.
-
-### Chips
-Pastilla de estado junto al título de grupo: icono + palabra («Carga alta», «Estable»).
-
-### Presupuesto de 100 (componente propio)
-Barra en la cabecera: un tramo por señal (HRV 25, sueño 20, carga 20, FC reposo 15, body battery 10, piernas 10), ancho = sus puntos máximos, relleno blanco = puntos que conserva; tramo con contorno = sin dato. Entra con un barrido de 520 ms (ease-out) solo la primera vez; tocar un tramo muestra su señal. Debajo, «Qué resta hoy» ordena las señales por lo que restan, con un medidor fino.
+### Tarjeta de cifra (KPI)
+Rótulo + estado (icono y palabra) arriba; cifra grande con su unidad; minigráfico de 14 días (línea con franja de tu
+normalidad, o barras con la raya del objetivo); una línea de detalle. Es un botón: lleva a su gráfico completo
+(Cuerpo, Carrera o Fuerza) y lo resalta un instante. Las baldosas de la semana son la misma tarjeta en compacto.
 
 ### Gráficos
-Líneas de 2 px, punto final con anillo del color de la superficie, etiqueta final directa, cruz + tooltip al tocar, un solo eje. Leyenda siempre con ≥2 series. Con más de 24 puntos solo se marca el último.
+- Dibujados al ancho real del contenedor (el texto no escala) y redibujados al girar o al mostrarse su pestaña.
+- **Lectura encima del gráfico**: sin tocar, resume (media, rango); al tocar o arrastrar con el dedo muestra el día y
+  sus valores con su muestra de color. El dedo nunca la tapa. Ratón: al pasar. Teclado: flechas, Inicio, Fin, Esc.
+- Series diarias: el dato de cada día (puntos o barras) y su **media de 7 días** encima; HRV con su franja de
+  normalidad; sueño con la raya del objetivo. Rango de 14/28/56 días con un segmentado.
+- Marcas finas: líneas de 2,4 px, barras de 3 px de radio arriba, 2 px de separación en las apiladas, punto final con
+  anillo del color de la superficie, área con degradado del color de la serie. Un solo eje Y, a la derecha.
+- Al seleccionar una barra, las demás bajan al 28 %; la semana o el día en curso van al 45 %.
+
+### Predicciones
+Marcadores de meta: tres tarjetas (5 km, 10 km, media) con franja de tartán arriba y el tiempo en cifra de crono.
+
+### Progresión de fuerza
+Fila por ejercicio (nombre, e1RM, minigráfico, cambio). Al tocarla se abre su gráfico semanal de e1RM.
 
 ## Do's and Don'ts
 
-### Do:
-- Abrir cada pantalla con el veredicto (cifra o palabra) y luego el porqué.
-- Animar solo con ease-out `cubic-bezier(.23, 1, .32, 1)` y por debajo de 300 ms (salvo el barrido del presupuesto), con `prefers-reduced-motion` respetado.
-- Pintar los datos con `textContent` o atributos.
+### Do
+- Abrir cada pantalla con su cifra (veredicto) y luego el porqué.
+- Animar solo con ease-out `cubic-bezier(.23, 1, .32, 1)`, < 300 ms, respetando `prefers-reduced-motion`.
+- Pintar los datos con `textContent` o atributos; estilos solo desde style.css (CSP).
 
-### Don't:
-- No usar el color del nivel para series, avisos ni decoración.
-- No usar emojis ni glifos como iconos: solo SVG de trazo 2.
-- No poner hover que dependa del ratón sin `@media (hover: hover)`.
+### Don't
+- No usar el color del nivel fuera del dorsal y la pestaña Hoy.
+- No reutilizar un color de dominio para otra entidad (el turquesa no es «bueno», es «cuerpo»).
+- No usar emojis ni glifos como iconos: solo SVG de trazo.
 - No mezclar dos escalas en un gráfico (dos ejes Y).
+- No poner tooltips flotantes que tape el dedo: la lectura va encima del gráfico.

@@ -99,3 +99,33 @@ fun legend(host: HTMLElement, items: List<Pair<String, String>>, line: Boolean =
 fun Element.setVisible(visible: Boolean) {
     (this as HTMLElement).hidden = !visible
 }
+
+/** Color de la tarjeta según su entidad (minigráfico). */
+private val KPI_COLOR = mapOf("km" to "c-run", "series" to "c-gym")
+
+/**
+ * Tarjeta de cifra: etiqueta y estado arriba, cifra grande con su unidad, minigráfico de tendencia y detalle.
+ * Con [onOpen], toda la tarjeta es un botón que lleva a su gráfico completo.
+ */
+fun kpiCard(c: coach.presentation.KpiCard, compact: Boolean, onOpen: ((String) -> Unit)?): HTMLElement {
+    val card = if (onOpen != null) el("button", "kpi" + if (compact) " tile" else "") else el("div", "kpi" + if (compact) " tile" else "")
+    if (onOpen != null) {
+        card.setAttribute("type", "button")
+        card.addEventListener("click", { _: org.w3c.dom.events.Event -> onOpen(c.key) })
+    }
+    val head = card.add(el("div", "kpi-head"))
+    head.add(el("span", "kpi-label", c.label))
+    if (c.state != null) {
+        val st = head.add(el("span", "kpi-state " + c.tone.css()))
+        st.add(icon(c.tone.icon()))
+        st.add(el("span", null, c.state))
+    }
+    val body = card.add(el("div", "kpi-body"))
+    val v = body.add(el("div", "kpi-val"))
+    v.add(el("b", null, c.value))
+    v.add(el("small", null, c.unit))
+    body.add(spark(c.spark, KPI_COLOR[c.key] ?: "c-body", bars = c.bars, band = c.band, reference = c.reference))
+    card.add(el("p", "kpi-cap" + if (c.state == null && c.tone != coach.presentation.Tone.MUTED) " " + c.tone.css() else "", c.caption))
+    card.setAttribute("aria-label", listOfNotNull(c.label, "${c.value} ${c.unit}", c.state, c.caption).joinToString(". "))
+    return card
+}

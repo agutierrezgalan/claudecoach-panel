@@ -37,3 +37,9 @@ fun svg(tag: String, attrs: Map<String, Any> = emptyMap(), parent: Element? = nu
 }
 
 fun HTMLElement.css(prop: String, value: String) = style.setProperty(prop, value)
+
+/** Elementos que casan con [selector] (lista de Kotlin). */
+fun queryAll(selector: String): List<Element> {
+    val nodes = document.querySelectorAll(selector)
+    return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
+}

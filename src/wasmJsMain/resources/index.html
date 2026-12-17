@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClaudeCoach">
-<meta id="theme-color" name="theme-color" content="#f2f4f7">
+<meta id="theme-color" name="theme-color" content="#0b0d10">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5fc4'/%3E%3Cpath d='M14 38h8l5-14 8 22 6-16h9' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <title>ClaudeCoach</title>
@@ -21,6 +21,7 @@
     <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14"/><path d="M14 38h8l5-14 8 22 6-16h9"/></svg>
     </div>
+    <p class="lock-kicker">Panel de entrenamiento</p>
     <h1>ClaudeCoach</h1>
     <p class="muted">Tus datos solo se abren con tu Face ID.</p>
     <button id="passkey-login" class="primary" type="button">Entrar con Face ID</button>
@@ -40,215 +41,221 @@
 </main>
 
 <div id="app" hidden>
-  <!-- HOY: el veredicto del día y su porqué -->
-  <section id="tab-hoy" class="screen" role="tabpanel" aria-labelledby="t-hoy">
-    <header class="hero" id="readiness" aria-live="polite">
-      <div class="hero-top">
-        <p id="subtitle" class="hero-date"></p>
+  <!-- HOY: el dorsal del día (semáforo) y su porqué -->
+  <section id="tab-hoy" class="screen" data-domain="hoy" role="tabpanel" aria-labelledby="t-hoy">
+    <header class="bib" id="readiness" aria-live="polite">
+      <i class="pin" aria-hidden="true"></i><i class="pin" aria-hidden="true"></i><i class="pin" aria-hidden="true"></i><i class="pin" aria-hidden="true"></i>
+      <div class="bib-top">
+        <p id="subtitle" class="bib-date"></p>
         <div id="sync" class="sync" aria-label="Estado de sincronización"></div>
       </div>
-      <p id="r-score" class="hero-score">—</p>
-      <h1 id="r-title" class="hero-title"></h1>
-      <p id="r-advice" class="hero-advice"></p>
+      <p class="bib-kicker">Preparación de hoy</p>
+      <p id="r-score" class="bib-word">—</p>
+      <h1 id="r-title" class="bib-title"></h1>
+      <p id="r-advice" class="bib-advice"></p>
       <ul id="r-lights" class="lights" aria-label="Señales frente a tu normalidad"></ul>
     </header>
     <div class="screen-body">
-      <section class="group">
-        <h2>Señales de hoy</h2>
-        <ul id="r-signals" class="list"></ul>
+      <section class="group wide">
+        <h2 class="kicker">Señales <span>· 14 días</span></h2>
+        <div id="r-signals" class="kpis"></div>
+        <p id="r-notices" class="aside" hidden></p>
+      </section>
+      <section class="group wide">
+        <h2 class="kicker">Esta semana</h2>
+        <div id="tiles" class="tiles"></div>
       </section>
       <section class="group" id="op-hoy-card" hidden>
-        <h2 id="op-hoy-title">Último entreno</h2>
-        <div id="op-hoy" class="panel opinion"></div>
+        <h2 id="op-hoy-title" class="kicker">Último entreno</h2>
+        <div id="op-hoy" class="card opinion"></div>
+      </section>
+      <section class="group">
+        <h2 class="kicker">Carrera</h2>
+        <button id="go-run" class="card link-card" type="button"></button>
       </section>
       <section class="group" id="kcal-card" hidden>
-        <h2>Calorías gastadas</h2>
-        <ul id="kcal-rows" class="list"></ul>
-        <p id="kcal-note" class="group-note muted small"></p>
+        <h2 class="kicker">Calorías gastadas</h2>
+        <ul id="kcal-rows" class="card list"></ul>
+        <p id="kcal-note" class="aside"></p>
       </section>
       <section class="group" id="alerts-card">
-        <h2>Alertas</h2>
-        <ul id="alerts" class="list"></ul>
+        <h2 class="kicker">Avisos</h2>
+        <ul id="alerts" class="card list"></ul>
       </section>
-      <section class="group">
-        <h2>Esta semana</h2>
-        <ul id="tiles" class="list"></ul>
-      </section>
-      <section class="group">
-        <h2>Carrera</h2>
-        <ul class="list"><li><button id="go-run" class="row row-link" type="button"></button></li></ul>
-      </section>
-      <section class="group">
-        <h2>Frescura de datos</h2>
-        <ul id="fresh" class="list"></ul>
-      </section>
-      <div class="foot">
+      <footer class="foot wide">
+        <details class="fresh">
+          <summary>Frescura de datos</summary>
+          <ul id="fresh" class="list"></ul>
+        </details>
         <button id="logout" class="ghost" type="button">Olvidar este dispositivo</button>
-        <p class="muted small">Solo lectura · datos cifrados en tránsito · acceso con passkey</p>
-      </div>
+        <p class="aside">Solo lectura · datos cifrados en tránsito · acceso con passkey</p>
+      </footer>
     </div>
   </section>
 
-  <!-- CARRERA: ritmo de rodaje, picos, predicciones y forma -->
-  <section id="tab-carrera" class="screen" role="tabpanel" aria-labelledby="t-carrera" hidden>
+  <!-- CARRERA -->
+  <section id="tab-carrera" class="screen" data-domain="run" role="tabpanel" aria-labelledby="t-carrera" hidden>
     <header class="screen-head">
+      <p class="kicker">Lo pauta tu entrenador · esto mide cómo te sienta</p>
       <h1>Carrera</h1>
-      <p class="muted">Las sesiones las pauta tu entrenador: esto mide cómo te sientan.</p>
     </header>
     <div class="screen-body">
-      <section class="group">
-        <h2>Ritmo de rodaje</h2>
-        <div class="panel">
+      <section class="group wide">
+        <div class="card hero-card">
+          <p class="kicker">Ritmo de rodaje</p>
           <div id="ease-fig" class="figure-row"></div>
-          <p id="ease-range" class="muted small"></p>
+          <p id="ease-range" class="aside"></p>
           <ul id="ease-notes" class="notes"></ul>
         </div>
       </section>
+      <section class="group wide">
+        <h2 class="kicker">Predicciones</h2>
+        <div id="pred" class="races"></div>
+        <p id="pred-method" class="aside"></p>
+      </section>
+      <section class="group wide">
+        <h2 class="kicker">Kilómetros por semana</h2>
+        <div class="card">
+          <div id="run-weeks"></div>
+          <p id="track" class="aside" hidden></p>
+        </div>
+      </section>
       <section class="group" id="op-run-card" hidden>
-        <h2 id="op-run-title">Última carrera</h2>
-        <div id="op-run" class="panel opinion"></div>
+        <h2 id="op-run-title" class="kicker">Última carrera</h2>
+        <div id="op-run" class="card opinion"></div>
       </section>
       <section class="group">
-        <h2 id="spike-title">Picos de distancia</h2>
-        <div class="panel">
+        <h2 id="spike-title" class="kicker">Picos de distancia</h2>
+        <div class="card">
           <p id="spike-summary" class="lead"></p>
           <div id="spikes"></div>
-          <p class="muted small">Una carrera más de un 10 % más larga que la más larga de tus 30 días previos sube el riesgo de lesión (Frandsen et al. 2025, 5.200 corredores). Si pasa, coméntalo con el entrenador.</p>
+          <p class="aside">Una carrera más de un 10 % más larga que la más larga de tus 30 días previos sube el riesgo de lesión (Frandsen et al. 2025, 5.200 corredores). Si pasa, coméntalo con el entrenador.</p>
         </div>
       </section>
       <section class="group">
-        <h2>Predicciones</h2>
-        <div class="panel">
-          <div id="pred" class="table-wrap"></div>
-          <p id="pred-method" class="muted small"></p>
-        </div>
+        <h2 class="kicker">Intensidad <span>· 28 días</span></h2>
+        <div id="intensity" class="card"></div>
       </section>
       <section class="group">
-        <h2>VO2max</h2>
-        <div class="panel">
+        <h2 class="kicker">VO2max</h2>
+        <div class="card">
           <div id="vo2-fig" class="figure-row"></div>
-          <div id="ch-vo2" class="chart"></div>
-          <p class="muted small">El del reloj suele sobrestimar: mira la tendencia, no el número.</p>
+          <div id="ch-vo2"></div>
+          <p class="aside">El del reloj suele sobrestimar: mira la tendencia, no el número.</p>
         </div>
       </section>
       <section class="group">
-        <h2>Intensidad · 28 días</h2>
-        <div class="panel">
-          <div id="intensity"></div>
-        </div>
-      </section>
-      <section class="group">
-        <h2>Eficiencia en rodaje</h2>
-        <div class="panel">
+        <h2 class="kicker">Eficiencia en rodaje</h2>
+        <div class="card">
           <div id="ef-fig" class="figure-row"></div>
-          <div id="ch-ef" class="chart"></div>
-          <p class="muted small">Metros por minuto por cada latido en rodajes suaves (ajustado por pendiente). Sube cuando el motor aeróbico mejora.</p>
+          <div id="ch-ef"></div>
+          <p class="aside">Metros por minuto por cada latido en rodajes suaves (ajustado por pendiente). Sube cuando el motor aeróbico mejora.</p>
         </div>
       </section>
-      <section class="group">
-        <h2>Kilómetros por semana</h2>
-        <div class="panel">
-          <p id="track" class="small" hidden></p>
-          <div id="run-weeks" class="chart"></div>
-          <div id="runs" class="table-wrap"></div>
-        </div>
+      <section class="group wide">
+        <h2 class="kicker">Últimas salidas <span>· 14 días</span></h2>
+        <div id="runs" class="card runs"></div>
       </section>
     </div>
   </section>
 
   <!-- FUERZA -->
-  <section id="tab-fuerza" class="screen" role="tabpanel" aria-labelledby="t-fuerza" hidden>
+  <section id="tab-fuerza" class="screen" data-domain="gym" role="tabpanel" aria-labelledby="t-fuerza" hidden>
     <header class="screen-head">
+      <p class="kicker">Revisión, volumen por músculo y cargas</p>
       <h1>Fuerza</h1>
-      <p class="muted">Revisión de la semana, series por músculo y progresión de cargas.</p>
     </header>
     <div class="screen-body">
-      <section class="group" id="rev-card" hidden>
-        <h2 id="rev-title">Revisión de la semana</h2>
-        <div id="rev" class="panel opinion review"></div>
-      </section>
-      <section class="group" id="op-gym-card" hidden>
-        <h2 id="op-gym-title">Último entreno de fuerza</h2>
-        <div id="op-gym" class="panel opinion"></div>
+      <section class="group wide" id="rev-card" hidden>
+        <h2 id="rev-title" class="kicker">Revisión de la semana</h2>
+        <div id="rev" class="card opinion review"></div>
       </section>
       <section class="group">
         <div class="group-head">
-          <h2>Series por músculo</h2>
+          <h2 class="kicker">Series por músculo</h2>
           <select id="week" aria-label="Semana"></select>
         </div>
-        <div class="panel">
-          <p class="muted small">Principal 1 · secundario 0,5. La franja es tu objetivo.</p>
+        <div class="card">
           <div id="muscles" class="muscles"></div>
+          <p class="aside">Principal 1 · secundario 0,5. La franja es tu objetivo.</p>
         </div>
       </section>
-      <section class="group">
-        <h2>Progresión de fuerza</h2>
-        <div class="panel">
-          <p class="muted small">e1RM (Epley con RPE): mejor de cada semana. Cambio: últimos 14 días frente a los días 15-42.</p>
+      <section class="group" id="op-gym-card" hidden>
+        <h2 id="op-gym-title" class="kicker">Último entreno de fuerza</h2>
+        <div id="op-gym" class="card opinion"></div>
+      </section>
+      <section class="group wide">
+        <h2 class="kicker">Progresión <span>· e1RM por semana</span></h2>
+        <div class="card">
+          <p class="aside top">Epley con RPE, mejor de cada semana. Cambio: últimos 14 días frente a los días 15-42. Toca un ejercicio para ver su gráfico.</p>
           <div id="e1rm" class="e1rm"></div>
         </div>
       </section>
     </div>
   </section>
 
-  <!-- CUERPO: composición, dieta y recuperación -->
-  <section id="tab-cuerpo" class="screen" role="tabpanel" aria-labelledby="t-cuerpo" hidden>
+  <!-- CUERPO -->
+  <section id="tab-cuerpo" class="screen" data-domain="body" role="tabpanel" aria-labelledby="t-cuerpo" hidden>
     <header class="screen-head">
+      <p class="kicker">Recuperación, composición y energía</p>
       <h1>Cuerpo</h1>
-      <p class="muted">Composición, plan de dieta y recuperación.</p>
     </header>
     <div class="screen-body">
-      <section class="group" id="body-card" hidden>
-        <h2>Composición (InBody)</h2>
-        <div class="panel">
-          <p id="body-title" class="muted small"></p>
+      <section class="group wide" id="recovery">
+        <div class="group-head">
+          <h2 class="kicker">Recuperación</h2>
+          <div id="range" class="segmented" role="radiogroup" aria-label="Días">
+            <button type="button" role="radio" data-days="14" aria-checked="false">14 d</button>
+            <button type="button" role="radio" data-days="28" aria-checked="true">28 d</button>
+            <button type="button" role="radio" data-days="56" aria-checked="false">56 d</button>
+          </div>
+        </div>
+        <div class="multiples">
+          <figure class="card" id="fig-hrv"><figcaption>HRV nocturna <span>ms · franja: tu normalidad</span></figcaption><div id="ch-hrv"></div></figure>
+          <figure class="card" id="fig-sueno"><figcaption>Sueño <span>horas · raya: objetivo</span></figcaption><div id="ch-sleep"></div></figure>
+          <figure class="card" id="fig-fc_reposo"><figcaption>FC en reposo <span>ppm</span></figcaption><div id="ch-rhr"></div></figure>
+          <figure class="card" id="fig-peso"><figcaption>Peso <span>kg</span></figcaption><div id="ch-weight"></div></figure>
+        </div>
+        <details class="more card">
+          <summary>Ver datos diarios</summary>
+          <div id="daily-table" class="table-wrap"></div>
+        </details>
+      </section>
+      <section class="group wide" id="body-card" hidden>
+        <h2 class="kicker">Composición <span>· InBody</span></h2>
+        <div class="card">
+          <p id="body-title" class="aside top"></p>
           <div id="body-stats" class="stats"></div>
           <div id="body-segments" class="segments" aria-label="Masa magra por segmentos"></div>
-          <p id="body-note" class="small t-warn" hidden></p>
-          <p id="body-rate" class="small"></p>
-          <div class="multiples">
-            <figure><figcaption>Masa muscular (kg)</figcaption><div id="ch-muscle" class="chart"></div></figure>
-            <figure><figcaption>Masa grasa (kg)</figcaption><div id="ch-fat" class="chart"></div></figure>
+          <p id="body-note" class="aside t-warn" hidden></p>
+          <p id="body-rate" class="aside"></p>
+          <div class="multiples inner">
+            <figure><figcaption>Masa muscular <span>kg</span></figcaption><div id="ch-muscle"></div></figure>
+            <figure><figcaption>Masa grasa <span>kg</span></figcaption><div id="ch-fat"></div></figure>
           </div>
-          <p id="body-series-note" class="muted small" hidden></p>
+          <p id="body-series-note" class="aside" hidden></p>
         </div>
       </section>
-      <section class="group" id="diet-card" hidden>
-        <h2>Dieta del plan</h2>
-        <div class="panel">
-          <p id="diet-note" class="muted small"></p>
-          <div id="diet" class="table-wrap"></div>
-          <p id="diet-week" class="small"></p>
-          <p class="muted small">Es el plan de tu nutricionista: cualquier cambio, coméntalo en consulta.</p>
-        </div>
-      </section>
-      <section class="group" id="kcal-chart-card" hidden>
-        <h2>Gasto diario · 14 días</h2>
-        <div class="panel">
+      <section class="group wide" id="kcal-chart-card" hidden>
+        <h2 class="kicker">Gasto diario <span>· 14 días</span></h2>
+        <div class="card">
           <div id="kcal-legend" class="legend"></div>
-          <div id="ch-kcal" class="chart"></div>
-          <p id="kcal-plan-key" class="muted small"></p>
+          <div id="ch-kcal"></div>
+          <p id="kcal-plan-key" class="aside"></p>
           <div id="kcal-sessions" class="table-wrap"></div>
         </div>
       </section>
-      <section class="group">
-        <h2>Recuperación · 56 días</h2>
-        <div class="panel">
-          <div class="multiples">
-            <figure><figcaption>Sueño (h)</figcaption><div id="ch-sleep" class="chart"></div></figure>
-            <figure><figcaption>HRV nocturna (ms) · franja: tu rango base</figcaption><div id="ch-hrv" class="chart"></div></figure>
-            <figure><figcaption>FC en reposo (ppm)</figcaption><div id="ch-rhr" class="chart"></div></figure>
-            <figure><figcaption>Peso (kg)</figcaption><div id="ch-weight" class="chart"></div></figure>
-          </div>
-          <details class="more">
-            <summary>Ver datos diarios</summary>
-            <div id="daily-table" class="table-wrap"></div>
-          </details>
+      <section class="group wide" id="diet-card" hidden>
+        <h2 class="kicker">Dieta del plan</h2>
+        <div class="card">
+          <p id="diet-note" class="aside top"></p>
+          <div id="diet" class="table-wrap"></div>
+          <p id="diet-week" class="aside"></p>
+          <p class="aside">Es el plan de tu nutricionista: cualquier cambio, coméntalo en consulta.</p>
         </div>
       </section>
     </div>
   </section>
-
   <nav class="tabbar" role="tablist" aria-label="Secciones">
     <button id="t-hoy" class="tab" role="tab" type="button" aria-controls="tab-hoy" aria-selected="true" data-tab="hoy">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15.5a7.5 7.5 0 1 1 15 0"/><path d="M12 15.5l3.5-4.5"/><path d="M3 19.5h18"/></svg>
@@ -268,7 +275,6 @@
     </button>
   </nav>
 </div>
-<div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="boot.js"></script>
 <script src="coach.js"></script>
 </body>

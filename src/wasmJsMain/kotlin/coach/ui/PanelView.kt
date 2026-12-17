@@ -15,6 +15,8 @@ import coach.presentation.intensity
 import coach.presentation.predictions
 import coach.presentation.spikes
 import coach.presentation.vo2
+import coach.presentation.signalCards
+import coach.presentation.weekTiles
 import coach.presentation.weekLabel
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -48,6 +50,8 @@ class PanelView(private val controller: PanelController, private val scope: Coro
     private var selectedWeek: String? = null
     private var payload: Payload? = null
     private var currentTab = "hoy"
+    /** Días de las gráficas de recuperación (14, 28 o 56). */
+    private var recoveryDays = 28
 
     fun bind() {
         loginButton.addEventListener("click", { _: Event -> controller.login() })
@@ -60,7 +64,15 @@ class PanelView(private val controller: PanelController, private val scope: Coro
             selectedWeek = weekSelect.value
             payload?.let(::renderWeek)
         })
-        document.addEventListener("scroll", { _: Event -> Tip.hide() })
+        Charts.bind()
+        for (b in queryAll("#range button")) {
+            val btn = b as HTMLButtonElement
+            btn.addEventListener("click", { _: Event ->
+                recoveryDays = btn.getAttribute("data-days")?.toIntOrNull() ?: 28
+                for (o in queryAll("#range button")) o.setAttribute("aria-checked", (o == btn).toString())
+                payload?.let { renderRecovery(it.diario, recoveryDays, it.metricas.umbrales.suenoObjetivo) }
+            })
+        }
         for (t in tabs) required<HTMLButtonElement>("t-$t").addEventListener("click", { _: Event -> selectTab(t) })
         required<HTMLButtonElement>("go-run").addEventListener("click", { _: Event -> selectTab("carrera") })
         scope.launch { controller.state.collect(::render) }
@@ -68,7 +80,7 @@ class PanelView(private val controller: PanelController, private val scope: Coro
 
     /** Pestañas: solo estado de interfaz. Al cambiar, arriba del todo y una entrada corta (200 ms). */
     private fun selectTab(tab: String) {
-        Tip.hide()
+        Charts.clearAll()
         if (tab == currentTab) {
             window.scrollTo(0.0, 0.0)
             return
@@ -86,13 +98,36 @@ class PanelView(private val controller: PanelController, private val scope: Coro
             }
         }
         window.scrollTo(0.0, 0.0)
+        Charts.refresh() // los gráficos de una pestaña oculta se dibujan al mostrarse
         updateThemeColor()
     }
 
-    /** Barra de estado del iPhone: color del nivel en Hoy, el del fondo en el resto. */
+    /** De una tarjeta de Hoy a su gráfico completo. */
+    private fun open(key: String) {
+        when (key) {
+            "km" -> selectTab("carrera")
+            "series" -> selectTab("fuerza")
+            "kcal" -> openFigure("kcal-chart-card")
+            else -> openFigure("fig-$key")
+        }
+    }
+
+    private fun openFigure(id: String) {
+        selectTab("cuerpo")
+        val target = document.getElementById(id) as? HTMLElement ?: return
+        window.requestAnimationFrame {
+            val top = target.getBoundingClientRect().top + window.scrollY - (window.innerHeight - target.offsetHeight) / 2.0
+            window.scrollTo(0.0, maxOf(0.0, top))
+            target.classList.remove("flash")
+            target.getBoundingClientRect()
+            target.classList.add("flash")
+        }
+    }
+
+    /** Barra de estado del iPhone: el color del fondo (el dorsal va dentro, con margen). */
     private fun updateThemeColor() {
         val meta = document.getElementById("theme-color") ?: return
-        val probe = if (currentTab == "hoy") required<HTMLElement>("readiness") else document.body ?: return
+        val probe = document.body ?: return
         meta.setAttribute("content", window.getComputedStyle(probe).backgroundColor)
     }
 
@@ -143,12 +178,13 @@ class PanelView(private val controller: PanelController, private val scope: Coro
             ?: document.body?.removeAttribute("data-nivel")
         renderHeader(m.fecha, m.semanaActual, p.estado)
         renderReadiness(readiness)
+        renderSignals(Presenters.signalCards(m, p.diario), ::open)
+        renderWeekTiles(Presenters.weekTiles(m, p.diario), ::open)
         renderOpinion("hoy", "Último entreno", Presenters.latestOpinion(p.opiniones))
         renderOpinion("run", "Última carrera", Presenters.latestOpinion(p.opiniones, "carrera"))
         renderOpinion("gym", "Último entreno de fuerza", Presenters.latestOpinion(p.opiniones, "fuerza"))
         renderEnergy(m.energia?.let { Presenters.energy(it) })
         renderAlerts(Presenters.alerts(m))
-        renderTiles(m)
         val r = m.rendimiento
         val pace = r?.let { Presenters.easyPace(it.ritmoRodaje) }
         val spikes = Presenters.spikes(m.carrera.picos)
@@ -172,7 +208,7 @@ class PanelView(private val controller: PanelController, private val scope: Coro
         // Cuerpo
         renderComposition(Presenters.composition(m.composicion, m.objetivo.fase))
         renderNutrition(m.nutricion?.let(Presenters::nutrition))
-        renderRecovery(p.diario)
+        renderRecovery(p.diario, recoveryDays, m.umbrales.suenoObjetivo)
         window.requestAnimationFrame { updateThemeColor() }
     }
 

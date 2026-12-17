@@ -39,11 +39,6 @@ fun clock(seconds: Int): String {
 
 private fun signedClock(delta: Int): String = (if (delta > 0) "+" else if (delta < 0) "−" else "") + clock(abs(delta))
 
-private fun signedEs(v: Double, decimals: Int = 1): String {
-    val s = v.es(decimals)
-    return if (v > 0 && s != "0") "+$s" else s
-}
-
 private val DISTANCES = mapOf("5K" to "5 km", "10K" to "10 km", "21K" to "Media")
 private val SPIKE_LEVELS = mapOf(
     "pequeno" to ("Pico pequeño" to Tone.WARN),

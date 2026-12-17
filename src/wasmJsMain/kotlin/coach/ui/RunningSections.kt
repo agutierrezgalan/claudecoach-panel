@@ -32,19 +32,18 @@ fun renderRunLink(pace: EasyPaceView?, spikes: SpikesView) {
     val b = required<HTMLElement>("go-run")
     b.clear()
     val spike = spikes.rows.firstOrNull { it.tone == Tone.BAD } ?: spikes.rows.firstOrNull()
-    val tone = spike?.tone ?: Tone.MUTED
-    b.add(icon(if (spike != null) Icon.ALERT else Icon.CLOCK, "ico " + tone.css()))
-    val title = pace?.let { "Rodaje suave a ${it.pace} /km" } ?: "Carrera"
-    val sub = listOfNotNull(
-        spike?.let { "${spikes.title} el ${it.date} (${it.excess})" },
-        pace?.hrCap,
-    ).joinToString(" · ").ifEmpty { "Ritmos, picos y predicciones" }
-    val main = b.add(el("span", "row-main"))
-    main.add(el("span", "row-label", title))
-    main.add(el("span", "row-sub", sub))
-    (main.lastElementChild as HTMLElement).css("display", "block")
+    val main = b.add(el("span", "link-main"))
+    main.add(el("span", "link-kicker", "Rodaje suave"))
+    val big = main.add(el("b", "link-big", pace?.pace ?: "—"))
+    if (pace != null) big.add(el("small", null, " /km"))
+    main.add(el("span", "link-sub", pace?.hrCap ?: "Ritmos, picos y predicciones"))
+    if (spike != null) {
+        val p = main.add(el("span", "link-flag " + spike.tone.css()))
+        p.add(icon(Icon.ALERT))
+        p.add(el("span", null, "${spikes.title} el ${spike.date} (${spike.excess})"))
+    }
     b.add(icon(Icon.CHEVRON, "ico chev"))
-    b.setAttribute("aria-label", "$title: $sub. Abrir Carrera")
+    b.setAttribute("aria-label", "Rodaje suave a ${pace?.pace ?: "sin dato"} por km. Abrir Carrera")
 }
 
 fun renderSpikes(v: SpikesView) {
@@ -53,25 +52,22 @@ fun renderSpikes(v: SpikesView) {
     val host = required<HTMLElement>("spikes")
     host.clear()
     if (v.rows.isEmpty()) return
-    val ul = host.add(el("ul", "list inset")) as HTMLElement
+    val ul = host.add(el("ul", "list")) as HTMLElement
     for (r in v.rows) ul.add(listRow("${r.date} · ${r.km} km", r.excess, r.label, tone = r.tone, leading = Icon.ALERT, valueTone = r.tone))
 }
 
+/** Predicciones como marcadores de meta: distancia, tiempo y cambio frente a hace 90 días. */
 fun renderPredictions(v: PredictionsView) {
     val host = required<HTMLElement>("pred")
     host.clear()
     if (v.rows.isEmpty()) {
-        host.add(el("div", "empty", "Sin tramos rápidos de 5 o 10 km en tus carreras de 90 días"))
+        host.add(el("div", "card empty", "Sin tramos rápidos de 5 o 10 km en tus carreras de 90 días"))
     } else {
-        val t = host.add(el("table"))
-        val head = t.add(el("thead")).add(el("tr"))
-        listOf("Distancia", "Ahora", "vs hace 90 días").forEachIndexed { i, h -> head.add(el("th", if (i > 0) "n" else null, h)) }
-        val body = t.add(el("tbody"))
         for (r in v.rows) {
-            val tr = body.add(el("tr"))
-            tr.add(el("td", null, r.distance))
-            tr.add(el("td", "n strong", r.time))
-            val c = tr.add(el("td", "n " + r.tone.css(), r.change.ifEmpty { "—" }))
+            val card = host.add(el("div", "race"))
+            card.add(el("span", "race-dist", r.distance))
+            card.add(el("b", "race-time", r.time))
+            val c = card.add(el("span", "race-chg " + r.tone.css(), r.change.ifEmpty { "sin referencia" }))
             if (r.change.isNotEmpty()) c.setAttribute("aria-label", if (r.tone == Tone.GOOD) "${r.change}, más rápido" else r.change)
         }
     }
@@ -81,7 +77,7 @@ fun renderPredictions(v: PredictionsView) {
 fun renderVo2(v: MetricView, r: Rendimiento) {
     val fig = required<HTMLElement>("vo2-fig")
     bigFigure(fig, v.value, " ml/kg/min", v.detail, v.tone)
-    pointsChart(required("ch-vo2"), r.vo2max.serie.map { it.fecha to it.valor }, "", "VO2max de Garmin, últimos 180 días")
+    pointsChart(required("ch-vo2"), r.vo2max.serie.map { it.fecha to it.valor }, "c-run", "VO2max de Garmin, últimos 180 días", "", decimals = 1)
 }
 
 fun renderIntensity(v: IntensityView?) {
@@ -112,5 +108,5 @@ fun renderEfficiency(v: EfficiencyView, r: Rendimiento) {
     val fig = required<HTMLElement>("ef-fig")
     bigFigure(fig, v.value, "", v.change, v.tone)
     fig.add(el("div", "row-sub", v.detail)).also { (it as HTMLElement).css("flex-basis", "100%") }
-    pointsChart(required("ch-ef"), r.eficiencia.serie.map { it.fecha to it.ef }, "", "Eficiencia por rodaje suave, 56 días", decimals = 2)
+    pointsChart(required("ch-ef"), r.eficiencia.serie.map { it.fecha to it.ef }, "c-run", "Eficiencia por rodaje suave, 56 días", "", decimals = 2)
 }
