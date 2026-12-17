@@ -15,8 +15,6 @@ fun Double?.es(maxDecimals: Int = 1, suffix: String = ""): String {
     return sign + whole + (if (frac.isEmpty()) "" else ",$frac") + suffix
 }
 
-fun Int?.es(suffix: String = ""): String = if (this == null) "—" else "$this$suffix"
-
 /** Miles con punto a partir de 5 cifras (norma RAE: 9500, pero 24.457). */
 fun Int.grouped(): String {
     val digits = abs(this).toString()

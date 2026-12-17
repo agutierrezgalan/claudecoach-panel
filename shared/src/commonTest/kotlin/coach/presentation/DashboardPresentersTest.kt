@@ -70,14 +70,6 @@ class DashboardPresentersTest {
     }
 
     @Test
-    fun recoveryWindowKeepsTheLastDays() {
-        val w = Presenters.lastDays(p.diario, 14)
-        assertEquals(14, w.size)
-        assertEquals("2026-11-26", w.last().d)
-        assertEquals(56, Presenters.lastDays(p.diario, 90).size)
-    }
-
-    @Test
     fun noEnergyMeansNoEnergyTile() {
         assertNull(Presenters.weekTiles(m.copy(energia = null), p.diario).firstOrNull { it.key == "kcal" })
     }

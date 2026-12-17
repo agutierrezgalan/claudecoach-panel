@@ -25,6 +25,9 @@ data class KpiCard(
 /** Días que se ven en las tarjetas de Hoy. */
 const val SPARK_DAYS = 14
 
+/** Días del minigráfico de peso (los pesajes son menos frecuentes). */
+private const val WEIGHT_SPARK_DAYS = 28
+
 /** Señal de la preparación -> tarjeta: lo que dice el semáforo con su cifra y los últimos 14 días. */
 fun Presenters.signalCards(m: Metricas, days: List<Dia>): List<KpiCard> {
     val bySignal = m.preparacion.senales.associateBy { it.senal }
@@ -33,7 +36,7 @@ fun Presenters.signalCards(m: Metricas, days: List<Dia>): List<KpiCard> {
         true -> "Fuera de tu normalidad" to Tone.WARN
         false -> "En tu normalidad" to Tone.GOOD
     }
-    val recent = lastDays(days, SPARK_DAYS)
+    val recent = days.takeLast(SPARK_DAYS)
     val r = m.recuperacion
     val lo = r.hrv.base?.getOrNull(0)
     val hi = r.hrv.base?.getOrNull(1)
@@ -97,7 +100,7 @@ fun Presenters.weekTiles(m: Metricas, days: List<Dia>): List<KpiCard> {
         false -> "fuera de rango"
         null -> null
     }
-    val weightSpark = lastDays(days, 28).map { it.peso }
+    val weightSpark = days.takeLast(WEIGHT_SPARK_DAYS).map { it.peso }
     if (c.peso7 != null) {
         tiles += KpiCard(
             "peso",
@@ -129,6 +132,3 @@ fun Presenters.weekTiles(m: Metricas, days: List<Dia>): List<KpiCard> {
     }
     return tiles
 }
-
-/** Los últimos [n] días de la serie diaria (o todos, si hay menos). */
-fun Presenters.lastDays(days: List<Dia>, n: Int): List<Dia> = days.takeLast(n)

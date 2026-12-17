@@ -16,8 +16,6 @@ subprojects {
 
     configure<KtlintExtension> {
         version.set(rootProject.libs.versions.ktlint.cli)
-        // El código generado (fixtures del contrato) no se formatea.
-        filter { exclude { it.file.path.contains("/build/") } }
     }
     configure<DetektExtension> {
         buildUponDefaultConfig = true

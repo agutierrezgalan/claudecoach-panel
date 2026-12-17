@@ -20,16 +20,15 @@ val contractFixtures = tasks.register("generateContractFixtures") {
         file.parentFile.mkdirs()
         file.writeText(
             """
-            |// Generado por la tarea generateContractFixtures. No editar.
+            |// Generado por la tarea generateContractFixtures. No editar (ni formatear: son cadenas base64).
+            |@file:Suppress("ktlint")
+            |
             |package coach.fixtures
             |
             |import kotlin.io.encoding.Base64
             |
             |object ContractFixtures {
-            |    /** Contraseña pública del fixture SINTÉTICO (ver ClaudeCoach/entreno/contract.py). */
-            |    const val PASSWORD: String = "contrato-de-prueba-123"
             |    val PLAIN: String = Base64.decode("${b64("panel-v2.json")}").decodeToString()
-            |    val ENCRYPTED: String = Base64.decode("${b64("panel-v2.enc.json")}").decodeToString()
             |    /** GET /v1/cuaderno de ejemplo (cuaderno SINTÉTICO, contrato cuaderno v1). */
             |    val CUADERNO: String = Base64.decode("${b64("cuaderno-v1.json")}").decodeToString()
             |}
