@@ -165,9 +165,10 @@ class PanelView(
                 loginButton.disabled = state.busy
                 registerButton.disabled = state.busy
                 lockMessage.className = if (state.busy || state.error == null) "lock-msg ok" else "lock-msg"
+                val error = state.error
                 lockMessage.textContent = when {
                     state.busy -> "Verificando…"
-                    state.error != null -> Messages.onLock(state.error)
+                    error != null -> Messages.onLock(error)
                     else -> ""
                 }
                 // Sin passkey todavía o contraseña mal: se abre el registro con la contraseña

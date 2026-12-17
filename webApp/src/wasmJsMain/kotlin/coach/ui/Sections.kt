@@ -106,12 +106,14 @@ fun renderMuscles(rows: List<MuscleRow>, unmapped: Collection<String>) {
         val row = el("div", "mrow")
         row.add(el("div", "name", r.name))
         val track = el("div", "track")
-        if (r.targetLow != null && r.targetHigh != null) {
+        val targetLow = r.targetLow
+        val targetHigh = r.targetHigh
+        if (targetLow != null && targetHigh != null) {
             val band = el("div", "band")
-            band.css("left", "${r.targetLow / max * 100}%")
-            band.css("width", "${(r.targetHigh - r.targetLow) / max * 100}%")
+            band.css("left", "${targetLow / max * 100}%")
+            band.css("width", "${(targetHigh - targetLow) / max * 100}%")
             track.add(band)
-            row.setAttribute("title", "Objetivo ${r.targetLow.es()}-${r.targetHigh.es()}")
+            row.setAttribute("title", "Objetivo ${targetLow.es()}-${targetHigh.es()}")
         }
         val bar = el("div", "bar")
         bar.css("width", "${r.sets / max * 100}%")
