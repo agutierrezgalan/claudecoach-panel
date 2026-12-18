@@ -4,25 +4,6 @@
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:CuadernoRepository.kt$CuadernoRepository$suspend fun sync(): Outcome&lt;CuadernoSnapshot, LoadError&gt;</ID>
     <ID>LongParameterList:CuadernoEdits.kt$CuadernoEdits$(cuaderno: Cuaderno, id: String?, apartado: Apartado, titulo: String, newId: String, now: Long)</ID>
-    <ID>MagicNumber:ApiErrors.kt$ApiErrors$400</ID>
-    <ID>MagicNumber:ApiErrors.kt$ApiErrors$401</ID>
-    <ID>MagicNumber:ApiErrors.kt$ApiErrors$404</ID>
-    <ID>MagicNumber:ApiErrors.kt$ApiErrors$413</ID>
-    <ID>MagicNumber:ApiErrors.kt$ApiErrors$429</ID>
-    <ID>MagicNumber:ChartMath.kt$ChartMath$0.05</ID>
-    <ID>MagicNumber:ChartMath.kt$ChartMath$10.0</ID>
-    <ID>MagicNumber:ChartMath.kt$ChartMath$1e-9</ID>
-    <ID>MagicNumber:ChartMath.kt$ChartMath$5.0</ID>
-    <ID>MagicNumber:CuadernoCodec.kt$CuadernoCodec$160</ID>
-    <ID>MagicNumber:NumberFormat.kt$10</ID>
-    <ID>MagicNumber:NumberFormat.kt$3</ID>
-    <ID>MagicNumber:NumberFormat.kt$5</ID>
-    <ID>MagicNumber:NumberFormat.kt$7</ID>
-    <ID>MagicNumber:NumberFormat.kt$8</ID>
-    <ID>MagicNumber:PayloadCodec.kt$PayloadCodec$160</ID>
-    <ID>MagicNumber:PayloadCodec.kt$PayloadCodec$3</ID>
-    <ID>MagicNumber:StrengthPresenter.kt$100.0</ID>
-    <ID>MagicNumber:StrengthPresenter.kt$StrengthPresenter$5</ID>
     <ID>ReturnCount:PanelRepository.kt$PanelRepository$suspend fun openWithSession(): Outcome&lt;Payload, LoadError&gt;?</ID>
     <ID>SwallowedException:CuadernoCodec.kt$CuadernoCodec$e: IllegalArgumentException</ID>
     <ID>SwallowedException:CuadernoCodec.kt$CuadernoCodec$e: SerializationException</ID>

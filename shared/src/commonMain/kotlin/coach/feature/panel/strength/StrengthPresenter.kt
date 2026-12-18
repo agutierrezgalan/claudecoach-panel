@@ -18,10 +18,15 @@ import coach.data.panel.Revision
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+private const val PERCENT = 100.0
+
+/** Caída del e1RM (en %) a partir de la cual el cambio sale en rojo; entre esto y 0, en ámbar. */
+private const val STRONG_DROP_PCT = -5
+
 /** Cambio de tonelaje frente a la semana anterior, en % entero con signo (sin semana anterior, nada). */
 private fun tonnageChange(now: Int, previous: Int?): String? {
     if (previous == null || previous <= 0) return null
-    val percent = ((now - previous) * 100.0 / previous).roundToInt()
+    val percent = ((now - previous) * PERCENT / previous).roundToInt()
     return when {
         percent == 0 -> "Mismo tonelaje que la semana anterior"
         else -> (if (percent > 0) "+" else "−") + abs(percent) + " % de tonelaje frente a la semana anterior"
@@ -66,7 +71,7 @@ object StrengthPresenter {
     fun changeTone(changePct: Double?): Tone = when {
         changePct == null -> Tone.MUTED
         changePct >= 0 -> Tone.GOOD
-        changePct <= -5 -> Tone.BAD
+        changePct <= STRONG_DROP_PCT -> Tone.BAD
         else -> Tone.WARN
     }
 

@@ -30,9 +30,9 @@ object CuadernoCodec {
             Outcome.Ok(json.decodeFromJsonElement(Cuaderno.serializer(), root))
         }
     } catch (e: SerializationException) {
-        Outcome.Err(LoadError.Corrupt(e.message.orEmpty().take(160)))
+        Outcome.Err(LoadError.Corrupt(e.message.orEmpty().take(LoadError.Corrupt.MAX_REASON)))
     } catch (e: IllegalArgumentException) {
-        Outcome.Err(LoadError.Corrupt(e.message.orEmpty().take(160)))
+        Outcome.Err(LoadError.Corrupt(e.message.orEmpty().take(LoadError.Corrupt.MAX_REASON)))
     }
 
     fun encode(cuaderno: Cuaderno): String = json.encodeToString(Cuaderno.serializer(), cuaderno)

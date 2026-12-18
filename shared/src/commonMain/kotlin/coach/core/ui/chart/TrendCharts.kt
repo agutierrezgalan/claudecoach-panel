@@ -43,13 +43,13 @@ object TrendCharts {
             "${dates.size} días · ${withData.size} con dato",
             listOfNotNull(withData.takeIf { it.isNotEmpty() }?.let { ReadoutItem(ChartColor.BODY, "media ${format(it.average())}") }),
         )
-        val readouts = dates.indices.map { i ->
+        val readouts = dates.indices.map { day ->
             Readout(
-                dateLabels.day(dates[i]),
+                dateLabels.day(dates[day]),
                 listOfNotNull(
-                    ReadoutItem(ChartColor.BODY, values[i]?.let(format) ?: "sin dato"),
-                    average[i]?.let { ReadoutItem(if (isBars) ChartColor.INK else null, "7 d ${format(it)}") },
-                    normalRange?.let { range -> normalRangeItem(range.lows[i], range.highs[i]) },
+                    ReadoutItem(ChartColor.BODY, values[day]?.let(format) ?: "sin dato"),
+                    average[day]?.let { ReadoutItem(if (isBars) ChartColor.INK else null, "7 d ${format(it)}") },
+                    normalRange?.let { range -> normalRangeItem(range.lows[day], range.highs[day]) },
                 ),
             )
         }

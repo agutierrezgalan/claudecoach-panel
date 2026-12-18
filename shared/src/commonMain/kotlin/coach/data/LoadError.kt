@@ -32,6 +32,11 @@ sealed interface LoadError {
     /** El backend no aceptó unos cambios del cuaderno (forma o tamaño): no se reintentan. */
     data object Rejected : LoadError
 
-    /** Los datos no tienen el formato esperado. */
-    data class Corrupt(val reason: String) : LoadError
+    /** Los datos no tienen el formato esperado; [reason] es el mensaje del decodificador, recortado. */
+    data class Corrupt(val reason: String) : LoadError {
+        companion object {
+            /** Caracteres del mensaje del decodificador que se guardan (basta para reconocer el fallo). */
+            const val MAX_REASON = 160
+        }
+    }
 }
