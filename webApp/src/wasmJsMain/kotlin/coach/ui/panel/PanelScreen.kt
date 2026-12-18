@@ -5,7 +5,7 @@ import coach.feature.panel.PanelUiState
 import coach.feature.panel.PanelViewModel
 import coach.ui.chart.Charts
 import coach.ui.dom.required
-import coach.ui.notebook.CuadernoView
+import coach.ui.notebook.NotebookScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.w3c.dom.HTMLButtonElement
@@ -18,7 +18,7 @@ private const val LOADING = "Cargando…"
  * La pantalla del panel: pinta cada estado del ViewModel y le pasa los gestos del usuario.
  * Solo enseña una de tres a la vez: arranque (cargando o error), acceso o panel.
  */
-internal class PanelScreen(private val viewModel: PanelViewModel, private val notebook: CuadernoView, private val scope: CoroutineScope) {
+internal class PanelScreen(private val viewModel: PanelViewModel, private val notebook: NotebookScreen, private val scope: CoroutineScope) {
     private val boot = required<HTMLElement>("boot")
     private val app = required<HTMLElement>("app")
     private val charts = Charts()

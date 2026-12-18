@@ -4,6 +4,7 @@ import kotlinx.browser.document
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLButtonElement
 import org.w3c.dom.HTMLElement
+import org.w3c.dom.HTMLInputElement
 import org.w3c.dom.HTMLOptionElement
 
 // Utilidades DOM tipadas. Los datos SIEMPRE entran como textContent o atributos, nunca como HTML.
@@ -19,6 +20,13 @@ internal fun el(tag: String, cssClass: String? = null, text: String? = null): HT
 
 /** Botón nuevo (quien lo crea decide su type). */
 internal fun button(cssClass: String? = null, text: String? = null): HTMLButtonElement = create("button", cssClass, text)
+
+/** Campo nuevo de [type] (checkbox, text…). */
+internal fun input(type: String): HTMLInputElement {
+    val input = create<HTMLInputElement>("input", null, null)
+    input.type = type
+    return input
+}
 
 /** Opción de un desplegable: lo que se lee y su valor. */
 internal fun option(label: String, value: String): HTMLOptionElement {

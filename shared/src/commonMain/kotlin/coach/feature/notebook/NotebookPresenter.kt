@@ -1,99 +1,70 @@
 package coach.feature.notebook
 
+import coach.core.ui.Messages
+import coach.data.LoadError
 import coach.data.notebook.Apartado
+import coach.data.notebook.Bloque
 import coach.data.notebook.Cuaderno
 
+/** Del cuaderno a lo que pinta la pestaña: tarjetas, progreso, opciones de la ficha y líneas de estado. */
 object NotebookPresenter {
-    private val MESES = listOf(
-        "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
-        "noviembre", "diciembre",
-    )
-
-    fun blocks(c: Cuaderno, a: Apartado, hechos: Set<String>): List<BlockCard> {
-        val bloques = c.apartados[a]
-        return bloques.mapIndexed { i, b ->
+    fun blocks(cuaderno: Cuaderno, section: Apartado, done: Set<String>): List<BlockCard> {
+        val blocks = cuaderno.apartados[section]
+        return blocks.mapIndexed { index, block ->
             BlockCard(
-                id = b.id,
-                numero = (i + 1).toString(),
-                titulo = b.titulo,
-                seguido = b.ejercicios.size > 1,
-                ejercicios = b.ejercicios.map { e ->
+                id = block.id,
+                number = (index + 1).toString(),
+                title = block.titulo,
+                isBackToBack = block.ejercicios.size > 1,
+                exercises = block.ejercicios.map { exercise ->
                     ExerciseRow(
-                        e.id,
-                        e.nombre,
-                        e.dosis?.takeIf { it.isNotBlank() },
-                        e.notas.takeIf { it.isNotBlank() },
-                        e.descripcion.takeIf { it.isNotBlank() },
-                        e.id in hechos,
+                        id = exercise.id,
+                        name = exercise.nombre,
+                        dose = exercise.dosis?.takeIf { it.isNotBlank() },
+                        note = exercise.notas.takeIf { it.isNotBlank() },
+                        description = exercise.descripcion.takeIf { it.isNotBlank() },
+                        isDone = exercise.id in done,
                     )
                 },
-                first = i == 0,
-                last = i == bloques.lastIndex,
+                isFirst = index == 0,
+                isLast = index == blocks.lastIndex,
             )
         }
     }
 
-    fun progress(cards: List<BlockCard>): String {
-        val all = cards.flatMap { it.ejercicios }
-        return "${all.count { it.hecho }} de ${all.size} hechos"
+    fun progress(cards: List<BlockCard>): BlockProgress {
+        val exercises = cards.flatMap { it.exercises }
+        val done = exercises.count { it.isDone }
+        return BlockProgress("$done de ${exercises.size} hechos", done, exercises.size)
     }
 
-    private fun options(c: Cuaderno) = c.apartados[Apartado.RECUPERACION].flatMap { it.ejercicios }
+    fun blockChoices(blocks: List<Bloque>): List<BlockChoice> =
+        blocks.mapIndexed { index, block -> BlockChoice(block.id, "${index + 1} · ${block.titulo}") }
 
-    fun recoveryToday(c: Cuaderno, hoyHechos: Set<String>, today: String): List<RecoveryOption> {
-        val month = today.take(7)
-        val days = c.recuperacion.filter { it.fecha.startsWith(month) }
-        return options(c).map { e -> RecoveryOption(e.id, e.nombre, e.id in hoyHechos, days.count { e.id in it.hechos }) }
-    }
-
-    fun month(c: Cuaderno, today: String): MonthModel {
-        val (y, m, d) = today.split("-").map { it.toInt() }
-        val opts = options(c)
-        val byDay = c.recuperacion.associate { it.fecha to it.hechos.toSet() }
-        val prefix = today.take(8)
-        val cells = (1..daysInMonth(y, m)).map { day ->
-            val fecha = prefix + day.toString().padStart(2, '0')
-            val done = byDay[fecha].orEmpty()
-            val names = opts.filter { it.id in done }.map { it.nombre }
-            MonthCell(
-                fecha = fecha,
-                dia = day,
-                hechos = opts.map { it.id in done },
-                hoy = day == d,
-                futuro = day > d,
-                etiqueta = "$day de ${MESES[m - 1]}: " + if (names.isEmpty()) "nada" else names.joinToString(", "),
-            )
-        }
-        return MonthModel(MESES[m - 1].replaceFirstChar { it.uppercase() } + " $y", weekday(prefix + "01"), cells)
-    }
-
-    /** Línea de estado del cuaderno (sin red / cambios por enviar); null si todo está al día. */
-    fun status(pendientes: Int, sinConexion: Boolean): String? {
-        val cambios = if (pendientes == 1) "1 cambio" else "$pendientes cambios"
+    /** Línea de estado del cuaderno (sin red, cambios por enviar); null si todo está al día. */
+    fun status(pending: Int, isOffline: Boolean): String? {
+        val changes = if (pending == 1) "1 cambio" else "$pending cambios"
         return when {
-            sinConexion && pendientes == 0 -> "Sin conexión · usando la copia de este móvil"
-            sinConexion -> "Sin conexión · $cambios ${if (pendientes == 1) "pendiente" else "pendientes"}"
-            pendientes > 0 -> "Guardando $cambios…"
+            isOffline && pending == 0 -> "Sin conexión · usando la copia de este móvil"
+            isOffline -> "Sin conexión · $changes ${if (pending == 1) "pendiente" else "pendientes"}"
+            pending > 0 -> "Guardando $changes…"
             else -> null
         }
     }
 
-    /** Día de la semana de una fecha AAAA-MM-DD (0 = lunes), sin depender del reloj del navegador. */
-    fun weekday(iso: String): Int {
-        val (y0, m, d) = iso.split("-").map { it.toInt() }
-        // días desde 1970-01-01 (algoritmo civil de H. Hinnant); 1970-01-01 fue jueves (3)
-        val y = if (m <= 2) y0 - 1 else y0
-        val era = (if (y >= 0) y else y - 399) / 400
-        val yoe = y - era * 400
-        val doy = (153 * (m + (if (m > 2) -3 else 9)) + 2) / 5 + d - 1
-        val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
-        val days = era * 146097 + doe - 719468
-        return (days + 3).mod(7)
+    /** Cambios que el servidor rechazó al sincronizar; null si ninguno. */
+    fun discarded(count: Int): String? = when (count) {
+        0 -> null
+        1 -> "Un cambio no se pudo guardar: el servidor no lo aceptó."
+        else -> "$count cambios no se pudieron guardar: el servidor no los aceptó."
     }
 
-    fun daysInMonth(y: Int, m: Int): Int = when (m) {
-        2 -> if ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0) 29 else 28
-        4, 6, 9, 11 -> 30
-        else -> 31
+    /** Aviso cuando no se pudo sincronizar pero se sigue con la copia local. */
+    fun syncWarning(error: LoadError): String = when (error) {
+        LoadError.Unauthorized ->
+            "La sesión ha caducado. Tus cambios se guardan en este móvil y se enviarán cuando " +
+                "vuelvas a entrar con Face ID."
+
+        else -> Messages.of(error)
     }
 }

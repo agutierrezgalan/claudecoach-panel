@@ -2,7 +2,8 @@ package coach
 
 import coach.data.notebook.CuadernoRepository
 import coach.data.panel.PanelRepository
-import coach.feature.notebook.CuadernoController
+import coach.feature.notebook.NotebookAction
+import coach.feature.notebook.NotebookViewModel
 import coach.feature.panel.DashboardPresenter
 import coach.feature.panel.PanelAction
 import coach.feature.panel.PanelViewModel
@@ -16,7 +17,7 @@ import coach.platform.network.HttpCuadernoApi
 import coach.platform.network.HttpPanelApi
 import coach.platform.storage.IndexedDbCuadernoStore
 import coach.platform.storage.IndexedDbSessionStore
-import coach.ui.notebook.CuadernoView
+import coach.ui.notebook.NotebookScreen
 import coach.ui.panel.PanelScreen
 import kotlinx.coroutines.MainScope
 
@@ -24,7 +25,7 @@ import kotlinx.coroutines.MainScope
 fun main() {
     val scope = MainScope()
     val sessions = IndexedDbSessionStore()
-    val notebook = CuadernoController(
+    val notebook = NotebookViewModel(
         CuadernoRepository(HttpCuadernoApi(), IndexedDbCuadernoStore(), sessions, BrowserClock),
         scope,
         BrowserClock,
@@ -35,12 +36,12 @@ fun main() {
         DashboardPresenter(IntlDateLabels),
         scope,
     )
-    PanelScreen(panel, CuadernoView(notebook, scope), scope).bind()
+    PanelScreen(panel, NotebookScreen(notebook, scope), scope).bind()
     // Vuelve la red: el panel se carga y lo editado sin conexión se envía solo
     Connectivity.onChange { isOnline ->
         if (isOnline) {
             panel.onAction(PanelAction.Reconnected)
-            notebook.sync()
+            notebook.onAction(NotebookAction.Reconnected)
         }
     }
     registerServiceWorker()

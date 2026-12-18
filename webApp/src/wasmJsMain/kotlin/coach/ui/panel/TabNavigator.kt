@@ -2,7 +2,7 @@ package coach.ui.panel
 
 import coach.ui.chart.Charts
 import coach.ui.dom.required
-import coach.ui.notebook.CuadernoView
+import coach.ui.notebook.NotebookScreen
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.HTMLButtonElement
@@ -28,7 +28,7 @@ private const val FLASH = "flash"
  * Navegación entre pestañas: estado solo de interfaz, como la navegación de Compose. Al cambiar, arriba del todo
  * y una entrada corta. Sin conexión solo se abre el Cuaderno; el resto enseña «Sin red».
  */
-internal class TabNavigator(private val charts: Charts, private val notebook: CuadernoView) {
+internal class TabNavigator(private val charts: Charts, private val notebook: NotebookScreen) {
     private val offlineScreen = required<HTMLElement>("tab-offline")
     private var current = Tab.TODAY
     private var isOffline = false
