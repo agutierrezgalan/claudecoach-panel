@@ -6,7 +6,7 @@ import coach.core.ui.chart.ChartModel
 data class EnergyRow(val label: String, val value: String, val sub: String)
 
 /** Un día del gráfico: tramos apilados (Garmin, gimnasio sin reloj), plan de dieta y tooltip. */
-data class EnergyDay(val date: String, val parts: List<Double>, val plan: Double?, val partial: Boolean, val tip: List<String>)
+data class EnergyDay(val date: String, val parts: List<Double>, val plan: Double?, val isPartial: Boolean, val tip: List<String>)
 
 data class EnergySession(val title: String, val sub: String, val value: String)
 

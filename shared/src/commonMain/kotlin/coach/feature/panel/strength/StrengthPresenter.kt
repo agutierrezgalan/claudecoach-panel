@@ -19,11 +19,13 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Cambio de tonelaje frente a la semana anterior, en % entero con signo (sin semana anterior, nada). */
-private fun tonnageChange(now: Int, prev: Int?): String? {
-    if (prev == null || prev <= 0) return null
-    val pct = ((now - prev) * 100.0 / prev).roundToInt()
-    if (pct == 0) return "Mismo tonelaje que la semana anterior"
-    return (if (pct > 0) "+" else "−") + abs(pct) + " % de tonelaje frente a la semana anterior"
+private fun tonnageChange(now: Int, previous: Int?): String? {
+    if (previous == null || previous <= 0) return null
+    val percent = ((now - previous) * 100.0 / previous).roundToInt()
+    return when {
+        percent == 0 -> "Mismo tonelaje que la semana anterior"
+        else -> (if (percent > 0) "+" else "−") + abs(percent) + " % de tonelaje frente a la semana anterior"
+    }
 }
 
 /**
@@ -42,21 +44,22 @@ object StrengthPresenter {
 
     fun muscleName(key: String): String = MUSCLES[key] ?: key
 
-    fun muscles(m: Metricas, week: String): List<MuscleRow> {
-        val w = m.fuerza.semanas.firstOrNull { it.semana == week } ?: m.fuerza.semanas.lastOrNull() ?: return emptyList()
-        val keys = (m.fuerza.volumen.keys + w.porMusculo.keys).distinct()
-        return keys.map { k ->
-            val target = m.fuerza.volumen[k]?.objetivo
-            val lo = target?.getOrNull(0)
-            val hi = target?.getOrNull(1)
-            val sets = w.porMusculo[k] ?: 0.0
+    fun muscles(metrics: Metricas, week: String): List<MuscleRow> {
+        val strength = metrics.fuerza
+        val shown = strength.semanas.firstOrNull { it.semana == week } ?: strength.semanas.lastOrNull() ?: return emptyList()
+        val keys = (strength.volumen.keys + shown.porMusculo.keys).distinct()
+        return keys.map { muscle ->
+            val target = strength.volumen[muscle]?.objetivo
+            val low = target?.getOrNull(0)
+            val high = target?.getOrNull(1)
+            val sets = shown.porMusculo[muscle] ?: 0.0
             val status = when {
-                lo == null || hi == null -> MuscleStatus.NONE
-                sets < lo -> MuscleStatus.LOW
-                sets > hi -> MuscleStatus.HIGH
+                low == null || high == null -> MuscleStatus.NONE
+                sets < low -> MuscleStatus.LOW
+                sets > high -> MuscleStatus.HIGH
                 else -> MuscleStatus.OK
             }
-            MuscleRow(k, muscleName(k), sets, lo, hi, status)
+            MuscleRow(muscle, muscleName(muscle), sets, low, high, status)
         }.filter { it.sets > 0 || (it.targetLow ?: 0.0) > 0 }
     }
 
@@ -67,34 +70,34 @@ object StrengthPresenter {
         else -> Tone.WARN
     }
 
-    fun review(r: Revision): ReviewModel {
-        val (tone, label) = when (r.tono) {
+    fun review(review: Revision): ReviewModel {
+        val (tone, label) = when (review.tono) {
             "bien" -> Tone.GOOD to "Bien"
             "ojo" -> Tone.WARN to "Ojo"
             "mal" -> Tone.BAD to "A revisar"
             else -> Tone.MUTED to "Revisión"
         }
         return ReviewModel(
-            week = "${weekLabel(r.semana)} · ${shortDate(r.desde)}–${shortDate(r.hasta)}",
-            title = r.titulo,
+            week = "${weekLabel(review.semana)} · ${shortDate(review.desde)}–${shortDate(review.hasta)}",
+            title = review.titulo,
             tone = tone,
             toneLabel = label,
             figures = listOf(
-                "Sesiones" to "${r.sesiones.hechas}/${r.sesiones.plan}",
-                "Series" to r.series.toString(),
-                "Tonelaje (kg)" to r.tonelajeKg.grouped(),
+                "Sesiones" to "${review.sesiones.hechas}/${review.sesiones.plan}",
+                "Series" to review.series.toString(),
+                "Tonelaje (kg)" to review.tonelajeKg.grouped(),
             ),
-            tonnageChange = tonnageChange(r.tonelajeKg, r.tonelajePrevKg),
-            records = r.records,
-            good = r.bien,
-            changes = r.cambios.map { ChangeModel(it.ejercicio, "${it.antes} → ${it.despues}", it.motivo) },
-            focus = r.foco,
-            nextWeek = if (r.descarga) "La semana que viene es de descarga" else null,
+            tonnageChange = tonnageChange(review.tonelajeKg, review.tonelajePrevKg),
+            records = review.records,
+            good = review.bien,
+            changes = review.cambios.map { ChangeModel(it.ejercicio, "${it.antes} → ${it.despues}", it.motivo) },
+            focus = review.foco,
+            nextWeek = if (review.descarga) "La semana que viene es de descarga" else null,
         )
     }
 
     /** La revisión más reciente (la que se enseña). */
-    fun latestReview(revs: List<Revision>): ReviewModel? = revs.maxByOrNull { it.semana }?.let { review(it) }
+    fun latestReview(reviews: List<Revision>): ReviewModel? = reviews.maxByOrNull { it.semana }?.let { review(it) }
 
     /** Semanas del selector, de la más nueva a la más vieja; la actual dice «(en curso)». */
     fun weekOptions(fuerza: Fuerza, currentWeek: String): List<WeekOption> = fuerza.semanas.reversed().map {
@@ -116,13 +119,14 @@ object StrengthPresenter {
         return fuerza.e1rm.map { e1rmRow(it, weeks) }
     }
 
-    private fun e1rmRow(e: E1rm, weeks: List<String>): E1rmRow {
-        val last = e.ultima
-        val weekly = weeks.map { e.porSemana[it] }
-        val change = e.cambio
+    private fun e1rmRow(e1rm: E1rm, weeks: List<String>): E1rmRow {
+        val last = e1rm.ultima
+        val weekly = weeks.map { e1rm.porSemana[it] }
+        val change = e1rm.cambio
         return E1rmRow(
-            exercise = e.ejercicio,
-            summary = "e1RM ${e.reciente.es(1, " kg")}" + if (last != null) " · últ. ${last.kg.es(1, " kg")} × ${last.reps ?: "—"}" else "",
+            exercise = e1rm.ejercicio,
+            summary =
+            "e1RM ${e1rm.reciente.es(1, " kg")}" + if (last != null) " · últ. ${last.kg.es(1, " kg")} × ${last.reps ?: "—"}" else "",
             weekly = weekly,
             trend = when {
                 change == null -> null
@@ -133,15 +137,15 @@ object StrengthPresenter {
             change = if (change == null) "—" else abs(change).es(1, " %"),
             changeTone = changeTone(change),
             changeLabel = if (change == null) "sin cambio calculable" else "cambio ${change.es(1)} %",
-            chart = e1rmChart(e, weeks, weekly),
+            chart = e1rmChart(e1rm, weeks, weekly),
         )
     }
 
-    private fun e1rmChart(e: E1rm, weeks: List<String>, weekly: List<Double?>) = ChartModel(
-        label = "e1RM de ${e.ejercicio} por semana",
+    private fun e1rmChart(e1rm: E1rm, weeks: List<String>, weekly: List<Double?>) = ChartModel(
+        label = "e1RM de ${e1rm.ejercicio} por semana",
         xLabels = weeks.map(::weekLabel),
         series = listOf(ChartSeries("e1RM", ChartColor.GYM, weekly, Mark.AREA, connectsGaps = true)),
-        summary = Readout("Mejor e1RM por semana", listOf(ReadoutItem(ChartColor.GYM, "ahora ${e.reciente.es(1, " kg")}"))),
+        summary = Readout("Mejor e1RM por semana", listOf(ReadoutItem(ChartColor.GYM, "ahora ${e1rm.reciente.es(1, " kg")}"))),
         readouts = weeks.mapIndexed { index, week ->
             Readout("Semana ${weekLabel(week)}", listOf(ReadoutItem(ChartColor.GYM, weekly[index]?.es(1, " kg") ?: "sin series")))
         },

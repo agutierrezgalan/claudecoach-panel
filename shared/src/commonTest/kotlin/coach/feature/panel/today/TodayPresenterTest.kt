@@ -7,7 +7,6 @@ import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TodayPresenterTest {
@@ -98,34 +97,5 @@ class TodayPresenterTest {
         val cards = TodayPresenter.signalCards(m.copy(preparacion = prep), p.diario)
         assertEquals("Sin datos", cards[1].state)
         assertEquals(Tone.MUTED, cards[1].tone)
-    }
-
-    @Test
-    fun weekTilesSummariseTrainingBodyAndEnergy() {
-        val tiles = TodayPresenter.weekTiles(m, p.diario)
-        assertEquals(listOf("km", "series", "peso", "kcal"), tiles.map { it.key })
-        val km = tiles[0]
-        assertEquals("21", km.value)
-        assertEquals("km", km.unit)
-        assertEquals("2 salidas · S47: 34,8 km", km.caption)
-        assertEquals(8, km.spark.size)
-        assertTrue(km.isBars)
-        val series = tiles[1]
-        assertEquals("48", series.value)
-        assertEquals("3 sesiones · S47: 48", series.caption)
-        val peso = tiles[2]
-        assertEquals("78,5", peso.value)
-        assertEquals("kg · media 7 días", peso.unit)
-        assertEquals("+0,11 kg/sem · fuera de rango", peso.caption)
-        assertEquals(Tone.WARN, peso.tone)
-        val kcal = tiles[3]
-        assertEquals("2445", kcal.value)
-        assertEquals("kcal/día · 7 días", kcal.unit)
-        assertEquals("Plan 1547", kcal.caption)
-    }
-
-    @Test
-    fun noEnergyMeansNoEnergyTile() {
-        assertNull(TodayPresenter.weekTiles(m.copy(energia = null), p.diario).firstOrNull { it.key == "kcal" })
     }
 }

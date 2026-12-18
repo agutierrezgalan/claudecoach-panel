@@ -10,8 +10,8 @@ import coach.data.panel.Opinion
  * Funciones puras: datos del contrato -> modelos de vista.
  */
 object OpinionPresenter {
-    fun opinion(o: Opinion, dates: DateLabels): OpinionModel {
-        val (tone, label) = when (o.tono) {
+    fun opinion(opinion: Opinion, dates: DateLabels): OpinionModel {
+        val (tone, label) = when (opinion.tono) {
             "bien" -> Tone.GOOD to "Bien"
             "ojo" -> Tone.WARN to "Ojo"
             "mal" -> Tone.BAD to "A revisar"
@@ -19,22 +19,22 @@ object OpinionPresenter {
         }
         return OpinionModel(
             meta = listOf(
-                if (o.tipo == "carrera") "Carrera" else "Fuerza",
-                dates.day(o.fecha.take(ISO_DATE_LENGTH)),
-                o.fecha.substringAfter('T', "").take(HOUR_MINUTE_LENGTH),
+                if (opinion.tipo == "carrera") "Carrera" else "Fuerza",
+                dates.day(opinion.fecha.take(ISO_DATE_LENGTH)),
+                opinion.fecha.substringAfter('T', "").take(HOUR_MINUTE_LENGTH),
             ).filter { it.isNotEmpty() }.joinToString(" · "),
-            title = o.titulo,
-            verdict = o.veredicto,
+            title = opinion.titulo,
+            verdict = opinion.veredicto,
             tone = tone,
             toneLabel = label,
-            points = o.puntos,
-            warnings = o.ojo,
+            points = opinion.puntos,
+            warnings = opinion.ojo,
         )
     }
 
     /** La más reciente (de un tipo, si se pide). */
-    fun latestOpinion(ops: List<Opinion>, dates: DateLabels, tipo: String? = null): OpinionModel? =
-        ops.filter { tipo == null || it.tipo == tipo }.maxByOrNull { it.fecha }?.let { opinion(it, dates) }
+    fun latestOpinion(opinions: List<Opinion>, dates: DateLabels, tipo: String? = null): OpinionModel? =
+        opinions.filter { tipo == null || it.tipo == tipo }.maxByOrNull { it.fecha }?.let { opinion(it, dates) }
 
     private const val ISO_DATE_LENGTH = 10
     private const val HOUR_MINUTE_LENGTH = 5

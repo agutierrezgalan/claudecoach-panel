@@ -52,7 +52,7 @@ class EnergyPresenterTest {
         assertEquals(listOf(2325.0, 229.0), ayer.parts)
         assertEquals(1400.0, ayer.plan)
         assertEquals("2026-11-25", ayer.date)
-        assertEquals(false, ayer.partial)
+        assertEquals(false, ayer.isPartial)
         assertEquals(
             listOf(
                 "Total 2554 kcal",
@@ -62,7 +62,7 @@ class EnergyPresenterTest {
             ),
             ayer.tip,
         )
-        assertTrue(days.last().partial)
+        assertTrue(days.last().isPartial)
         val chart = assertNotNull(EnergyPresenter.energy(e, FakeDateLabels)).chart
         assertEquals(setOf(13), chart.partial)
         assertEquals("día 2026-11-25", chart.readouts[12].title)

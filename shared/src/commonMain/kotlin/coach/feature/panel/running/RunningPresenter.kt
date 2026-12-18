@@ -16,15 +16,15 @@ import coach.data.panel.Salida
 import coach.data.panel.Vo2max
 import kotlin.math.abs
 
-private fun signedClock(delta: Int): String = (
-    if (delta > 0) {
-        "+"
-    } else if (delta < 0) {
-        "−"
-    } else {
-        ""
+/** «+0:12», «−0:12» o «0:00»: el signo menos es el tipográfico. */
+private fun signedClock(delta: Int): String {
+    val sign = when {
+        delta > 0 -> "+"
+        delta < 0 -> "−"
+        else -> ""
     }
-    ) + clock(abs(delta))
+    return sign + clock(abs(delta))
+}
 
 private val DISTANCES = mapOf("5K" to "5 km", "10K" to "10 km", "21K" to "Media")
 
@@ -41,19 +41,19 @@ private val SPIKE_LEVELS = mapOf(
  */
 object RunningPresenter {
     /** Días habituales de pista con el entrenador; null si no hay sesiones recientes. */
-    fun trackDays(p: DiasPista?): String? {
-        if (p == null || p.sesiones == 0 || p.dias.isEmpty()) return null
-        val days = if (p.dias.size == 1) p.dias[0] else p.dias.dropLast(1).joinToString(", ") + " y " + p.dias.last()
-        return "Pista con tu entrenador: $days" + p.horaMedia?.let { " (~$it)" }.orEmpty() +
-            p.ultima?.let { " · última ${shortDate(it)}" }.orEmpty()
+    fun trackDays(track: DiasPista?): String? {
+        if (track == null || track.sesiones == 0 || track.dias.isEmpty()) return null
+        val days = if (track.dias.size == 1) track.dias[0] else track.dias.dropLast(1).joinToString(", ") + " y " + track.dias.last()
+        return "Pista con tu entrenador: $days" + track.horaMedia?.let { " (~$it)" }.orEmpty() +
+            track.ultima?.let { " · última ${shortDate(it)}" }.orEmpty()
     }
 
-    fun predictions(p: Predicciones): PredictionsModel {
-        val rows = p.tiempos.map { t ->
-            val delta = t.hace90d?.let { t.segundos - it }
+    fun predictions(predictions: Predicciones): PredictionsModel {
+        val rows = predictions.tiempos.map { prediction ->
+            val delta = prediction.hace90d?.let { prediction.segundos - it }
             PredictionRow(
-                distance = DISTANCES[t.distancia] ?: t.distancia,
-                time = clock(t.segundos),
+                distance = DISTANCES[prediction.distancia] ?: prediction.distancia,
+                time = clock(prediction.segundos),
                 change = delta?.let(::signedClock).orEmpty(),
                 tone = when {
                     delta == null || delta == 0 -> Tone.MUTED
@@ -62,39 +62,39 @@ object RunningPresenter {
                 },
             )
         }
-        val source = p.esfuerzo?.let { e ->
-            "Salen de tu tramo de ${DISTANCES[e.distancia] ?: e.distancia} en ${clock(e.segundos)} del ${shortDate(e.fecha)}" +
-                (p.vdot?.let { " (VDOT ${it.es(1)})" }.orEmpty())
+        val source = predictions.esfuerzo?.let { effort ->
+            "Salen de tu tramo de ${DISTANCES[effort.distancia] ?: effort.distancia} en ${clock(effort.segundos)} " +
+                "del ${shortDate(effort.fecha)}" + (predictions.vdot?.let { " (VDOT ${it.es(1)})" }.orEmpty())
         }
-        return PredictionsModel(rows, source, p.nota)
+        return PredictionsModel(rows, source, predictions.nota)
     }
 
-    fun easyPace(r: RitmoRodaje): EasyPaceModel? {
-        val pace = r.ritmo ?: return null
-        val range = r.rango?.takeIf { it.size == 2 }?.let { (fast, slow) -> "Zona suave de Daniels: ${clock(fast)}-${clock(slow)} /km" }
+    fun easyPace(easy: RitmoRodaje): EasyPaceModel? {
+        val pace = easy.ritmo ?: return null
+        val range = easy.rango?.takeIf { it.size == 2 }?.let { (fast, slow) -> "Zona suave de Daniels: ${clock(fast)}-${clock(slow)} /km" }
         return EasyPaceModel(
             pace = clock(pace),
-            hrCap = r.fcTecho?.let { "FC media hasta $it ppm, ritmo constante" },
+            hrCap = easy.fcTecho?.let { "FC media hasta $it ppm, ritmo constante" },
             range = range,
-            note = r.nota,
+            note = easy.nota,
         )
     }
 
-    fun spikes(p: Picos): SpikesModel {
-        val rows = p.sesiones.map { s ->
-            val (label, tone) = SPIKE_LEVELS[s.nivel] ?: ("Pico" to Tone.WARN)
+    fun spikes(spikes: Picos): SpikesModel {
+        val rows = spikes.sesiones.map { session ->
+            val (label, tone) = SPIKE_LEVELS[session.nivel] ?: ("Pico" to Tone.WARN)
             SpikeRow(
-                shortDate(s.fecha),
-                s.km.es(1),
-                "+${s.excesoPct} %",
-                "$label · tu más larga de 30 días era ${s.referenciaKm.es(1)} km",
+                shortDate(session.fecha),
+                session.km.es(1),
+                "+${session.excesoPct} %",
+                "$label · tu más larga de 30 días era ${session.referenciaKm.es(1)} km",
                 tone,
             )
         }
         val worst = rows.firstOrNull { it.tone == Tone.BAD } ?: rows.firstOrNull()
         val summary = when {
-            p.referenciaKm == null -> "Sin carreras en los últimos 30 días"
-            else -> "Tu carrera más larga de 30 días: ${p.referenciaKm.es(1)} km. Hasta ${p.limiteKm.es(1)} km no es pico."
+            spikes.referenciaKm == null -> "Sin carreras en los últimos 30 días"
+            else -> "Tu carrera más larga de 30 días: ${spikes.referenciaKm.es(1)} km. Hasta ${spikes.limiteKm.es(1)} km no es pico."
         }
         return SpikesModel(
             title = worst?.label?.substringBefore(" ·") ?: "Sin picos esta semana",
@@ -104,48 +104,48 @@ object RunningPresenter {
         )
     }
 
-    fun intensity(i: Intensidad): IntensityModel? {
-        val low = i.bajaPct ?: return null
+    fun intensity(intensity: Intensidad): IntensityModel? {
+        val low = intensity.bajaPct ?: return null
         val parts = listOf(
             IntensityPart("Baja", "Z1-Z3", low),
-            IntensityPart("Umbral", "Z4", i.umbralPct ?: 0),
-            IntensityPart("Alta", "Z5", i.altaPct ?: 0),
+            IntensityPart("Umbral", "Z4", intensity.umbralPct ?: 0),
+            IntensityPart("Alta", "Z5", intensity.altaPct ?: 0),
         )
-        return IntensityModel(parts, "$low % suave", "${i.minutos} min de carrera en ${i.dias} días")
+        return IntensityModel(parts, "$low % suave", "${intensity.minutos} min de carrera en ${intensity.dias} días")
     }
 
-    fun vo2(v: Vo2max): MetricModel {
+    fun vo2(vo2: Vo2max): MetricModel {
         val parts = listOfNotNull(
-            v.cambio28d?.let { "${signedEs(it)} en 4 semanas" },
-            v.cambio90d?.let { "${signedEs(it)} en 90 días" },
+            vo2.cambio28d?.let { "${signedEs(it)} en 4 semanas" },
+            vo2.cambio90d?.let { "${signedEs(it)} en 90 días" },
         )
-        val c = v.cambio28d
+        val change = vo2.cambio28d
         return MetricModel(
-            value = v.actual.es(),
-            detail = parts.joinToString(" · ").ifEmpty { if (v.actual == null) "Sin lecturas de Garmin" else "Primeras lecturas" },
+            value = vo2.actual.es(),
+            detail = parts.joinToString(" · ").ifEmpty { if (vo2.actual == null) "Sin lecturas de Garmin" else "Primeras lecturas" },
             tone = when {
-                c == null -> Tone.MUTED
-                c >= 0.5 -> Tone.GOOD
-                c <= -0.5 -> Tone.WARN
+                change == null -> Tone.MUTED
+                change >= 0.5 -> Tone.GOOD
+                change <= -0.5 -> Tone.WARN
                 else -> Tone.MUTED
             },
         )
     }
 
-    fun efficiency(e: Eficiencia): EfficiencyModel {
-        val c = e.cambioPct
+    fun efficiency(efficiency: Eficiencia): EfficiencyModel {
+        val change = efficiency.cambioPct
         val detail = listOfNotNull(
-            "${e.rodajes} rodajes suaves",
-            e.cadencia?.let { "cadencia ${it.es(0)} ppm" },
-            e.ratioVertical?.let { "ratio vertical ${it.es(1)} %" },
+            "${efficiency.rodajes} rodajes suaves",
+            efficiency.cadencia?.let { "cadencia ${it.es(0)} ppm" },
+            efficiency.ratioVertical?.let { "ratio vertical ${it.es(1)} %" },
         ).joinToString(" · ")
         return EfficiencyModel(
-            value = e.ef28d.es(2),
-            change = c?.let { "${signedEs(it)} % vs 4 semanas previas" } ?: "Sin 4 semanas previas con que comparar",
+            value = efficiency.ef28d.es(2),
+            change = change?.let { "${signedEs(it)} % vs 4 semanas previas" } ?: "Sin 4 semanas previas con que comparar",
             tone = when {
-                c == null -> Tone.MUTED
-                c >= 2 -> Tone.GOOD
-                c <= -2 -> Tone.WARN
+                change == null -> Tone.MUTED
+                change >= 2 -> Tone.GOOD
+                change <= -2 -> Tone.WARN
                 else -> Tone.MUTED
             },
             detail = detail,

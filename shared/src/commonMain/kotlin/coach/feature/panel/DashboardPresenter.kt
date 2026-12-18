@@ -16,6 +16,7 @@ import coach.feature.panel.strength.StrengthPresenter
 import coach.feature.panel.strength.StrengthTab
 import coach.feature.panel.today.TodayPresenter
 import coach.feature.panel.today.TodayTab
+import coach.feature.panel.today.WeekSummary
 
 /** Contrato del panel + lo que eligió el usuario (semana de Fuerza y días de recuperación) -> [Dashboard]. */
 class DashboardPresenter(private val dates: DateLabels) {
@@ -40,7 +41,7 @@ class DashboardPresenter(private val dates: DateLabels) {
         return TodayTab(
             readiness = TodayPresenter.readiness(metricas.preparacion),
             signalCards = TodayPresenter.signalCards(metricas, payload.diario),
-            weekTiles = TodayPresenter.weekTiles(metricas, payload.diario),
+            weekTiles = WeekSummary.tiles(metricas, payload.diario),
             latestSession = OpinionPresenter.latestOpinion(payload.opiniones, dates),
             alerts = TodayPresenter.alerts(metricas),
             runLink = RunningPresenter.runLink(easyPace(metricas), RunningPresenter.spikes(metricas.carrera.picos)),

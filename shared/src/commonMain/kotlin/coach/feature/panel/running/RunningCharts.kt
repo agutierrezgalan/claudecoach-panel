@@ -52,11 +52,11 @@ object RunningCharts {
         )
     }
 
-    fun vo2(v: Vo2max, dates: DateLabels): ChartModel =
-        TrendCharts.points(v.serie.map { it.fecha to it.valor }, ChartColor.RUN, "VO2max de Garmin, últimos 180 días", "", dates)
+    fun vo2(vo2: Vo2max, dates: DateLabels): ChartModel =
+        TrendCharts.points(vo2.serie.map { it.fecha to it.valor }, ChartColor.RUN, "VO2max de Garmin, últimos 180 días", "", dates)
 
-    fun efficiency(e: Eficiencia, dates: DateLabels): ChartModel = TrendCharts.points(
-        e.serie.map { it.fecha to it.ef },
+    fun efficiency(efficiency: Eficiencia, dates: DateLabels): ChartModel = TrendCharts.points(
+        efficiency.serie.map { it.fecha to it.ef },
         ChartColor.RUN,
         "Eficiencia por rodaje suave, 56 días",
         "",
