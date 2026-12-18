@@ -1,11 +1,11 @@
 package coach
 
-import coach.core.Outcome
 import coach.data.notebook.CuadernoRepository
 import coach.data.panel.PanelRepository
 import coach.feature.notebook.CuadernoController
 import coach.feature.panel.DashboardPresenter
-import coach.feature.panel.PanelController
+import coach.feature.panel.PanelAction
+import coach.feature.panel.PanelViewModel
 import coach.platform.auth.WebAuthnPasskeys
 import coach.platform.device.BrowserClock
 import coach.platform.device.Connectivity
@@ -30,18 +30,19 @@ fun main() {
         BrowserClock,
         ::randomId,
     )
-    val controller = when (val passkeys = WebAuthnPasskeys.create()) {
-        is Outcome.Err -> PanelController.unavailable(passkeys.error)
-        is Outcome.Ok -> PanelController(PanelRepository(HttpPanelApi(), passkeys.value, sessions) { notebook.clear() }, scope)
-    }
-    PanelView(controller, DashboardPresenter(IntlDateLabels), CuadernoView(notebook, scope), scope).bind()
+    val panel = PanelViewModel(
+        PanelRepository(HttpPanelApi(), WebAuthnPasskeys(), sessions) { notebook.clear() },
+        DashboardPresenter(IntlDateLabels),
+        scope,
+    )
+    PanelView(panel, CuadernoView(notebook, scope), scope).bind()
     // Vuelve la red: el panel se carga y lo editado sin conexión se envía solo
     Connectivity.onChange { isOnline ->
         if (isOnline) {
-            controller.refresh()
+            panel.onAction(PanelAction.Reconnected)
             notebook.sync()
         }
     }
     registerServiceWorker()
-    controller.start()
+    panel.onAction(PanelAction.Start)
 }

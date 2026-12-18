@@ -1,12 +1,9 @@
 package coach.ui
 
-import coach.core.ui.Messages
-import coach.data.LoadError
-import coach.data.panel.Payload
 import coach.feature.panel.Dashboard
-import coach.feature.panel.DashboardPresenter
-import coach.feature.panel.PanelController
-import coach.feature.panel.PanelState
+import coach.feature.panel.PanelAction
+import coach.feature.panel.PanelUiState
+import coach.feature.panel.PanelViewModel
 import coach.feature.panel.strength.StrengthTab
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -20,15 +17,8 @@ import org.w3c.dom.HTMLOptionElement
 import org.w3c.dom.HTMLSelectElement
 import org.w3c.dom.events.Event
 
-private val REGISTER_ERRORS = setOf(LoadError.NoPasskey, LoadError.WrongPassword, LoadError.TooManyAttempts)
-
-/** Enlaza el estado del controlador con el DOM y los gestos del usuario con sus acciones. */
-class PanelView(
-    private val controller: PanelController,
-    private val dashboards: DashboardPresenter,
-    private val notebook: CuadernoView,
-    private val scope: CoroutineScope,
-) {
+/** Enlaza el estado del ViewModel con el DOM y los gestos del usuario con sus acciones. */
+class PanelView(private val viewModel: PanelViewModel, private val notebook: CuadernoView, private val scope: CoroutineScope) {
     private val boot = required<HTMLElement>("boot")
     private val lock = required<HTMLElement>("lock")
     private val app = required<HTMLElement>("app")
@@ -42,42 +32,34 @@ class PanelView(
     private val tabs = listOf("hoy", "carrera", "fuerza", "cuerpo", "cuaderno")
     private val offlineScreen = required<HTMLElement>("tab-offline")
 
-    /** Estado solo de interfaz: semana elegida en el selector (no global, no persistente). */
-    private var selectedWeek: String? = null
-    private var payload: Payload? = null
     private var currentTab = "hoy"
 
     /** Sin conexión (con sesión de antes): solo el cuaderno; el resto enseña «Sin red». */
     private var offline = false
 
-    /** Días de las gráficas de recuperación (14, 28 o 56). */
-    private var recoveryDays = 28
+    /** Último panel pintado: decide si se repinta todo (datos nuevos) o solo lo que eligió el usuario. */
+    private var shown: PanelUiState.Ready? = null
 
     fun bind() {
-        loginButton.addEventListener("click", { _: Event -> controller.login() })
+        loginButton.addEventListener("click", { _: Event -> viewModel.onAction(PanelAction.LogIn) })
         registerForm.addEventListener("submit", { ev: Event ->
             ev.preventDefault()
-            controller.register(password.value)
+            viewModel.onAction(PanelAction.Register(password.value))
         })
-        required<HTMLButtonElement>("logout").addEventListener("click", { _: Event -> controller.logout() })
-        weekSelect.addEventListener("change", { _: Event ->
-            selectedWeek = weekSelect.value
-            payload?.let { renderMuscles(dashboard(it).strength) }
-        })
+        required<HTMLButtonElement>("logout").addEventListener("click", { _: Event -> viewModel.onAction(PanelAction.LogOut) })
+        weekSelect.addEventListener("change", { _: Event -> viewModel.onAction(PanelAction.SelectWeek(weekSelect.value)) })
         Charts.bind()
-        for (b in queryAll("#range button")) {
-            val btn = b as HTMLButtonElement
-            btn.addEventListener("click", { _: Event ->
-                recoveryDays = btn.getAttribute("data-days")?.toIntOrNull() ?: 28
-                for (o in queryAll("#range button")) o.setAttribute("aria-checked", (o == btn).toString())
-                payload?.let { renderRecovery(dashboard(it).body.recovery) }
+        for (button in queryAll("#range button")) {
+            button.addEventListener("click", { _: Event ->
+                val days = button.getAttribute("data-days")?.toIntOrNull() ?: DEFAULT_RECOVERY_DAYS
+                viewModel.onAction(PanelAction.SelectRecoveryRange(days))
             })
         }
         for (t in tabs) required<HTMLButtonElement>("t-$t").addEventListener("click", { _: Event -> selectTab(t) })
         required<HTMLButtonElement>("go-run").addEventListener("click", { _: Event -> selectTab("carrera") })
         required<HTMLButtonElement>("go-nb").addEventListener("click", { _: Event -> selectTab("cuaderno") })
         notebook.bind()
-        scope.launch { controller.state.collect(::render) }
+        scope.launch { viewModel.uiState.collect(::render) }
     }
 
     /** Pestañas: solo estado de interfaz. Al cambiar, arriba del todo y una entrada corta (200 ms). */
@@ -140,50 +122,27 @@ class PanelView(
         for (e in listOf(boot, lock, app)) e.hidden = e != target
     }
 
-    private fun render(state: PanelState) {
+    private fun render(state: PanelUiState) {
         when (state) {
-            PanelState.Loading -> {
+            PanelUiState.Loading -> {
                 boot.textContent = "Cargando…"
                 show(boot)
             }
 
-            is PanelState.Failed -> {
-                boot.textContent = Messages.of(state.error)
+            is PanelUiState.Failed -> {
+                boot.textContent = state.message
                 show(boot)
             }
 
-            is PanelState.Locked -> {
-                document.body?.removeAttribute("data-nivel")
-                document.body?.let { b ->
-                    document.getElementById("theme-color")?.setAttribute("content", window.getComputedStyle(b).backgroundColor)
-                }
-                loginButton.disabled = state.busy
-                registerButton.disabled = state.busy
-                lockMessage.className = if (state.busy || state.error == null) "lock-msg ok" else "lock-msg"
-                val error = state.error
-                lockMessage.textContent = when {
-                    state.busy -> "Verificando…"
-                    error != null -> Messages.onLock(error)
-                    else -> ""
-                }
-                // Sin passkey todavía o contraseña mal: se abre el registro con la contraseña
-                if (state.error in REGISTER_ERRORS) registerBox.setAttribute("open", "")
-                show(lock)
+            is PanelUiState.Locked -> renderLocked(state)
+
+            is PanelUiState.Ready -> {
+                val previous = shown
+                shown = state
+                if (previous == null || previous.revision != state.revision) renderLoaded(state) else renderChoices(previous, state)
             }
 
-            is PanelState.Ready -> {
-                password.value = ""
-                payload = state.payload
-                renderReady(dashboard(state.payload))
-                show(app)
-                notebook.preload() // copia local al día para poder abrirlo sin red más tarde
-                if (offline) {
-                    offline = false
-                    selectTab(currentTab, force = true)
-                }
-            }
-
-            PanelState.Offline -> {
+            PanelUiState.Offline -> {
                 offline = true
                 show(app)
                 selectTab("cuaderno", force = true)
@@ -191,7 +150,47 @@ class PanelView(
         }
     }
 
-    private fun dashboard(p: Payload): Dashboard = dashboards.present(p, selectedWeek, recoveryDays)
+    private fun renderLocked(state: PanelUiState.Locked) {
+        document.body?.removeAttribute("data-nivel")
+        document.body?.let { b ->
+            document.getElementById("theme-color")?.setAttribute("content", window.getComputedStyle(b).backgroundColor)
+        }
+        loginButton.disabled = state.isVerifying
+        registerButton.disabled = state.isVerifying
+        lockMessage.className = if (state.isMessageNeutral) "lock-msg ok" else "lock-msg"
+        lockMessage.textContent = state.message
+        if (state.isRegistrationSuggested) registerBox.setAttribute("open", "")
+        show(lock)
+    }
+
+    /** Datos nuevos del servidor: se pinta todo el panel. */
+    private fun renderLoaded(state: PanelUiState.Ready) {
+        password.value = ""
+        renderReady(state.dashboard)
+        markRange(state.recoveryDays)
+        show(app)
+        notebook.preload() // copia local al día para poder abrirlo sin red más tarde
+        if (offline) {
+            offline = false
+            selectTab(currentTab, force = true)
+        }
+    }
+
+    /** Mismos datos, otra semana u otro rango de días: solo se repinta lo que cambia. */
+    private fun renderChoices(previous: PanelUiState.Ready, state: PanelUiState.Ready) {
+        if (state.dashboard.strength != previous.dashboard.strength) renderMuscles(state.dashboard.strength)
+        if (state.recoveryDays != previous.recoveryDays) {
+            markRange(state.recoveryDays)
+            renderRecovery(state.dashboard.body.recovery)
+        }
+    }
+
+    /** Marca el botón de rango (14, 28 o 56 días) que está elegido. */
+    private fun markRange(days: Int) {
+        for (button in queryAll("#range button")) {
+            button.setAttribute("aria-checked", (button.getAttribute("data-days") == days.toString()).toString())
+        }
+    }
 
     private fun renderReady(d: Dashboard) {
         val today = d.today
@@ -242,4 +241,9 @@ class PanelView(
     }
 
     private fun renderMuscles(strength: StrengthTab) = renderMuscles(strength.muscles, strength.unmapped)
+
+    private companion object {
+        /** El botón de rango marcado de inicio en index.html. */
+        const val DEFAULT_RECOVERY_DAYS = 28
+    }
 }

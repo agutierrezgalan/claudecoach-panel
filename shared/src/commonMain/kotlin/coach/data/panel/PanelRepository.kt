@@ -14,6 +14,9 @@ class PanelRepository(
     /** Borra lo demás que la app guarda en el dispositivo (copia del cuaderno, cola y casillas). */
     private val wipeLocal: suspend () -> Unit = {},
 ) {
+    /** Sin passkeys en el dispositivo no hay forma de entrar. */
+    val canUsePasskeys: Boolean get() = passkeys.isSupported
+
     /** Abre con la sesión guardada; null si no hay o ha caducado (entonces se olvida). */
     suspend fun openWithSession(): Outcome<Payload, LoadError>? {
         val token = sessions.load() ?: return null

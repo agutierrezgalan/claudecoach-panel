@@ -11,7 +11,9 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.js.Promise
 
 /** Passkeys del navegador (Face ID / Touch ID) con navigator.credentials. */
-internal class WebAuthnPasskeys private constructor() : Passkeys {
+internal class WebAuthnPasskeys : Passkeys {
+    override val isSupported: Boolean = passkeysSupported()
+
     override suspend fun create(optionsJson: String): Outcome<String, LoadError> = awaitCredential(passkeyCreate(optionsJson))
 
     override suspend fun get(optionsJson: String): Outcome<String, LoadError> = awaitCredential(passkeyGet(optionsJson))
@@ -30,11 +32,5 @@ internal class WebAuthnPasskeys private constructor() : Passkeys {
         } else {
             Outcome.Ok(result)
         }
-    }
-
-    companion object {
-        /** Passkeys si el navegador las admite; si no, el error que verá la pantalla de bloqueo. */
-        fun create(): Outcome<Passkeys, LoadError> =
-            if (passkeysSupported()) Outcome.Ok(WebAuthnPasskeys()) else Outcome.Err(LoadError.NoPasskeySupport)
     }
 }
