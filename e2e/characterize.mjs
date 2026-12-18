@@ -131,6 +131,9 @@ async function settle(page) {
   }, null, { timeout: 15000 });
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(400);
+  // La entrada escalonada del Cuaderno (.stagger) se quita con un temporizador real de 1,4 s: se espera a que acabe
+  // para que la foto no dependa de lo rápida que sea la máquina.
+  await page.waitForFunction(() => !document.querySelector('.stagger'), null, { timeout: 5000 });
 }
 
 async function open(page, url) {
