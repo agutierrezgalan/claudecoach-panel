@@ -1,6 +1,7 @@
 package coach.ui
 
 import coach.core.ui.Tone
+import coach.ui.chart.sparkChart
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLElement
 
@@ -124,8 +125,24 @@ fun kpiCard(c: coach.feature.panel.today.KpiCard, compact: Boolean, onOpen: ((St
     val v = body.add(el("div", "kpi-val"))
     v.add(el("b", null, c.value))
     v.add(el("small", null, c.unit))
-    body.add(spark(c.spark, KPI_COLOR[c.key] ?: "c-body", bars = c.bars, band = c.band, reference = c.reference))
+    body.add(sparkChart(c.spark, KPI_COLOR[c.key] ?: "c-body", isBars = c.bars, band = c.band, reference = c.reference))
     card.add(el("p", "kpi-cap" + if (c.state == null && c.tone != coach.core.ui.Tone.MUTED) " " + c.tone.css() else "", c.caption))
     card.setAttribute("aria-label", listOfNotNull(c.label, "${c.value} ${c.unit}", c.state, c.caption).joinToString(". "))
     return card
+}
+
+/** Tabla sencilla; las columnas de [numeric] van alineadas a la derecha. */
+fun table(headers: List<String>, rows: List<List<String>>, numeric: Set<Int>): Element {
+    val t = el("table")
+    val tr = el("tr")
+    headers.forEachIndexed { i, hd -> tr.add(el("th", if (i in numeric) "n" else null, hd)) }
+    t.add(el("thead")).add(tr)
+    val tb = el("tbody")
+    for (r in rows) {
+        val row = el("tr")
+        r.forEachIndexed { i, c -> row.add(el("td", if (i in numeric) "n" else null, c)) }
+        tb.add(row)
+    }
+    t.add(tb)
+    return t
 }

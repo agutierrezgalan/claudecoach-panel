@@ -9,6 +9,7 @@ import coach.feature.panel.running.MetricView
 import coach.feature.panel.running.PredictionsView
 import coach.feature.panel.running.RunLinkView
 import coach.feature.panel.running.SpikesView
+import coach.ui.chart.Charts
 import org.w3c.dom.HTMLElement
 
 // Pestaña Carrera: ritmo de rodaje, picos de distancia, predicciones, VO2max, intensidad y eficiencia.

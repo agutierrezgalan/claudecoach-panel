@@ -1,6 +1,7 @@
 package coach.ui
 
 import coach.feature.panel.energy.EnergyView
+import coach.ui.chart.Charts
 import org.w3c.dom.HTMLElement
 
 // Calorías gastadas: resumen en Hoy y gráfico de 14 días en Cuerpo.

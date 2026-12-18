@@ -5,6 +5,7 @@ import coach.feature.panel.PanelAction
 import coach.feature.panel.PanelUiState
 import coach.feature.panel.PanelViewModel
 import coach.feature.panel.strength.StrengthTab
+import coach.ui.chart.Charts
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope

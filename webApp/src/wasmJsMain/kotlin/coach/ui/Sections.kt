@@ -16,6 +16,8 @@ import coach.feature.panel.today.HeaderView
 import coach.feature.panel.today.KpiCard
 import coach.feature.panel.today.ReadinessView
 import coach.feature.panel.today.SignalState
+import coach.ui.chart.Charts
+import coach.ui.chart.sparkChart
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.Event
 
@@ -149,7 +151,7 @@ fun renderE1rm(rows: List<E1rmRow>) {
         val ex = row.add(el("span", "ex"))
         ex.add(el("span", "ex-name", e.exercise))
         ex.add(el("span", "ex-sub", e.summary))
-        row.add(spark(e.weekly, "c-gym", w = 84.0, h = 30.0))
+        row.add(sparkChart(e.weekly, "c-gym", width = 84.0, height = 30.0))
         val chg = el("span", "chg " + e.changeTone.css())
         when (e.trend) {
             Trend.UP -> chg.add(icon(Icon.UP))
