@@ -22,3 +22,11 @@ data class IntensityView(val parts: List<IntensityPart>, val headline: String, v
 data class MetricView(val value: String, val detail: String, val tone: Tone)
 
 data class EfficiencyView(val value: String, val change: String, val tone: Tone, val detail: String)
+
+/** Acceso a Carrera desde Hoy: ritmo de rodaje y, si hay, el pico de distancia más serio. */
+data class RunLinkView(val pace: String?, val sub: String, val flag: RunFlag?, val ariaLabel: String)
+
+data class RunFlag(val text: String, val tone: Tone)
+
+/** Una salida reciente con su barra relativa a la más larga (en %, mínimo 4 para que se vea). */
+data class RecentRunRow(val date: String, val km: String, val barPercent: Double, val pace: String, val heartRate: String)

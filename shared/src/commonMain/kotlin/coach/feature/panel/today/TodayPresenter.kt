@@ -5,8 +5,10 @@ import coach.core.format.hoursClock
 import coach.core.format.hoursMinutes
 import coach.core.format.signedEs
 import coach.core.format.weekLabel
+import coach.core.ui.DateLabels
 import coach.core.ui.Tone
 import coach.data.panel.Dia
+import coach.data.panel.Estado
 import coach.data.panel.Metricas
 import coach.data.panel.Nivel
 import coach.data.panel.Preparacion
@@ -179,4 +181,39 @@ object TodayPresenter {
         }
         return tiles
     }
+
+    /** «jue, 26 nov · S48», el número de semana para el dorsal y Garmin/Hevy con su última sincronización. */
+    fun header(fecha: String, semana: String, estado: Map<String, Estado>, dates: DateLabels): HeaderView = HeaderView(
+        subtitle = "${dates.day(fecha)} · ${weekLabel(semana)}",
+        weekNumber = semana.substringAfter("-W").trimStart('0'),
+        sources = SOURCES.map { (key, name) -> syncSource(name, estado[key]) },
+    )
+
+    /** Lo último que llegó de cada fuente, con su fecha. */
+    fun freshness(frescura: Map<String, String?>, dates: DateLabels): List<FreshnessRow> =
+        frescura.map { (key, date) -> FreshnessRow(FRESHNESS_NAMES[key] ?: key, date?.let(dates::day) ?: "—") }
+
+    private fun syncSource(name: String, estado: Estado?): SyncSource {
+        val isSynced = estado?.ok == true
+        return SyncSource(
+            name = name,
+            isSynced = isSynced,
+            ariaLabel = name + if (isSynced) " sincronizado" else " sin sincronizar",
+            title = when {
+                estado == null -> "$name: sin datos"
+                isSynced -> "$name: última sincronización ${estado.ultimaOk.orEmpty()}"
+                else -> "$name: falló (último OK ${estado.ultimaOk ?: "nunca"})"
+            },
+        )
+    }
+
+    private val SOURCES = listOf("garmin" to "Garmin", "hevy" to "Hevy")
+
+    private val FRESHNESS_NAMES = mapOf(
+        "hevy_ultimo_entreno" to "Último entreno (Hevy)",
+        "garmin_ultima_actividad" to "Última actividad (Garmin)",
+        "garmin_ultimo_sueno" to "Último sueño",
+        "garmin_ultimo_hrv" to "Último HRV",
+        "garmin_ultimo_peso" to "Último peso",
+    )
 }

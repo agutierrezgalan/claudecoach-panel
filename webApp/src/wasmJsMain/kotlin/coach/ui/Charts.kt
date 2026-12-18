@@ -1,7 +1,11 @@
 package coach.ui
 
 import coach.core.format.es
+import coach.core.ui.chart.ChartColor
 import coach.core.ui.chart.ChartMath
+import coach.core.ui.chart.ChartModel
+import coach.core.ui.chart.Mark
+import coach.core.ui.chart.Readout
 import kotlinx.browser.document
 import kotlinx.browser.window
 import org.w3c.dom.Element
@@ -17,38 +21,9 @@ import kotlin.math.min
 // Se leen con el dedo: al tocar o arrastrar, la lectura de ENCIMA del gráfico muestra el día y sus
 // valores (el dedo no la tapa). Con ratón, al pasar; con teclado, flechas. Un solo eje Y siempre.
 
-enum class Mark { LINE, AREA, BARS, DOTS }
-
-/** Una serie: nombre, clase de color (c-run, c-gym, c-body…), valores alineados con el eje X y su marca. */
-class Series(val name: String, val cls: String, val values: List<Double?>, val mark: Mark, val connect: Boolean = false)
-
-/** Lectura: título (día) y valores con su muestra de color. */
-class Readout(val title: String, val items: List<Pair<String?, String>>)
-
-class ChartSpec(
-    val label: String,
-    val n: Int,
-    val xLabel: (Int) -> String,
-    val series: List<Series>,
-    val readout: (Int?) -> Readout,
-    val decimals: Int = 0,
-    val zero: Boolean = false,
-    val band: Pair<List<Double?>, List<Double?>>? = null,
-    val reference: Pair<Double, String>? = null,
-    /** Barras apiladas (las series BARS se apilan en orden). */
-    val stacked: Boolean = false,
-    /** Marca horizontal por barra (p. ej. kcal del plan). */
-    val targets: List<Double?>? = null,
-    /** Índices aún en curso (semana o día sin acabar): más claros. */
-    val partial: Set<Int> = emptySet(),
-    val height: Int = 176,
-    val xTicks: Int = 4,
-    val empty: String = "Aún no hay datos suficientes",
-)
-
 /** Gráficos montados: se vuelven a dibujar al cambiar el ancho (giro, pestaña que se muestra). */
 object Charts {
-    private class Mounted(val host: HTMLElement, var spec: ChartSpec, var width: Int, val clear: () -> Unit)
+    private class Mounted(val host: HTMLElement, var spec: ChartModel, var width: Int, val clear: () -> Unit)
     private val mounted = mutableListOf<Mounted>()
     private var seq = 0
 
@@ -61,7 +36,7 @@ object Charts {
         })
     }
 
-    fun mount(host: HTMLElement, spec: ChartSpec) {
+    fun mount(host: HTMLElement, spec: ChartModel) {
         mounted.removeAll { it.host == host || !it.host.isConnected }
         val m = Mounted(host, spec, -1) { }
         mounted += m
@@ -84,13 +59,13 @@ object Charts {
         render(m.host, m.spec, w.toDouble(), ++seq)
     }
 
-    private fun render(host: HTMLElement, spec: ChartSpec, w: Double, id: Int) {
+    private fun render(host: HTMLElement, spec: ChartModel, w: Double, id: Int) {
         host.clear()
         host.classList.add("chart")
         host.classList.remove("scrub")
         val values = spec.series.flatMap { s -> s.values.filterNotNull() }
-        if (spec.n < 2 || (values.size < 2 && spec.series.none { it.mark == Mark.BARS && it.values.any { v -> v != null } })) {
-            host.add(el("div", "empty", spec.empty))
+        if (spec.size < 2 || (values.size < 2 && spec.series.none { it.mark == Mark.BARS && it.values.any { v -> v != null } })) {
+            host.add(el("div", "empty", spec.emptyText))
             return
         }
         val ro = host.add(el("div", "readout")) as HTMLElement
@@ -100,10 +75,10 @@ object Charts {
         fun showReadout(r: Readout) {
             roTitle.textContent = r.title
             roItems.clear()
-            for ((cls, text) in r.items) {
-                val it = roItems.add(el("span", "ro-item"))
-                if (cls != null) it.add(el("i", "sw $cls"))
-                it.add(el("b", null, text))
+            for (item in r.items) {
+                val shown = roItems.add(el("span", "ro-item"))
+                item.color?.let { shown.add(el("i", "sw ${it.cssClass}")) }
+                shown.add(el("b", null, item.text))
             }
         }
         showReadout(spec.readout(null))
@@ -118,8 +93,8 @@ object Charts {
         val bars = spec.series.filter { it.mark == Mark.BARS }
         val isBars = bars.isNotEmpty()
         val all = mutableListOf<Double>()
-        if (spec.stacked) {
-            for (i in 0 until spec.n) all += bars.sumOf { it.values.getOrNull(i) ?: 0.0 }
+        if (spec.isStacked) {
+            for (i in 0 until spec.size) all += bars.sumOf { it.values.getOrNull(i) ?: 0.0 }
             spec.series.filter { it.mark != Mark.BARS }.forEach { s -> all += s.values.filterNotNull() }
         } else {
             spec.series.forEach { s -> all += s.values.filterNotNull() }
@@ -128,13 +103,13 @@ object Charts {
             all += lo.filterNotNull()
             all += hi.filterNotNull()
         }
-        spec.reference?.let { all += it.first }
+        spec.reference?.let { all += it.value }
         spec.targets?.let { all += it.filterNotNull() }
-        val ticks = ChartMath.ticks(all.min(), all.max(), target = 3, zero = spec.zero || isBars)
-        val slot = pw / spec.n
-        fun x(i: Int) = if (isBars) l + slot * i + slot / 2 else l + i * pw / (spec.n - 1)
+        val ticks = ChartMath.ticks(all.min(), all.max(), target = 3, zero = isBars)
+        val slot = pw / spec.size
+        fun x(i: Int) = if (isBars) l + slot * i + slot / 2 else l + i * pw / (spec.size - 1)
         fun y(v: Double) = t + (1 - (v - ticks.lo) / (ticks.hi - ticks.lo)) * (h - t - b)
-        val xs = (0 until spec.n).map(::x)
+        val xs = (0 until spec.size).map(::x)
 
         val s = svg(
             "svg",
@@ -172,25 +147,25 @@ object Charts {
             )
             svg("text", mapOf("x" to w, "y" to gy + 4, "text-anchor" to "end"), ax, tv.es(ticks.decimals))
         }
-        val tickIdx = if (spec.n <= spec.xTicks) {
-            (0 until spec.n).toList()
+        val tickIdx = if (spec.size <= spec.xTicks) {
+            (0 until spec.size).toList()
         } else {
             (0 until spec.xTicks).map { k ->
-                (k * (spec.n - 1).toDouble() / (spec.xTicks - 1)).let { kotlin.math.round(it).toInt() }
+                (k * (spec.size - 1).toDouble() / (spec.xTicks - 1)).let { kotlin.math.round(it).toInt() }
             }.distinct()
         }
         for (i in tickIdx) {
             val anchor = when {
                 isBars -> "middle"
                 i == 0 -> "start"
-                i == spec.n - 1 -> "end"
+                i == spec.size - 1 -> "end"
                 else -> "middle"
             }
-            svg("text", mapOf("x" to xs[i], "y" to h - 6, "text-anchor" to anchor), ax, spec.xLabel(i))
+            svg("text", mapOf("x" to xs[i], "y" to h - 6, "text-anchor" to anchor), ax, spec.xLabels[i])
         }
         // ---- franja de tu normalidad ----
         spec.band?.let { (bl, bh) ->
-            val pts = (0 until spec.n).mapNotNull { i ->
+            val pts = (0 until spec.size).mapNotNull { i ->
                 val a = bl.getOrNull(i)
                 val c = bh.getOrNull(i)
                 if (a != null &&
@@ -211,10 +186,10 @@ object Charts {
         val barGroups = mutableListOf<Element?>()
         if (isBars) {
             val bw = min(22.0, max(3.0, slot * 0.62))
-            for (i in 0 until spec.n) {
+            for (i in 0 until spec.size) {
                 val g = svg("g", mapOf("class" to "col" + if (i in spec.partial) " partial" else ""), s)
                 var base = 0.0
-                val parts = if (spec.stacked) bars else bars.take(1)
+                val parts = if (spec.isStacked) bars else bars.take(1)
                 val visible = parts.filter { (it.values.getOrNull(i) ?: 0.0) > 0 }
                 visible.forEachIndexed { k, se ->
                     val v = se.values[i] ?: 0.0
@@ -229,7 +204,7 @@ object Charts {
                         } else {
                             "M$x0 ${y0}V${y1}H${x1}V${y0}Z"
                         }
-                        svg("path", mapOf("class" to "bar-part ${se.cls}", "d" to d), g)
+                        svg("path", mapOf("class" to "bar-part ${se.color.cssClass}", "d" to d), g)
                     }
                     base += v
                 }
@@ -258,18 +233,23 @@ object Charts {
         for (se in spec.series.filter { it.mark != Mark.BARS }) {
             val pts = se.values.mapIndexedNotNull { i, v -> v?.let { i to it } }
             if (se.mark == Mark.DOTS) {
-                for ((i, v) in pts) svg("circle", mapOf("class" to "dot ${se.cls}", "cx" to xs[i], "cy" to y(v), "r" to 2.6), s)
+                for ((i, v) in pts) svg("circle", mapOf("class" to "dot ${se.color.cssClass}", "cx" to xs[i], "cy" to y(v), "r" to 2.6), s)
                 continue
             }
             val path = StringBuilder()
             var prev = -10
             for ((i, v) in pts) {
-                path.append(if (i == prev + 1 || (se.connect && prev >= 0)) "L" else "M").append("${xs[i]} ${y(v)}")
+                path.append(if (i == prev + 1 || (se.connectsGaps && prev >= 0)) "L" else "M").append("${xs[i]} ${y(v)}")
                 prev = i
             }
             if (se.mark == Mark.AREA && pts.size > 1) {
-                val gid = "g$id-${se.cls}"
-                val grad = svg("linearGradient", mapOf("id" to gid, "x1" to 0, "y1" to 0, "x2" to 0, "y2" to 1, "class" to se.cls), defs)
+                val gid = "g$id-${se.color.cssClass}"
+                val grad =
+                    svg(
+                        "linearGradient",
+                        mapOf("id" to gid, "x1" to 0, "y1" to 0, "x2" to 0, "y2" to 1, "class" to se.color.cssClass),
+                        defs,
+                    )
                 svg("stop", mapOf("offset" to "0", "class" to "stop-a"), grad)
                 svg("stop", mapOf("offset" to "1", "class" to "stop-b"), grad)
                 // Área bajo cada tramo continuo
@@ -280,7 +260,7 @@ object Charts {
                     if (runStart >= 0) area.append("L${xs[endIdx]} ${h - b}L${xs[runStart]} ${h - b}Z")
                 }
                 for ((i, v) in pts) {
-                    if (i != last + 1 && !se.connect) {
+                    if (i != last + 1 && !se.connectsGaps) {
                         if (last >= 0) flush(last)
                         runStart = i
                         area.append("M${xs[i]} ${y(v)}")
@@ -295,21 +275,32 @@ object Charts {
                 flush(last)
                 svg("path", mapOf("class" to "area", "d" to area.toString(), "fill" to "url(#$gid)"), s)
             }
-            svg("path", mapOf("class" to "line ${se.cls}", "d" to path.toString()), s)
+            svg("path", mapOf("class" to "line ${se.color.cssClass}", "d" to path.toString()), s)
             // Puntos sueltos (sin vecinos) para que no desaparezcan
             val present = pts.map { it.first }.toSet()
             for ((i, v) in pts) {
-                if (!se.connect && (i - 1) !in present && (i + 1) !in present) {
-                    svg("circle", mapOf("class" to "dot solo ${se.cls}", "cx" to xs[i], "cy" to y(v), "r" to 2.6), s)
+                if (!se.connectsGaps && (i - 1) !in present && (i + 1) !in present) {
+                    svg("circle", mapOf("class" to "dot solo ${se.color.cssClass}", "cx" to xs[i], "cy" to y(v), "r" to 2.6), s)
                 }
             }
-            pts.lastOrNull()?.let { (i, v) -> svg("circle", mapOf("class" to "end ${se.cls}", "cx" to xs[i], "cy" to y(v), "r" to 4), s) }
+            pts.lastOrNull()?.let { (i, v) ->
+                svg(
+                    "circle",
+                    mapOf(
+                        "class" to "end ${se.color.cssClass}",
+                        "cx" to xs[i],
+                        "cy" to y(v),
+                        "r" to 4,
+                    ),
+                    s,
+                )
+            }
         }
 
         // ---- lectura con el dedo ----
         val cross = svg("line", mapOf("class" to "cross", "y1" to t, "y2" to h - b, "visibility" to "hidden"), s)
         val hots = spec.series.filter { it.mark != Mark.BARS }.map { se ->
-            se to svg("circle", mapOf("class" to "hot ${se.cls}", "r" to 5, "visibility" to "hidden"), s)
+            se to svg("circle", mapOf("class" to "hot ${se.color.cssClass}", "r" to 5, "visibility" to "hidden"), s)
         }
         val hit = svg("rect", mapOf("class" to "hit", "x" to 0, "y" to 0, "width" to w, "height" to h), s)
         var selected: Int? = null
@@ -357,10 +348,10 @@ object Charts {
             val k = (ev as? KeyboardEvent)?.key ?: return@addEventListener
             val cur = selected
             val next = when (k) {
-                "ArrowRight" -> min(spec.n - 1, (cur ?: -1) + 1)
-                "ArrowLeft" -> max(0, (cur ?: spec.n) - 1)
+                "ArrowRight" -> min(spec.size - 1, (cur ?: -1) + 1)
+                "ArrowLeft" -> max(0, (cur ?: spec.size) - 1)
                 "Home" -> 0
-                "End" -> spec.n - 1
+                "End" -> spec.size - 1
                 "Escape" -> null
                 else -> return@addEventListener
             }
@@ -447,3 +438,12 @@ fun table(headers: List<String>, rows: List<List<String>>, numeric: Set<Int>): E
     t.add(tb)
     return t
 }
+
+/** Clase CSS del color de cada entidad (styles.css). */
+internal val ChartColor.cssClass: String
+    get() = when (this) {
+        ChartColor.RUN -> "c-run"
+        ChartColor.GYM -> "c-gym"
+        ChartColor.BODY -> "c-body"
+        ChartColor.INK -> "c-ink"
+    }

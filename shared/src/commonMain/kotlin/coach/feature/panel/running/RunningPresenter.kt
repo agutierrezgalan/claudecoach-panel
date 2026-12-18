@@ -4,6 +4,7 @@ import coach.core.format.clock
 import coach.core.format.es
 import coach.core.format.shortDate
 import coach.core.format.signedEs
+import coach.core.ui.DateLabels
 import coach.core.ui.Tone
 import coach.data.panel.DiasPista
 import coach.data.panel.Eficiencia
@@ -11,6 +12,7 @@ import coach.data.panel.Intensidad
 import coach.data.panel.Picos
 import coach.data.panel.Predicciones
 import coach.data.panel.RitmoRodaje
+import coach.data.panel.Salida
 import coach.data.panel.Vo2max
 import kotlin.math.abs
 
@@ -149,4 +151,32 @@ object RunningPresenter {
             detail = detail,
         )
     }
+
+    /** Hoy enlaza a Carrera con el ritmo de rodaje y el pico más serio (rojo antes que ámbar). */
+    fun runLink(pace: EasyPaceView?, spikes: SpikesView): RunLinkView {
+        val spike = spikes.rows.firstOrNull { it.tone == Tone.BAD } ?: spikes.rows.firstOrNull()
+        return RunLinkView(
+            pace = pace?.pace,
+            sub = pace?.hrCap ?: "Ritmos, picos y predicciones",
+            flag = spike?.let { RunFlag("${spikes.title} el ${it.date} (${it.excess})", it.tone) },
+            ariaLabel = "Rodaje suave a ${pace?.pace ?: "sin dato"} por km. Abrir Carrera",
+        )
+    }
+
+    /** Salidas de las 2 últimas semanas, de la más nueva a la más vieja. */
+    fun recentRuns(runs: List<Salida>, dates: DateLabels): List<RecentRunRow> {
+        val longest = runs.maxOfOrNull { it.km }?.takeIf { it > 0 } ?: 1.0
+        return runs.reversed().map { run ->
+            RecentRunRow(
+                date = dates.day(run.fecha),
+                km = run.km.es(1),
+                barPercent = (run.km / longest * FULL_BAR).coerceIn(MIN_BAR, FULL_BAR),
+                pace = run.ritmo?.let { "$it /km" } ?: "—",
+                heartRate = run.fc?.let { "${it.es(0)} ppm" } ?: "—",
+            )
+        }
+    }
+
+    private const val FULL_BAR = 100.0
+    private const val MIN_BAR = 4.0
 }

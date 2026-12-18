@@ -37,3 +37,12 @@ data class KpiCard(
     /** Minigráfico de barras (volúmenes) en vez de línea (estados). */
     val bars: Boolean = false,
 )
+
+/** Cabecera: fecha y semana, número de semana para el dorsal y estado de cada fuente de datos. */
+data class HeaderView(val subtitle: String, val weekNumber: String, val sources: List<SyncSource>)
+
+/** Una fuente (Garmin, Hevy) y si su última sincronización fue bien. */
+data class SyncSource(val name: String, val isSynced: Boolean, val ariaLabel: String, val title: String)
+
+/** Lo último que llegó de cada fuente. */
+data class FreshnessRow(val label: String, val value: String)

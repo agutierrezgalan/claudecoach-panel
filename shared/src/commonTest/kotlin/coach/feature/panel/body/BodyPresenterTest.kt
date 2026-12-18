@@ -1,5 +1,6 @@
 package coach.feature.panel.body
 
+import coach.core.ui.FakeDateLabels
 import coach.core.ui.Tone
 import coach.data.panel.PayloadCodec
 import coach.fixtures.ContractFixtures
@@ -22,7 +23,7 @@ class BodyPresenterTest {
 
     @Test
     fun compositionComparesWithPreviousScanOfSameDevice() {
-        val v = assertNotNull(BodyPresenter.composition(m.composicion, m.objetivo.fase))
+        val v = assertNotNull(BodyPresenter.composition(m.composicion, m.objetivo.fase, FakeDateLabels))
         assertEquals("InBody 01/11 · InBodyX · vs 01/10 (31 días)", v.title)
         assertEquals("Fase: definición", v.phase)
         assertEquals(
@@ -41,8 +42,8 @@ class BodyPresenterTest {
             ),
             v.segments,
         )
-        assertEquals(listOf(36.0, 36.2), v.muscleSeries.map { it.second })
-        assertEquals(listOf(14.0, 12.8), v.fatSeries.map { it.second })
+        assertEquals(listOf(36.0, 36.2), v.muscleChart.series.single().values)
+        assertEquals(listOf(14.0, 12.8), v.fatChart.series.single().values)
         assertNull(v.note)
         assertNull(v.seriesNote)
     }
@@ -56,7 +57,7 @@ class BodyPresenterTest {
                 ib.cambios.orEmpty() + mapOf("masa_muscular_kg" to -0.6, "magro_piernas_kg" to -0.81),
             ),
         )
-        val v = assertNotNull(BodyPresenter.composition(lost, "definicion"))
+        val v = assertNotNull(BodyPresenter.composition(lost, "definicion", FakeDateLabels))
         assertEquals(StatDelta("Masa muscular", "36,2 kg", "-0,6", Tone.WARN), v.stats[1])
         assertEquals(StatDelta("Piernas", "", "-0,81 kg", Tone.WARN), v.segments[1])
     }
@@ -64,7 +65,10 @@ class BodyPresenterTest {
     @Test
     fun differentDeviceAddsACaution() {
         val ib = assertNotNull(m.composicion.inbody)
-        val v = assertNotNull(BodyPresenter.composition(m.composicion.copy(inbody = ib.copy(mismoEquipo = false)), "definicion"))
+        val v =
+            assertNotNull(
+                BodyPresenter.composition(m.composicion.copy(inbody = ib.copy(mismoEquipo = false)), "definicion", FakeDateLabels),
+            )
         assertEquals("Equipo distinto al de la medición anterior: compara con cautela.", v.note)
     }
 
@@ -95,7 +99,7 @@ class BodyPresenterTest {
     fun weightRateAgainstPhaseTarget() {
         assertEquals(
             "Ritmo de peso +0,11 kg/sem (+0,14 %/sem, Garmin) · objetivo en definición: -1 a -0,25 %/sem",
-            BodyPresenter.composition(m.composicion, m.objetivo.fase)?.rate,
+            BodyPresenter.composition(m.composicion, m.objetivo.fase, FakeDateLabels)?.rate,
         )
     }
 
@@ -103,8 +107,15 @@ class BodyPresenterTest {
     fun chartsOnlyUseScansFromTheLatestDevice() {
         val ib = assertNotNull(m.composicion.inbody)
         val old = coach.data.panel.Medicion("2026-09-01", "OtroEquipo", 82.0, 35.0, 16.0, 19.5)
-        val v = assertNotNull(BodyPresenter.composition(m.composicion.copy(inbody = ib.copy(serie = listOf(old) + ib.serie)), "definicion"))
-        assertEquals(listOf("2026-10-01", "2026-11-01"), v.muscleSeries.map { it.first })
+        val v =
+            assertNotNull(
+                BodyPresenter.composition(
+                    m.composicion.copy(inbody = ib.copy(serie = listOf(old) + ib.serie)),
+                    "definicion",
+                    FakeDateLabels,
+                ),
+            )
+        assertEquals(listOf("10-01", "11-01"), v.muscleChart.xLabels)
         assertEquals("Gráficas: solo mediciones del InBodyX (mismo equipo)", v.seriesNote)
     }
 

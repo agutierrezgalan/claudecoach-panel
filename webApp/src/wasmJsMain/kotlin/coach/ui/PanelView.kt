@@ -1,17 +1,13 @@
 package coach.ui
 
-import coach.core.format.weekLabel
 import coach.core.ui.Messages
 import coach.data.LoadError
 import coach.data.panel.Payload
+import coach.feature.panel.Dashboard
+import coach.feature.panel.DashboardPresenter
 import coach.feature.panel.PanelController
 import coach.feature.panel.PanelState
-import coach.feature.panel.body.BodyPresenter
-import coach.feature.panel.energy.EnergyPresenter
-import coach.feature.panel.opinion.OpinionPresenter
-import coach.feature.panel.running.RunningPresenter
-import coach.feature.panel.strength.StrengthPresenter
-import coach.feature.panel.today.TodayPresenter
+import coach.feature.panel.strength.StrengthTab
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +23,12 @@ import org.w3c.dom.events.Event
 private val REGISTER_ERRORS = setOf(LoadError.NoPasskey, LoadError.WrongPassword, LoadError.TooManyAttempts)
 
 /** Enlaza el estado del controlador con el DOM y los gestos del usuario con sus acciones. */
-class PanelView(private val controller: PanelController, private val notebook: CuadernoView, private val scope: CoroutineScope) {
+class PanelView(
+    private val controller: PanelController,
+    private val dashboards: DashboardPresenter,
+    private val notebook: CuadernoView,
+    private val scope: CoroutineScope,
+) {
     private val boot = required<HTMLElement>("boot")
     private val lock = required<HTMLElement>("lock")
     private val app = required<HTMLElement>("app")
@@ -61,7 +62,7 @@ class PanelView(private val controller: PanelController, private val notebook: C
         required<HTMLButtonElement>("logout").addEventListener("click", { _: Event -> controller.logout() })
         weekSelect.addEventListener("change", { _: Event ->
             selectedWeek = weekSelect.value
-            payload?.let(::renderWeek)
+            payload?.let { renderMuscles(dashboard(it).strength) }
         })
         Charts.bind()
         for (b in queryAll("#range button")) {
@@ -69,7 +70,7 @@ class PanelView(private val controller: PanelController, private val notebook: C
             btn.addEventListener("click", { _: Event ->
                 recoveryDays = btn.getAttribute("data-days")?.toIntOrNull() ?: 28
                 for (o in queryAll("#range button")) o.setAttribute("aria-checked", (o == btn).toString())
-                payload?.let { renderRecovery(it.diario, recoveryDays, it.metricas.umbrales.suenoObjetivo) }
+                payload?.let { renderRecovery(dashboard(it).body.recovery) }
             })
         }
         for (t in tabs) required<HTMLButtonElement>("t-$t").addEventListener("click", { _: Event -> selectTab(t) })
@@ -173,7 +174,7 @@ class PanelView(private val controller: PanelController, private val notebook: C
             is PanelState.Ready -> {
                 password.value = ""
                 payload = state.payload
-                renderReady(state.payload)
+                renderReady(dashboard(state.payload))
                 show(app)
                 notebook.preload() // copia local al día para poder abrirlo sin red más tarde
                 if (offline) {
@@ -190,60 +191,55 @@ class PanelView(private val controller: PanelController, private val notebook: C
         }
     }
 
-    private fun renderReady(p: Payload) {
-        val m = p.metricas
-        val readiness = TodayPresenter.readiness(m.preparacion)
-        readiness.nivel?.let { document.body?.setAttribute("data-nivel", it.name.lowercase()) }
+    private fun dashboard(p: Payload): Dashboard = dashboards.present(p, selectedWeek, recoveryDays)
+
+    private fun renderReady(d: Dashboard) {
+        val today = d.today
+        today.readiness.nivel?.let { document.body?.setAttribute("data-nivel", it.name.lowercase()) }
             ?: document.body?.removeAttribute("data-nivel")
-        renderHeader(m.fecha, m.semanaActual, p.estado)
-        renderReadiness(readiness)
-        renderSignals(TodayPresenter.signalCards(m, p.diario), ::open)
-        renderWeekTiles(TodayPresenter.weekTiles(m, p.diario), ::open)
-        renderOpinion("hoy", "Último entreno", OpinionPresenter.latestOpinion(p.opiniones))
-        renderOpinion("run", "Última carrera", OpinionPresenter.latestOpinion(p.opiniones, "carrera"))
-        renderOpinion("gym", "Último entreno de fuerza", OpinionPresenter.latestOpinion(p.opiniones, "fuerza"))
-        renderEnergy(m.energia?.let { EnergyPresenter.energy(it) })
-        renderAlerts(TodayPresenter.alerts(m))
-        val r = m.rendimiento
-        val pace = r?.let { RunningPresenter.easyPace(it.ritmoRodaje) }
-        val spikes = RunningPresenter.spikes(m.carrera.picos)
-        renderRunLink(pace, spikes)
-        renderFresh(m.frescura)
+        renderHeader(d.header)
+        renderReadiness(today.readiness)
+        renderSignals(today.signalCards, ::open)
+        renderWeekTiles(today.weekTiles, ::open)
+        renderOpinion("hoy", "Último entreno", today.latestSession)
+        renderOpinion("run", "Última carrera", d.running.latestRun)
+        renderOpinion("gym", "Último entreno de fuerza", d.strength.latestSession)
+        renderEnergy(d.energy)
+        renderAlerts(today.alerts)
+        renderRunLink(today.runLink)
+        renderFresh(today.freshness)
         // Carrera
-        renderEasyPace(pace)
-        renderSpikes(spikes)
-        if (r != null) {
-            renderPredictions(RunningPresenter.predictions(r.predicciones))
-            renderVo2(RunningPresenter.vo2(r.vo2max), r)
-            renderIntensity(RunningPresenter.intensity(r.intensidad))
-            renderEfficiency(RunningPresenter.efficiency(r.eficiencia), r)
+        val running = d.running
+        renderEasyPace(running.easyPace)
+        renderSpikes(running.spikes)
+        running.performance?.let {
+            renderPredictions(it.predictions)
+            renderVo2(it.vo2, it.vo2Chart)
+            renderIntensity(it.intensity)
+            renderEfficiency(it.efficiency, it.efficiencyChart)
         }
-        renderRunning(m)
+        renderRunning(running)
         // Fuerza
-        renderReview(StrengthPresenter.latestReview(p.revisiones))
-        fillWeekSelect(p)
-        renderWeek(p)
-        renderE1rm(m)
+        renderReview(d.strength.review)
+        fillWeekSelect(d.strength)
+        renderMuscles(d.strength)
+        renderE1rm(d.strength.e1rm)
         // Cuerpo
-        renderComposition(BodyPresenter.composition(m.composicion, m.objetivo.fase))
-        renderNutrition(m.nutricion?.let(BodyPresenter::nutrition))
-        renderRecovery(p.diario, recoveryDays, m.umbrales.suenoObjetivo)
+        renderComposition(d.body.composition)
+        renderNutrition(d.body.nutrition)
+        renderRecovery(d.body.recovery)
         window.requestAnimationFrame { updateThemeColor() }
     }
 
-    private fun fillWeekSelect(p: Payload) {
+    private fun fillWeekSelect(strength: StrengthTab) {
         weekSelect.clear()
-        for (w in p.metricas.fuerza.semanas.reversed()) {
-            val o = el("option", null, weekLabel(w.semana) + if (w.semana == p.metricas.semanaActual) " (en curso)" else "")
-                as HTMLOptionElement
-            o.value = w.semana
-            weekSelect.add(o)
+        for (week in strength.weekOptions) {
+            val option = el("option", null, week.label) as HTMLOptionElement
+            option.value = week.value
+            weekSelect.add(option)
         }
-        weekSelect.value = selectedWeek ?: p.metricas.fuerza.semanaCompleta
+        weekSelect.value = strength.shownWeek
     }
 
-    private fun renderWeek(p: Payload) {
-        val m = p.metricas
-        renderMuscles(StrengthPresenter.muscles(m, weekSelect.value), m.fuerza.sinMapear.keys)
-    }
+    private fun renderMuscles(strength: StrengthTab) = renderMuscles(strength.muscles, strength.unmapped)
 }

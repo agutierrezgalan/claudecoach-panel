@@ -1,12 +1,13 @@
 package coach.ui
 
 import coach.core.ui.Tone
-import coach.data.panel.Rendimiento
+import coach.core.ui.chart.ChartModel
 import coach.feature.panel.running.EasyPaceView
 import coach.feature.panel.running.EfficiencyView
 import coach.feature.panel.running.IntensityView
 import coach.feature.panel.running.MetricView
 import coach.feature.panel.running.PredictionsView
+import coach.feature.panel.running.RunLinkView
 import coach.feature.panel.running.SpikesView
 import org.w3c.dom.HTMLElement
 
@@ -28,22 +29,21 @@ fun renderEasyPace(v: EasyPaceView?) {
 }
 
 /** Resumen de la carrera en Hoy: el ritmo de rodaje y, si hay, el pico de la semana (abre la pestaña Carrera). */
-fun renderRunLink(pace: EasyPaceView?, spikes: SpikesView) {
-    val b = required<HTMLElement>("go-run")
-    b.clear()
-    val spike = spikes.rows.firstOrNull { it.tone == Tone.BAD } ?: spikes.rows.firstOrNull()
-    val main = b.add(el("span", "link-main"))
+fun renderRunLink(v: RunLinkView) {
+    val button = required<HTMLElement>("go-run")
+    button.clear()
+    val main = button.add(el("span", "link-main"))
     main.add(el("span", "link-kicker", "Rodaje suave"))
-    val big = main.add(el("b", "link-big", pace?.pace ?: "—"))
-    if (pace != null) big.add(el("small", null, " /km"))
-    main.add(el("span", "link-sub", pace?.hrCap ?: "Ritmos, picos y predicciones"))
-    if (spike != null) {
-        val p = main.add(el("span", "link-flag " + spike.tone.css()))
-        p.add(icon(Icon.ALERT))
-        p.add(el("span", null, "${spikes.title} el ${spike.date} (${spike.excess})"))
+    val big = main.add(el("b", "link-big", v.pace ?: "—"))
+    if (v.pace != null) big.add(el("small", null, " /km"))
+    main.add(el("span", "link-sub", v.sub))
+    v.flag?.let { flag ->
+        val shown = main.add(el("span", "link-flag " + flag.tone.css()))
+        shown.add(icon(Icon.ALERT))
+        shown.add(el("span", null, flag.text))
     }
-    b.add(icon(Icon.CHEVRON, "ico chev"))
-    b.setAttribute("aria-label", "Rodaje suave a ${pace?.pace ?: "sin dato"} por km. Abrir Carrera")
+    button.add(icon(Icon.CHEVRON, "ico chev"))
+    button.setAttribute("aria-label", v.ariaLabel)
 }
 
 fun renderSpikes(v: SpikesView) {
@@ -74,19 +74,10 @@ fun renderPredictions(v: PredictionsView) {
     required<HTMLElement>("pred-method").textContent = listOfNotNull(v.source, v.note).joinToString(". ")
 }
 
-fun renderVo2(v: MetricView, r: Rendimiento) {
+fun renderVo2(v: MetricView, chart: ChartModel) {
     val fig = required<HTMLElement>("vo2-fig")
     bigFigure(fig, v.value, " ml/kg/min", v.detail, v.tone)
-    pointsChart(
-        required("ch-vo2"),
-        r.vo2max.serie.map {
-            it.fecha to it.valor
-        },
-        "c-run",
-        "VO2max de Garmin, últimos 180 días",
-        "",
-        decimals = 1,
-    )
+    Charts.mount(required("ch-vo2"), chart)
 }
 
 fun renderIntensity(v: IntensityView?) {
@@ -115,18 +106,9 @@ fun renderIntensity(v: IntensityView?) {
     host.add(el("p", "muted small", v.detail + ". Lo que mejor funciona en fondo: ~80 % suave y el resto fuerte (Seiler)."))
 }
 
-fun renderEfficiency(v: EfficiencyView, r: Rendimiento) {
+fun renderEfficiency(v: EfficiencyView, chart: ChartModel) {
     val fig = required<HTMLElement>("ef-fig")
     bigFigure(fig, v.value, "", v.change, v.tone)
     fig.add(el("div", "row-sub", v.detail)).also { (it as HTMLElement).css("flex-basis", "100%") }
-    pointsChart(
-        required("ch-ef"),
-        r.eficiencia.serie.map {
-            it.fecha to it.ef
-        },
-        "c-run",
-        "Eficiencia por rodaje suave, 56 días",
-        "",
-        decimals = 2,
-    )
+    Charts.mount(required("ch-ef"), chart)
 }

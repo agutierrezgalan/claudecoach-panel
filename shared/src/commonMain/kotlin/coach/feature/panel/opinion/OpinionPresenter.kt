@@ -1,5 +1,6 @@
 package coach.feature.panel.opinion
 
+import coach.core.ui.DateLabels
 import coach.core.ui.Tone
 import coach.data.panel.Opinion
 
@@ -9,7 +10,7 @@ import coach.data.panel.Opinion
  * Funciones puras: datos del contrato -> modelos de vista.
  */
 object OpinionPresenter {
-    fun opinion(o: Opinion): OpinionView {
+    fun opinion(o: Opinion, dates: DateLabels): OpinionView {
         val (tone, label) = when (o.tono) {
             "bien" -> Tone.GOOD to "Bien"
             "ojo" -> Tone.WARN to "Ojo"
@@ -17,10 +18,12 @@ object OpinionPresenter {
             else -> Tone.MUTED to "Opinión"
         }
         return OpinionView(
-            kind = if (o.tipo == "carrera") "Carrera" else "Fuerza",
+            meta = listOf(
+                if (o.tipo == "carrera") "Carrera" else "Fuerza",
+                dates.day(o.fecha.take(ISO_DATE_LENGTH)),
+                o.fecha.substringAfter('T', "").take(HOUR_MINUTE_LENGTH),
+            ).filter { it.isNotEmpty() }.joinToString(" · "),
             title = o.titulo,
-            date = o.fecha.take(10),
-            time = o.fecha.substringAfter('T', "").take(5),
             verdict = o.veredicto,
             tone = tone,
             toneLabel = label,
@@ -30,6 +33,9 @@ object OpinionPresenter {
     }
 
     /** La más reciente (de un tipo, si se pide). */
-    fun latestOpinion(ops: List<Opinion>, tipo: String? = null): OpinionView? =
-        ops.filter { tipo == null || it.tipo == tipo }.maxByOrNull { it.fecha }?.let { opinion(it) }
+    fun latestOpinion(ops: List<Opinion>, dates: DateLabels, tipo: String? = null): OpinionView? =
+        ops.filter { tipo == null || it.tipo == tipo }.maxByOrNull { it.fecha }?.let { opinion(it, dates) }
+
+    private const val ISO_DATE_LENGTH = 10
+    private const val HOUR_MINUTE_LENGTH = 5
 }

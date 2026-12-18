@@ -2,13 +2,11 @@ package coach.feature.panel.opinion
 
 import coach.core.ui.Tone
 
-// Opinión del coach tras cada entreno -> modelo de vista. Funciones puras.
-
+/** Opinión del coach sobre una sesión: tipo y fecha, veredicto con su tono, puntos y avisos. */
 data class OpinionView(
-    val kind: String,
+    /** «Fuerza · jue, 26 nov · 17:00» */
+    val meta: String,
     val title: String,
-    val date: String,
-    val time: String,
     val verdict: String,
     val tone: Tone,
     val toneLabel: String,

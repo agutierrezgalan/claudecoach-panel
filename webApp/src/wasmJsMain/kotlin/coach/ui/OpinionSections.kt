@@ -12,7 +12,7 @@ fun renderOpinion(key: String, heading: String, v: OpinionView?) {
     titleWithPill(required("op-$key-title"), heading, v.toneLabel, v.tone)
     val host = required<HTMLElement>("op-$key")
     host.clear()
-    host.add(el("p", "op-meta", listOf(v.kind, dayLabel(v.date), v.time).filter { it.isNotEmpty() }.joinToString(" · ")))
+    host.add(el("p", "op-meta", v.meta))
     host.add(el("p", "op-session", v.title))
     host.add(el("p", "op-verdict", v.verdict))
     val ul = host.add(el("ul", "op-points"))

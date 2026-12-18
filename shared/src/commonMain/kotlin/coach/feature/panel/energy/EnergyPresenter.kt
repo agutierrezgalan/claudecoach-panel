@@ -2,6 +2,13 @@ package coach.feature.panel.energy
 
 import coach.core.format.es
 import coach.core.format.shortDate
+import coach.core.ui.DateLabels
+import coach.core.ui.chart.ChartColor
+import coach.core.ui.chart.ChartModel
+import coach.core.ui.chart.ChartSeries
+import coach.core.ui.chart.Mark
+import coach.core.ui.chart.Readout
+import coach.core.ui.chart.ReadoutItem
 import coach.data.panel.DiaEnergia
 import coach.data.panel.Energia
 import kotlin.math.abs
@@ -34,7 +41,7 @@ private fun dayTip(d: DiaEnergia, partial: Boolean): List<String> {
  * Funciones puras: datos del contrato -> modelos de vista.
  */
 object EnergyPresenter {
-    fun energy(e: Energia): EnergyView? {
+    fun energy(e: Energia, dates: DateLabels): EnergyView? {
         if (e.dias.none { it.total != null } && e.hoy?.total == null) return null
         val hoy = e.hoy
         val m = e.media7d
@@ -64,16 +71,6 @@ object EnergyPresenter {
             "Estimación (±20-30 %): calorías de Garmin + sesiones de Hevy que el reloj no grabó",
             e.met?.let { met -> e.peso?.kg?.let { kg -> "(MET ${met.es(1)} × ${kg.es(1)} kg)" } },
         ).joinToString(" ") + ". La dieta es de tu nutricionista: si ves una diferencia mantenida, coméntaselo."
-        val days = e.dias.map { d ->
-            EnergyDay(
-                date = d.fecha,
-                label = d.fecha.takeLast(2),
-                parts = listOf(d.garmin ?: 0.0, d.gym ?: 0.0).takeIf { d.total != null } ?: emptyList(),
-                plan = d.plan,
-                partial = d.parcial || d.fecha == hoy?.fecha,
-                tip = dayTip(d, d.parcial || d.fecha == hoy?.fecha),
-            )
-        }
         val sessions = e.sesiones.sortedByDescending { it.fecha }.map { s ->
             EnergySession(
                 title = s.titulo ?: "Entreno",
@@ -90,8 +87,35 @@ object EnergyPresenter {
             todaySub = hoy?.let { "Hasta ahora · " + breakdown(it) }.orEmpty(),
             rows = rows,
             note = note,
-            days = days,
+            chart = chart(days(e), weekAverage = m.gasto.es(0), dates),
             sessions = sessions,
         )
     }
+
+    /** Un día del gráfico por día del contrato; hoy (o un día sin cerrar) va como parcial. */
+    internal fun days(e: Energia): List<EnergyDay> = e.dias.map { d ->
+        val isPartial = d.parcial || d.fecha == e.hoy?.fecha
+        EnergyDay(
+            date = d.fecha,
+            parts = listOf(d.garmin ?: 0.0, d.gym ?: 0.0).takeIf { d.total != null } ?: emptyList(),
+            plan = d.plan,
+            partial = isPartial,
+            tip = dayTip(d, isPartial),
+        )
+    }
+
+    private fun chart(days: List<EnergyDay>, weekAverage: String, dates: DateLabels) = ChartModel(
+        label = "Calorías gastadas por día, 14 días",
+        xLabels = days.map { dates.shortDay(it.date) },
+        series = listOf(
+            ChartSeries("Garmin", ChartColor.BODY, days.map { it.parts.getOrNull(0) }, Mark.BARS),
+            ChartSeries("Gimnasio sin reloj", ChartColor.GYM, days.map { it.parts.getOrNull(1) }, Mark.BARS),
+        ),
+        summary = Readout("Media 7 días", listOf(ReadoutItem(ChartColor.BODY, "$weekAverage kcal"))),
+        readouts = days.map { day -> Readout(dates.day(day.date), day.tip.map { ReadoutItem(null, it) }) },
+        isStacked = true,
+        targets = days.map { it.plan },
+        partial = days.indices.filter { days[it].partial }.toSet(),
+        emptyText = "Aún no hay calorías de Garmin",
+    )
 }

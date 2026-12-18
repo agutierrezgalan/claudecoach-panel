@@ -4,10 +4,12 @@ import coach.core.Outcome
 import coach.data.notebook.CuadernoRepository
 import coach.data.panel.PanelRepository
 import coach.feature.notebook.CuadernoController
+import coach.feature.panel.DashboardPresenter
 import coach.feature.panel.PanelController
 import coach.platform.auth.WebAuthnPasskeys
 import coach.platform.device.BrowserClock
 import coach.platform.device.Connectivity
+import coach.platform.device.IntlDateLabels
 import coach.platform.device.randomId
 import coach.platform.device.registerServiceWorker
 import coach.platform.network.HttpCuadernoApi
@@ -32,7 +34,7 @@ fun main() {
         is Outcome.Err -> PanelController.unavailable(passkeys.error)
         is Outcome.Ok -> PanelController(PanelRepository(HttpPanelApi(), passkeys.value, sessions) { notebook.clear() }, scope)
     }
-    PanelView(controller, CuadernoView(notebook, scope), scope).bind()
+    PanelView(controller, DashboardPresenter(IntlDateLabels), CuadernoView(notebook, scope), scope).bind()
     // Vuelve la red: el panel se carga y lo editado sin conexión se envía solo
     Connectivity.onChange { isOnline ->
         if (isOnline) {

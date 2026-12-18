@@ -2,8 +2,12 @@ package coach.feature.panel.body
 
 import coach.core.format.es
 import coach.core.format.shortDate
+import coach.core.ui.DateLabels
 import coach.core.ui.Tone
+import coach.core.ui.chart.ChartColor
+import coach.core.ui.chart.TrendCharts
 import coach.data.panel.Composicion
+import coach.data.panel.Medicion
 import coach.data.panel.Nutricion
 import kotlin.math.abs
 
@@ -33,7 +37,7 @@ object BodyPresenter {
     fun phaseName(fase: String): String = PHASES[fase] ?: fase
 
     /** Última medición InBody frente a la anterior; tonos según la fase (en definición: conservar músculo). */
-    fun composition(c: Composicion, fase: String?): CompositionView? {
+    fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionView? {
         val ib = c.inbody ?: return null
         val u = ib.ultimo ?: return null
         val prev = ib.anterior
@@ -70,8 +74,8 @@ object BodyPresenter {
             stats = stats,
             segments = segments,
             rate = weightRate(c),
-            muscleSeries = same.mapNotNull { m -> m.musculo?.let { m.fecha to it } },
-            fatSeries = same.mapNotNull { m -> m.grasa?.let { m.fecha to it } },
+            muscleChart = scanChart(same, "Masa muscular por medición", Medicion::musculo, dates),
+            fatChart = scanChart(same, "Masa grasa por medición", Medicion::grasa, dates),
             note = when {
                 prev == null -> "Primera medición: aún no hay con qué comparar."
                 ib.mismoEquipo == false -> "Equipo distinto al de la medición anterior: compara con cautela."
@@ -86,6 +90,10 @@ object BodyPresenter {
             },
         )
     }
+
+    /** Una cifra del InBody por medición, en kg. */
+    private fun scanChart(scans: List<Medicion>, label: String, value: (Medicion) -> Double?, dates: DateLabels) =
+        TrendCharts.points(scans.mapNotNull { scan -> value(scan)?.let { scan.fecha to it } }, ChartColor.BODY, label, " kg", dates)
 
     private fun muscleTone(delta: Double): Tone = when {
         delta <= MUSCLE_LOSS_KG -> Tone.WARN
