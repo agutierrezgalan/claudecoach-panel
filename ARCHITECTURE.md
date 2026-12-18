@@ -38,7 +38,7 @@ Main ─► platform ─► data (implementa sus puertos)
 |---|---|
 | `shared · core` | `Outcome<T, E>`; `core.format` (números y duraciones en español); `core.ui` (`Tone`, `Messages`, `DateLabels`; `chart`: `ChartModel` y su geometría) |
 | `shared · data` | `LoadError`, `ApiErrors`, `SessionStore`, `DeviceClock`, `DataLocation`; `data.panel` (contrato del panel, `PanelApi`, `Passkeys`, `PanelRepository`); `data.notebook` (contrato del Cuaderno, `CuadernoApi`, `CuadernoStore`, `CuadernoRepository`, reglas y ediciones) |
-| `shared · feature.panel` | `PanelViewModel`, `PanelUiState`, `PanelAction`, `DashboardPresenter` y un subpaquete por pestaña (`today`, `running`, `strength`, `body`, `energy`, `opinion`) con sus modelos y su presentador |
+| `shared · feature.panel` | `PanelViewModel`, `PanelUiState`, `PanelAction`, `DashboardPresenter` y un subpaquete por pestaña (`today`, `running`, `strength`, `body`, `energy`, `opinion`) con sus modelos y su presentador; si un trozo de una pestaña tiene lógica propia, va aparte (`today/WeekSummary`, `body/InBodyComparison`) |
 | `shared · feature.notebook` | `NotebookViewModel`, `NotebookUiState`, `NotebookAction`, `Editor`, `SyncedNotebook`, `NotebookPresenter`, `RecoveryCalendar` |
 | `webApp · platform` | `storage` (IndexedDB), `network` (fetch y clientes HTTP), `auth` (WebAuthn), `device` (reloj, conectividad, fechas con `Intl`, service worker) |
 | `webApp · ui` | `dom` (crear y cambiar elementos), `components` (piezas reutilizadas), `chart` (motor SVG), `panel` (pantalla, acceso, pestañas y una vista por pestaña), `notebook` |

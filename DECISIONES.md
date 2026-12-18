@@ -149,3 +149,15 @@
 - **Qué**: se regeneraron al final (103 → 42 entradas) sin ninguna nueva. Las 42 que quedan son deudas de antes del
   refactor (presentadores largos, `CuadernoEdits`, `IndexedDb`) y están en el INFORME.
 - **Por qué**: las entradas de código que ya no existe ocultarían una regresión con el mismo nombre.
+- **Después**: la segunda pasada de legibilidad las bajó a 9 (`bfed995`, `21f20ea`, `334bb08`), arreglando el
+  código, no ampliando la base: cada regeneración se comparó entrada a entrada y solo hubo bajas o re-claves por
+  renombrar un parámetro.
+
+## 20. Números que son su propia definición
+- **Qué**: los umbrales y códigos pasan a constantes con nombre (`STRONG_DROP_PCT`, `TOO_MANY_REQUESTS`,
+  `MUSCLE_LOSS_KG`…). Donde el número *es* la definición (los pasos «redondos» 1-2-5 de un eje, las posiciones de
+  una fecha ISO, la versión del contrato en `SUPPORTED_SCHEMA`) se deja la lista con nombre y un
+  `@Suppress("MagicNumber") // motivo`, como ya hacía `RecoveryCalendar`.
+- **Por qué**: `ISO_DAY_START = 8` y `ISO_DAY_END = 10` se leen peor que `ISO_DAY = 8 until 10`.
+- **Alternativa**: configurar detekt para ignorar propiedades (`ignorePropertyDeclaration`). Descartada: dejaría
+  pasar números sueltos en cualquier `val` nuevo; el `@Suppress` explica cada caso donde está.

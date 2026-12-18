@@ -14,8 +14,8 @@ Dos módulos. `:webApp` depende de `:shared`; `shared` no conoce el navegador (l
     - `panel/`: contrato por dominio (`PanelPayload`, `*Contract.kt`; `PayloadCodec` con `SUPPORTED_SCHEMA`),
       puertos `PanelApi` y `Passkeys`, y `PanelRepository`.
     - `notebook/`: contrato `cuaderno-v1` (`Cuaderno`, `CuadernoCodec`), `CuadernoOps` (gana la última edición por
-      id, `editado_en`), `CuadernoEdits` y `CuadernoRules`, puertos `CuadernoApi`/`CuadernoStore` y
-      `CuadernoRepository` (cola offline + copia local).
+      id, `editado_en`), `CuadernoEdits`, `CuadernoRules` y `CuadernoLookup` (buscar por id), puertos
+      `CuadernoApi`/`CuadernoStore` y `CuadernoRepository` (cola offline + copia local).
   - `feature/`: una pantalla = `XxxUiState` + `XxxAction` (sellada) + `XxxViewModel` (un `uiState` con
     `combine` + `stateIn`, un `onAction`) + presentadores (funciones puras → modelos).
     - `panel/`: `PanelViewModel`, `DashboardPresenter` y un subpaquete por pestaña (`today`, `running`, `strength`,

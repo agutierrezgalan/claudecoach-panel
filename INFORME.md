@@ -1,9 +1,9 @@
 # INFORME · refactor de arquitectura del panel
 
-Rama `refactor/arquitectura` (también en `claude/wizardly-einstein-trer9p`), 23 commits sobre `26a580b`.
+Rama `refactor/arquitectura` (también en `claude/wizardly-einstein-trer9p`), 27 commits sobre `26a580b`.
 Opción 1, la que elegiste: refactor de legibilidad y portabilidad **sin Compose**. La UI sigue siendo el DOM de
 `index.html` y no cambia nada visible.
-Documentos: `AUDITORIA.md` (fase 1), `DECISIONES.md` (19 decisiones con alternativas), `ARCHITECTURE.md`
+Documentos: `AUDITORIA.md` (fase 1), `DECISIONES.md` (20 decisiones con alternativas), `ARCHITECTURE.md`
 (convenciones y el Cuaderno como ejemplo completo) y este informe.
 
 ## Resultado en cifras
@@ -11,12 +11,12 @@ Documentos: `AUDITORIA.md` (fase 1), `DECISIONES.md` (19 decisiones con alternat
 | | Antes (`26a580b`) | Después |
 |---|---|---|
 | Módulos | 1 (`wasmJsMain`) | 2: `:shared` (commonMain) y `:webApp` |
-| Ficheros Kotlin de la app | 47 | 119 |
-| Fichero más largo | `CuadernoView.kt`, 513 líneas | `TodayPresenter.kt`, 219 (vistas: `EditorSheet.kt`, 159) |
+| Ficheros Kotlin de la app | 47 | 122 |
+| Fichero más largo | `CuadernoView.kt`, 513 líneas | `RunningPresenter.kt`, 182 (vistas: `EditorSheet.kt`, 159) |
 | Ficheros de más de 300 líneas | 4 | 0 |
 | Tests (Node) | 129 | 172, todos en verde |
 | Lint | ninguno | ktlint 1.8 + detekt 1.23 + guarda de `commonMain`, en `gradle check` |
-| Avisos de detekt en línea base | — | 42, todos de código anterior (ver «Qué no se tocó») |
+| Avisos de detekt en línea base | — | 9, todos de código anterior y a propósito (ver «Qué no se tocó») |
 | APIs del navegador en `commonMain` | (no existía) | 0 |
 | E2E: DOM, foco y peticiones de 43 estados | referencia | **idénticos** |
 
@@ -70,7 +70,8 @@ coincidencias: 0
 | Módulos y lint | `ae36d1d` (`:shared` + `:webApp`), `fa088bb` (ktlint, detekt y guarda), `4f9f72d` (formato), `9c9f67c` (informe) |
 | Fase 2 · datos y presentación | `9d93e1d` (código muerto), `f81ac51` (data por dominio), `a2145f4` (presentation por feature), `f891822` (fuera el objeto `Presenters`), `bea4ad5` (platform por responsabilidad), `a7b2386` (la UI solo pinta modelos) |
 | Fase 2 · pantallas | `58b536d` (`PanelViewModel`), `9ecb113` (gráficos), `9464fc3` (`*View` → `*Model`), `06d1ee8` (UI por pantallas y pestañas), `bcd87bc` (`NotebookViewModel` y vista del Cuaderno partida) |
-| Fase 3 · cierre | `173b567` (líneas base de detekt 103 → 42) y el commit de esta documentación |
+| Fase 3 · cierre | `173b567` (líneas base de detekt 103 → 42), `89fe97b` (documentación) |
+| Legibilidad, segunda pasada (tu «que el código no legible dé asco») | `bfed995` (datos del Cuaderno: nombres y `CuadernoLookup`), `21f20ea` (presentadores: nombres, `InBodyComparison`, `WeekSummary`), `334bb08` (números con nombre; detekt 42 → 9) y el commit de este informe |
 
 Cada commit pasó `gradle check wasmJsBrowserDistribution` (tests, ktlint, detekt y guarda) y la caracterización E2E
 frente a la build original. Al final, además, un clon limpio de la rama compila y pasa `check` con el comando
@@ -93,15 +94,14 @@ del CI (`gradle --no-daemon wasmJsNodeTest wasmJsBrowserDistribution check`).
   4. La fuga de listeners `chart-clear` sí desapareció, como efecto del refactor de gráficos (DECISIONES §7).
 - **Nombres del contrato en español** (`Dia.d`, `fcr`, `h7`, `Cuaderno`, `Bloque`…): son claves JSON. **Propuesta**:
   renombrarlos con `@SerialName` campo a campo, en una rama aparte y con los tests de contrato como red.
-- **42 avisos de detekt en línea base**, todos de antes del refactor:
-  - `MagicNumber` ×20: umbrales de los presentadores y códigos HTTP.
-  - `ReturnCount` ×8 y `CyclomaticComplexMethod` ×5: `BodyPresenter.composition`/`weightTile`,
-    `TodayPresenter.weekTiles`, `EnergyPresenter.energy`, `CuadernoRepository.sync`.
-  - `SwallowedException`/`TooGenericExceptionCaught` ×5: decodificar JSON y abrir IndexedDB, que se traducen a
-    `LoadError` a propósito.
-  - `TooManyFunctions`, `ReturnCount` y `LongParameterList` en `CuadernoEdits`; `MatchingDeclarationName` en `Icons.kt`.
-
-  Es el siguiente paso natural si quieres seguir limpiando.
+- **9 avisos de detekt en línea base** (eran 103 al montar detekt), todos de código anterior:
+  - `CyclomaticComplexMethod` en `CuadernoRepository.sync` y `ReturnCount` en `PanelRepository.openWithSession`:
+    tocan la cola offline y la sesión, donde está el bug 1; mejor partirlos al arreglarlo, con tests nuevos.
+  - `LongParameterList` en `CuadernoEdits.saveBlock`: sus 6 parámetros son los campos de un bloque; agruparlos
+    sería un tipo de una sola llamada.
+  - `SwallowedException`/`TooGenericExceptionCaught` ×5: decodificar JSON y abrir IndexedDB se traducen a
+    `LoadError` a propósito (el mensaje se guarda en `Corrupt.reason`).
+  - `MatchingDeclarationName` en `Icons.kt` (el fichero agrupa el enum `Icon` y su dibujo).
 - **ClaudeCoach** (otro repo, fuera de este encargo): `docs/sistema.md:141` dice «actualiza `Model.kt` en
   claudecoach-panel». Ahora son los `*Contract.kt` de `shared/.../data/panel/`; conviene cambiar esa línea al
   fusionar.
