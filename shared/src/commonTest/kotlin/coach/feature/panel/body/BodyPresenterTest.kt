@@ -75,7 +75,7 @@ class BodyPresenterTest {
     @Test
     fun weightTileUsesTheRateAgainstThePhase() {
         assertEquals(
-            TileView("Peso medio 7 días", "78,5", " kg", "+0,11 kg/sem (Garmin) · fuera de rango", Tone.WARN),
+            TileModel("Peso medio 7 días", "78,5", " kg", "+0,11 kg/sem (Garmin) · fuera de rango", Tone.WARN),
             BodyPresenter.weightTile(m.composicion),
         )
     }
@@ -89,7 +89,7 @@ class BodyPresenterTest {
             ritmo = m.composicion.ritmo?.copy(kgSemana = -0.35, fuente = "InBody", enRango = true),
         )
         assertEquals(
-            TileView("Último peso · 04/11", "81,5", " kg", "-0,35 kg/sem (InBody) · en rango", Tone.GOOD),
+            TileModel("Último peso · 04/11", "81,5", " kg", "-0,35 kg/sem (InBody) · en rango", Tone.GOOD),
             BodyPresenter.weightTile(c),
         )
         assertEquals("Peso", BodyPresenter.weightTile(coach.data.panel.Composicion(sinDatos = true)).label)

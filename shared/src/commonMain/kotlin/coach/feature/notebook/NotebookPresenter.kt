@@ -46,7 +46,7 @@ object NotebookPresenter {
         return options(c).map { e -> RecoveryOption(e.id, e.nombre, e.id in hoyHechos, days.count { e.id in it.hechos }) }
     }
 
-    fun month(c: Cuaderno, today: String): MonthView {
+    fun month(c: Cuaderno, today: String): MonthModel {
         val (y, m, d) = today.split("-").map { it.toInt() }
         val opts = options(c)
         val byDay = c.recuperacion.associate { it.fecha to it.hechos.toSet() }
@@ -64,7 +64,7 @@ object NotebookPresenter {
                 etiqueta = "$day de ${MESES[m - 1]}: " + if (names.isEmpty()) "nada" else names.joinToString(", "),
             )
         }
-        return MonthView(MESES[m - 1].replaceFirstChar { it.uppercase() } + " $y", weekday(prefix + "01"), cells)
+        return MonthModel(MESES[m - 1].replaceFirstChar { it.uppercase() } + " $y", weekday(prefix + "01"), cells)
     }
 
     /** Línea de estado del cuaderno (sin red / cambios por enviar); null si todo está al día. */

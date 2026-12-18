@@ -1,11 +1,11 @@
 package coach.ui
 
-import coach.feature.panel.opinion.OpinionView
+import coach.feature.panel.opinion.OpinionModel
 import org.w3c.dom.HTMLElement
 
 // Opinión del coach tras un entreno: misma tarjeta en Hoy (la última), Carrera y Fuerza (la última de cada tipo).
 
-fun renderOpinion(key: String, heading: String, v: OpinionView?) {
+fun renderOpinion(key: String, heading: String, v: OpinionModel?) {
     val card = required<HTMLElement>("op-$key-card")
     card.setVisible(v != null)
     if (v == null) return

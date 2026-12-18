@@ -15,10 +15,10 @@ import coach.data.panel.Dia
  */
 object RecoveryPresenter {
     /** Gráficos de los últimos [shownDays] días (14, 28 o 56) y tabla de todos los días. */
-    fun recovery(allDays: List<Dia>, shownDays: Int, sleepTarget: Double, dates: DateLabels): RecoveryView {
+    fun recovery(allDays: List<Dia>, shownDays: Int, sleepTarget: Double, dates: DateLabels): RecoveryModel {
         val days = allDays.takeLast(shownDays)
         val isoDates = days.map { it.d }
-        return RecoveryView(
+        return RecoveryModel(
             hrv = TrendCharts.daily(
                 isoDates,
                 days.map { it.hrv },

@@ -10,14 +10,14 @@ import coach.data.panel.Opinion
  * Funciones puras: datos del contrato -> modelos de vista.
  */
 object OpinionPresenter {
-    fun opinion(o: Opinion, dates: DateLabels): OpinionView {
+    fun opinion(o: Opinion, dates: DateLabels): OpinionModel {
         val (tone, label) = when (o.tono) {
             "bien" -> Tone.GOOD to "Bien"
             "ojo" -> Tone.WARN to "Ojo"
             "mal" -> Tone.BAD to "A revisar"
             else -> Tone.MUTED to "Opinión"
         }
-        return OpinionView(
+        return OpinionModel(
             meta = listOf(
                 if (o.tipo == "carrera") "Carrera" else "Fuerza",
                 dates.day(o.fecha.take(ISO_DATE_LENGTH)),
@@ -33,7 +33,7 @@ object OpinionPresenter {
     }
 
     /** La más reciente (de un tipo, si se pide). */
-    fun latestOpinion(ops: List<Opinion>, dates: DateLabels, tipo: String? = null): OpinionView? =
+    fun latestOpinion(ops: List<Opinion>, dates: DateLabels, tipo: String? = null): OpinionModel? =
         ops.filter { tipo == null || it.tipo == tipo }.maxByOrNull { it.fecha }?.let { opinion(it, dates) }
 
     private const val ISO_DATE_LENGTH = 10

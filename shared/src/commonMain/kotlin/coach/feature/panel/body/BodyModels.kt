@@ -3,12 +3,12 @@ package coach.feature.panel.body
 import coach.core.ui.Tone
 import coach.core.ui.chart.ChartModel
 
-data class TileView(val label: String, val value: String, val unit: String, val sub: String?, val tone: Tone?)
+data class TileModel(val label: String, val value: String, val unit: String, val sub: String?, val tone: Tone?)
 
 /** Un valor con su cambio frente a la medición anterior (delta vacío si no hay con qué comparar). */
 data class StatDelta(val label: String, val value: String, val delta: String, val tone: Tone)
 
-data class CompositionView(
+data class CompositionModel(
     val title: String,
     val phase: String?,
     val stats: List<StatDelta>,
@@ -30,10 +30,10 @@ data class NutritionRow(
     val proteinTone: Tone,
 )
 
-data class NutritionView(val rows: List<NutritionRow>, val week: String?, val note: String)
+data class NutritionModel(val rows: List<NutritionRow>, val week: String?, val note: String)
 
 /** Recuperación diaria: HRV, sueño, FC en reposo y peso en los días elegidos, y la tabla de todos los días. */
-data class RecoveryView(
+data class RecoveryModel(
     val hrv: ChartModel,
     val sleep: ChartModel,
     val restingHeartRate: ChartModel,

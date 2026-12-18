@@ -8,7 +8,7 @@ import coach.feature.panel.body.BodyTab
 import coach.feature.panel.body.RecoveryPresenter
 import coach.feature.panel.energy.EnergyPresenter
 import coach.feature.panel.opinion.OpinionPresenter
-import coach.feature.panel.running.PerformanceView
+import coach.feature.panel.running.PerformanceModel
 import coach.feature.panel.running.RunningCharts
 import coach.feature.panel.running.RunningPresenter
 import coach.feature.panel.running.RunningTab
@@ -51,7 +51,7 @@ class DashboardPresenter(private val dates: DateLabels) {
     private fun running(payload: Payload): RunningTab {
         val metricas = payload.metricas
         val performance = metricas.rendimiento?.let {
-            PerformanceView(
+            PerformanceModel(
                 predictions = RunningPresenter.predictions(it.predicciones),
                 vo2 = RunningPresenter.vo2(it.vo2max),
                 vo2Chart = RunningCharts.vo2(it.vo2max, dates),

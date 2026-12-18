@@ -1,15 +1,15 @@
 package coach.feature.panel.today
 
-import coach.feature.panel.opinion.OpinionView
-import coach.feature.panel.running.RunLinkView
+import coach.feature.panel.opinion.OpinionModel
+import coach.feature.panel.running.RunLinkModel
 
 /** Pestaña Hoy, ya calculada. */
 data class TodayTab(
-    val readiness: ReadinessView,
+    val readiness: ReadinessModel,
     val signalCards: List<KpiCard>,
     val weekTiles: List<KpiCard>,
-    val latestSession: OpinionView?,
+    val latestSession: OpinionModel?,
     val alerts: List<AlertItem>,
-    val runLink: RunLinkView,
+    val runLink: RunLinkModel,
     val freshness: List<FreshnessRow>,
 )

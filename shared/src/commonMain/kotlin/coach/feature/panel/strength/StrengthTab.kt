@@ -1,11 +1,11 @@
 package coach.feature.panel.strength
 
-import coach.feature.panel.opinion.OpinionView
+import coach.feature.panel.opinion.OpinionModel
 
 /** Pestaña Fuerza, ya calculada para la semana elegida. */
 data class StrengthTab(
-    val latestSession: OpinionView?,
-    val review: ReviewView?,
+    val latestSession: OpinionModel?,
+    val review: ReviewModel?,
     val weekOptions: List<WeekOption>,
     /** Valor del selector («» si la semana pedida ya no está). */
     val shownWeek: String,

@@ -35,4 +35,4 @@ data class MonthCell(
 )
 
 /** Mes en curso en rejilla de lunes a domingo; `offset` = huecos antes del día 1. */
-data class MonthView(val titulo: String, val offset: Int, val cells: List<MonthCell>)
+data class MonthModel(val titulo: String, val offset: Int, val cells: List<MonthCell>)

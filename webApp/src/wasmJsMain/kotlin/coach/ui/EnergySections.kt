@@ -1,12 +1,12 @@
 package coach.ui
 
-import coach.feature.panel.energy.EnergyView
+import coach.feature.panel.energy.EnergyModel
 import coach.ui.chart.Charts
 import org.w3c.dom.HTMLElement
 
 // Calorías gastadas: resumen en Hoy y gráfico de 14 días en Cuerpo.
 
-fun renderEnergy(v: EnergyView?) {
+fun renderEnergy(v: EnergyModel?) {
     required<HTMLElement>("kcal-card").setVisible(v != null)
     required<HTMLElement>("kcal-chart-card").setVisible(v != null)
     if (v == null) return

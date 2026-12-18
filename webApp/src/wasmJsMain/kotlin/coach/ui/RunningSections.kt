@@ -2,19 +2,19 @@ package coach.ui
 
 import coach.core.ui.Tone
 import coach.core.ui.chart.ChartModel
-import coach.feature.panel.running.EasyPaceView
-import coach.feature.panel.running.EfficiencyView
-import coach.feature.panel.running.IntensityView
-import coach.feature.panel.running.MetricView
-import coach.feature.panel.running.PredictionsView
-import coach.feature.panel.running.RunLinkView
-import coach.feature.panel.running.SpikesView
+import coach.feature.panel.running.EasyPaceModel
+import coach.feature.panel.running.EfficiencyModel
+import coach.feature.panel.running.IntensityModel
+import coach.feature.panel.running.MetricModel
+import coach.feature.panel.running.PredictionsModel
+import coach.feature.panel.running.RunLinkModel
+import coach.feature.panel.running.SpikesModel
 import coach.ui.chart.Charts
 import org.w3c.dom.HTMLElement
 
 // Pestaña Carrera: ritmo de rodaje, picos de distancia, predicciones, VO2max, intensidad y eficiencia.
 
-fun renderEasyPace(v: EasyPaceView?) {
+fun renderEasyPace(v: EasyPaceModel?) {
     val fig = required<HTMLElement>("ease-fig")
     val notesHost = required<HTMLElement>("ease-notes")
     if (v == null) {
@@ -30,7 +30,7 @@ fun renderEasyPace(v: EasyPaceView?) {
 }
 
 /** Resumen de la carrera en Hoy: el ritmo de rodaje y, si hay, el pico de la semana (abre la pestaña Carrera). */
-fun renderRunLink(v: RunLinkView) {
+fun renderRunLink(v: RunLinkModel) {
     val button = required<HTMLElement>("go-run")
     button.clear()
     val main = button.add(el("span", "link-main"))
@@ -47,7 +47,7 @@ fun renderRunLink(v: RunLinkView) {
     button.setAttribute("aria-label", v.ariaLabel)
 }
 
-fun renderSpikes(v: SpikesView) {
+fun renderSpikes(v: SpikesModel) {
     titleWithPill(required("spike-title"), "Picos de distancia", v.title, v.tone)
     required<HTMLElement>("spike-summary").textContent = v.summary
     val host = required<HTMLElement>("spikes")
@@ -58,7 +58,7 @@ fun renderSpikes(v: SpikesView) {
 }
 
 /** Predicciones como marcadores de meta: distancia, tiempo y cambio frente a hace 90 días. */
-fun renderPredictions(v: PredictionsView) {
+fun renderPredictions(v: PredictionsModel) {
     val host = required<HTMLElement>("pred")
     host.clear()
     if (v.rows.isEmpty()) {
@@ -75,13 +75,13 @@ fun renderPredictions(v: PredictionsView) {
     required<HTMLElement>("pred-method").textContent = listOfNotNull(v.source, v.note).joinToString(". ")
 }
 
-fun renderVo2(v: MetricView, chart: ChartModel) {
+fun renderVo2(v: MetricModel, chart: ChartModel) {
     val fig = required<HTMLElement>("vo2-fig")
     bigFigure(fig, v.value, " ml/kg/min", v.detail, v.tone)
     Charts.mount(required("ch-vo2"), chart)
 }
 
-fun renderIntensity(v: IntensityView?) {
+fun renderIntensity(v: IntensityModel?) {
     val host = required<HTMLElement>("intensity")
     host.clear()
     if (v == null) {
@@ -107,7 +107,7 @@ fun renderIntensity(v: IntensityView?) {
     host.add(el("p", "muted small", v.detail + ". Lo que mejor funciona en fondo: ~80 % suave y el resto fuerte (Seiler)."))
 }
 
-fun renderEfficiency(v: EfficiencyView, chart: ChartModel) {
+fun renderEfficiency(v: EfficiencyModel, chart: ChartModel) {
     val fig = required<HTMLElement>("ef-fig")
     bigFigure(fig, v.value, "", v.change, v.tone)
     fig.add(el("div", "row-sub", v.detail)).also { (it as HTMLElement).css("flex-basis", "100%") }

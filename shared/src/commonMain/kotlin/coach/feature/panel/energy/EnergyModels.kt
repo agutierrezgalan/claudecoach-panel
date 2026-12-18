@@ -10,7 +10,7 @@ data class EnergyDay(val date: String, val parts: List<Double>, val plan: Double
 
 data class EnergySession(val title: String, val sub: String, val value: String)
 
-data class EnergyView(
+data class EnergyModel(
     val today: String,
     val todaySub: String,
     val rows: List<EnergyRow>,

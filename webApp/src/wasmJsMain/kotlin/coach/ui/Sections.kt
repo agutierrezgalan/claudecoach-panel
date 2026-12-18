@@ -2,9 +2,9 @@ package coach.ui
 
 import coach.core.format.es
 import coach.core.ui.Tone
-import coach.feature.panel.body.CompositionView
-import coach.feature.panel.body.NutritionView
-import coach.feature.panel.body.RecoveryView
+import coach.feature.panel.body.CompositionModel
+import coach.feature.panel.body.NutritionModel
+import coach.feature.panel.body.RecoveryModel
 import coach.feature.panel.running.RunningTab
 import coach.feature.panel.strength.E1rmRow
 import coach.feature.panel.strength.MuscleRow
@@ -12,9 +12,9 @@ import coach.feature.panel.strength.MuscleStatus
 import coach.feature.panel.strength.Trend
 import coach.feature.panel.today.AlertItem
 import coach.feature.panel.today.FreshnessRow
-import coach.feature.panel.today.HeaderView
+import coach.feature.panel.today.HeaderModel
 import coach.feature.panel.today.KpiCard
-import coach.feature.panel.today.ReadinessView
+import coach.feature.panel.today.ReadinessModel
 import coach.feature.panel.today.SignalState
 import coach.ui.chart.Charts
 import coach.ui.chart.sparkChart
@@ -23,7 +23,7 @@ import org.w3c.dom.events.Event
 
 // Cada sección: modelo de vista -> DOM. Sin lógica de negocio (eso vive en los XxxPresenter de shared).
 
-fun renderHeader(header: HeaderView) {
+fun renderHeader(header: HeaderModel) {
     required<HTMLElement>("subtitle").textContent = header.subtitle
     // Número del dorsal: la semana del año
     required<HTMLElement>("readiness").setAttribute("data-num", header.weekNumber)
@@ -41,7 +41,7 @@ fun renderHeader(header: HeaderView) {
     }
 }
 
-fun renderReadiness(r: ReadinessView) {
+fun renderReadiness(r: ReadinessModel) {
     required<HTMLElement>("r-score").textContent = r.word
     required<HTMLElement>("r-title").textContent = r.title
     required<HTMLElement>("r-advice").textContent = r.advice
@@ -178,7 +178,7 @@ private fun setText(id: String, text: String?) {
     e.hidden = text == null
 }
 
-fun renderComposition(v: CompositionView?) {
+fun renderComposition(v: CompositionModel?) {
     val card = required<HTMLElement>("body-card")
     card.hidden = v == null
     if (v == null) return
@@ -209,7 +209,7 @@ fun renderComposition(v: CompositionView?) {
     setText("body-series-note", v.seriesNote)
 }
 
-fun renderNutrition(v: NutritionView?) {
+fun renderNutrition(v: NutritionModel?) {
     val card = required<HTMLElement>("diet-card")
     card.hidden = v == null
     if (v == null) return
@@ -256,7 +256,7 @@ fun renderRunning(tab: RunningTab) {
     }
 }
 
-fun renderRecovery(v: RecoveryView) {
+fun renderRecovery(v: RecoveryModel) {
     Charts.mount(required("ch-hrv"), v.hrv)
     Charts.mount(required("ch-sleep"), v.sleep)
     Charts.mount(required("ch-rhr"), v.restingHeartRate)

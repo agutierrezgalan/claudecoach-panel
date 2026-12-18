@@ -2,10 +2,10 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>CyclomaticComplexMethod:BodyPresenter.kt$BodyPresenter$fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionView?</ID>
-    <ID>CyclomaticComplexMethod:BodyPresenter.kt$BodyPresenter$fun weightTile(c: Composicion): TileView</ID>
+    <ID>CyclomaticComplexMethod:BodyPresenter.kt$BodyPresenter$fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionModel?</ID>
+    <ID>CyclomaticComplexMethod:BodyPresenter.kt$BodyPresenter$fun weightTile(c: Composicion): TileModel</ID>
     <ID>CyclomaticComplexMethod:CuadernoRepository.kt$CuadernoRepository$suspend fun sync(): Outcome&lt;CuadernoSnapshot, LoadError&gt;</ID>
-    <ID>CyclomaticComplexMethod:EnergyPresenter.kt$EnergyPresenter$fun energy(e: Energia, dates: DateLabels): EnergyView?</ID>
+    <ID>CyclomaticComplexMethod:EnergyPresenter.kt$EnergyPresenter$fun energy(e: Energia, dates: DateLabels): EnergyModel?</ID>
     <ID>CyclomaticComplexMethod:TodayPresenter.kt$TodayPresenter$fun weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
     <ID>LongMethod:TodayPresenter.kt$TodayPresenter$fun weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
     <ID>LongParameterList:CuadernoEdits.kt$CuadernoEdits$(c: Cuaderno, id: String?, apartado: Apartado, titulo: String, newId: String, now: Long)</ID>
@@ -48,8 +48,8 @@
     <ID>MagicNumber:PayloadCodec.kt$PayloadCodec$3</ID>
     <ID>MagicNumber:StrengthPresenter.kt$100.0</ID>
     <ID>MagicNumber:StrengthPresenter.kt$StrengthPresenter$5</ID>
-    <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionView?</ID>
-    <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun weightTile(c: Composicion): TileView</ID>
+    <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionModel?</ID>
+    <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun weightTile(c: Composicion): TileModel</ID>
     <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$private fun weightRate(c: Composicion): String?</ID>
     <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun deleteExercise(c: Cuaderno, id: String, now: Long): List&lt;Edicion&gt;</ID>
     <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun moveBlock(c: Cuaderno, id: String, delta: Int, now: Long): List&lt;Edicion&gt;</ID>

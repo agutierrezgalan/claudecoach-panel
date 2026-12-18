@@ -1,11 +1,11 @@
 package coach.ui
 
-import coach.feature.panel.strength.ReviewView
+import coach.feature.panel.strength.ReviewModel
 import org.w3c.dom.HTMLElement
 
 // Revisión semanal: veredicto, cifras de la semana y qué cambia en la siguiente (antes -> después y por qué).
 
-fun renderReview(v: ReviewView?) {
+fun renderReview(v: ReviewModel?) {
     val card = required<HTMLElement>("rev-card")
     card.setVisible(v != null)
     if (v == null) return

@@ -42,7 +42,7 @@ object TodayPresenter {
 
     private val SERIOUS = Regex("""[Pp]ico|por debajo|Sueño|FC en reposo|e1RM -|kg/semana""")
 
-    fun readiness(p: Preparacion): ReadinessView {
+    fun readiness(p: Preparacion): ReadinessModel {
         val nivel = p.nivel?.takeIf { p.datosSuficientes }
         val (word, title) = nivel?.let { LEVELS.getValue(it) } ?: ("—" to "Sin datos suficientes")
         val bySignal = p.senales.associateBy { it.senal }
@@ -54,7 +54,7 @@ object TodayPresenter {
                 else -> SignalRow(key, label, SignalState.OK, s.detalle)
             }
         }
-        return ReadinessView(
+        return ReadinessModel(
             nivel = nivel,
             word = word,
             title = title,
@@ -183,7 +183,7 @@ object TodayPresenter {
     }
 
     /** «jue, 26 nov · S48», el número de semana para el dorsal y Garmin/Hevy con su última sincronización. */
-    fun header(fecha: String, semana: String, estado: Map<String, Estado>, dates: DateLabels): HeaderView = HeaderView(
+    fun header(fecha: String, semana: String, estado: Map<String, Estado>, dates: DateLabels): HeaderModel = HeaderModel(
         subtitle = "${dates.day(fecha)} · ${weekLabel(semana)}",
         weekNumber = semana.substringAfter("-W").trimStart('0'),
         sources = SOURCES.map { (key, name) -> syncSource(name, estado[key]) },

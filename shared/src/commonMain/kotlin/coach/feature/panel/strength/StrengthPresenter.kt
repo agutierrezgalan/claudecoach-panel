@@ -67,14 +67,14 @@ object StrengthPresenter {
         else -> Tone.WARN
     }
 
-    fun review(r: Revision): ReviewView {
+    fun review(r: Revision): ReviewModel {
         val (tone, label) = when (r.tono) {
             "bien" -> Tone.GOOD to "Bien"
             "ojo" -> Tone.WARN to "Ojo"
             "mal" -> Tone.BAD to "A revisar"
             else -> Tone.MUTED to "Revisión"
         }
-        return ReviewView(
+        return ReviewModel(
             week = "${weekLabel(r.semana)} · ${shortDate(r.desde)}–${shortDate(r.hasta)}",
             title = r.titulo,
             tone = tone,
@@ -87,14 +87,14 @@ object StrengthPresenter {
             tonnageChange = tonnageChange(r.tonelajeKg, r.tonelajePrevKg),
             records = r.records,
             good = r.bien,
-            changes = r.cambios.map { ChangeView(it.ejercicio, "${it.antes} → ${it.despues}", it.motivo) },
+            changes = r.cambios.map { ChangeModel(it.ejercicio, "${it.antes} → ${it.despues}", it.motivo) },
             focus = r.foco,
             nextWeek = if (r.descarga) "La semana que viene es de descarga" else null,
         )
     }
 
     /** La revisión más reciente (la que se enseña). */
-    fun latestReview(revs: List<Revision>): ReviewView? = revs.maxByOrNull { it.semana }?.let { review(it) }
+    fun latestReview(revs: List<Revision>): ReviewModel? = revs.maxByOrNull { it.semana }?.let { review(it) }
 
     /** Semanas del selector, de la más nueva a la más vieja; la actual dice «(en curso)». */
     fun weekOptions(fuerza: Fuerza, currentWeek: String): List<WeekOption> = fuerza.semanas.reversed().map {

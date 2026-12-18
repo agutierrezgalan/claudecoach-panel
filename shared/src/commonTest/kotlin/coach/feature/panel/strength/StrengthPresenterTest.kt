@@ -44,7 +44,7 @@ class StrengthPresenterTest {
     }
 
     @Test
-    fun mapsTheLatestReviewToItsView() {
+    fun mapsTheLatestReviewToItsModel() {
         val v = StrengthPresenter.latestReview(revs.reversed()) ?: error("sin revisión")
         assertEquals("S47 · 16/11–22/11", v.week)
         assertEquals("Buena semana pese a faltar la pierna", v.title)
@@ -55,7 +55,7 @@ class StrengthPresenterTest {
         assertEquals(2, v.records.size)
         assertEquals(2, v.good.size)
         assertEquals(
-            ChangeView(
+            ChangeModel(
                 "Jalón de ejemplo",
                 "3×59 → 66 + 2×59",
                 "Llegas al tope del rango en todas las series: serie top con el escalón nuevo",

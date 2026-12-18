@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class RunningOverviewTest {
-    private val spikes = SpikesView(
+    private val spikes = SpikesModel(
         "Pico alto",
         Tone.BAD,
         "",
@@ -19,7 +19,7 @@ class RunningOverviewTest {
 
     @Test
     fun theRunLinkFlagsTheMostSeriousSpike() {
-        val link = RunningPresenter.runLink(EasyPaceView("5:40", "FC < 150", null, null), spikes)
+        val link = RunningPresenter.runLink(EasyPaceModel("5:40", "FC < 150", null, null), spikes)
         assertEquals(RunFlag("Pico alto el 24/11 (+60 %)", Tone.BAD), link.flag)
         assertEquals("FC < 150", link.sub)
         assertEquals("Rodaje suave a 5:40 por km. Abrir Carrera", link.ariaLabel)

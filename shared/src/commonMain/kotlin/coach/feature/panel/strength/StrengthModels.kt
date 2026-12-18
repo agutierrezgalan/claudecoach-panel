@@ -16,9 +16,9 @@ data class MuscleRow(
 
 // Revisión semanal (números del código + texto del coach) -> modelo de vista. Funciones puras.
 
-data class ChangeView(val exercise: String, val fromTo: String, val reason: String)
+data class ChangeModel(val exercise: String, val fromTo: String, val reason: String)
 
-data class ReviewView(
+data class ReviewModel(
     val week: String,
     val title: String,
     val tone: Tone,
@@ -27,7 +27,7 @@ data class ReviewView(
     val tonnageChange: String?,
     val records: List<String>,
     val good: List<String>,
-    val changes: List<ChangeView>,
+    val changes: List<ChangeModel>,
     val focus: List<String>,
     val nextWeek: String?,
 )

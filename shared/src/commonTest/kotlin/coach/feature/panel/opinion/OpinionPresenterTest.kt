@@ -21,7 +21,7 @@ class OpinionPresenterTest {
     }
 
     @Test
-    fun mapsAnOpinionToItsView() {
+    fun mapsAnOpinionToItsModel() {
         val v = OpinionPresenter.opinion(ops[0], FakeDateLabels)
         assertEquals("Fuerza · día 2026-11-26 · 17:00", v.meta)
         assertEquals("Torso de ejemplo", v.title)

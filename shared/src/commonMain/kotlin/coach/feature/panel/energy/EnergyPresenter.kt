@@ -41,7 +41,7 @@ private fun dayTip(d: DiaEnergia, partial: Boolean): List<String> {
  * Funciones puras: datos del contrato -> modelos de vista.
  */
 object EnergyPresenter {
-    fun energy(e: Energia, dates: DateLabels): EnergyView? {
+    fun energy(e: Energia, dates: DateLabels): EnergyModel? {
         if (e.dias.none { it.total != null } && e.hoy?.total == null) return null
         val hoy = e.hoy
         val m = e.media7d
@@ -82,7 +82,7 @@ object EnergyPresenter {
                 },
             )
         }
-        return EnergyView(
+        return EnergyModel(
             today = hoy?.total.es(0),
             todaySub = hoy?.let { "Hasta ahora · " + breakdown(it) }.orEmpty(),
             rows = rows,

@@ -37,7 +37,7 @@ object BodyPresenter {
     fun phaseName(fase: String): String = PHASES[fase] ?: fase
 
     /** Última medición InBody frente a la anterior; tonos según la fase (en definición: conservar músculo). */
-    fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionView? {
+    fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionModel? {
         val ib = c.inbody ?: return null
         val u = ib.ultimo ?: return null
         val prev = ib.anterior
@@ -68,7 +68,7 @@ object BodyPresenter {
             prev?.let { append(" · vs ").append(shortDate(it.fecha)) }
             ib.diasEntre?.takeIf { prev != null }?.let { append(" ($it días)") }
         }
-        return CompositionView(
+        return CompositionModel(
             title = title,
             phase = fase?.let { "Fase: ${phaseName(it)}" },
             stats = stats,
@@ -123,7 +123,7 @@ object BodyPresenter {
     }
 
     /** Tarjeta de peso: media de 7 días si hay pesajes recientes; si no, el último peso (Garmin o InBody). */
-    fun weightTile(c: Composicion): TileView {
+    fun weightTile(c: Composicion): TileModel {
         val r = c.ritmo
         val rate = r?.kgSemana?.let { "${signed(it, 2)} kg/sem" + (r.fuente?.let { f -> " ($f)" }.orEmpty()) }
             ?: c.kgSemana?.let { "${signed(it, 2)} kg/sem" }
@@ -138,16 +138,16 @@ object BodyPresenter {
             false -> Tone.WARN
             null -> null
         }
-        if (c.peso7 != null) return TileView("Peso medio 7 días", c.peso7.es(), " kg", sub, tone)
+        if (c.peso7 != null) return TileModel("Peso medio 7 días", c.peso7.es(), " kg", sub, tone)
         val garmin = c.ultimo?.takeIf { it.peso != null }?.let { Triple(it.fecha, it.peso, "Último peso") }
         val inbody = c.inbody?.ultimo?.takeIf { it.peso != null }?.let { Triple(it.fecha, it.peso, "Peso InBody") }
         val latest = listOfNotNull(garmin, inbody).maxByOrNull { it.first }
-            ?: return TileView("Peso", "—", "", "Sin pesajes en Garmin ni InBody", null)
-        return TileView("${latest.third} · ${shortDate(latest.first)}", latest.second.es(), " kg", sub, tone)
+            ?: return TileModel("Peso", "—", "", "Sin pesajes en Garmin ni InBody", null)
+        return TileModel("${latest.third} · ${shortDate(latest.first)}", latest.second.es(), " kg", sub, tone)
     }
 
     /** Plan de dieta del mes por tipo de día. Valores ESTIMADOS: se muestran como tales. */
-    fun nutrition(n: Nutricion): NutritionView? {
+    fun nutrition(n: Nutricion): NutritionModel? {
         if (n.tipos.isEmpty()) return null
         val keys = DAY_TYPES.keys.filter { it in n.tipos } + n.tipos.keys.filterNot { it in DAY_TYPES }
         val rows = keys.map { k ->
@@ -177,7 +177,7 @@ object BodyPresenter {
             "valores estimados a partir de las raciones (±15 %)".takeIf { n.estimado },
             n.pesoRef?.kg?.let { "g/kg sobre ${it.es()} kg" },
         ).joinToString(" · ")
-        return NutritionView(rows, week, note)
+        return NutritionModel(rows, week, note)
     }
 
     private fun signed(v: Double?, decimals: Int = 1): String {

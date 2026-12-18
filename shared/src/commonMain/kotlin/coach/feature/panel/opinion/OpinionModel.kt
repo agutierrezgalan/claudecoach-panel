@@ -3,7 +3,7 @@ package coach.feature.panel.opinion
 import coach.core.ui.Tone
 
 /** Opinión del coach sobre una sesión: tipo y fecha, veredicto con su tono, puntos y avisos. */
-data class OpinionView(
+data class OpinionModel(
     /** «Fuerza · jue, 26 nov · 17:00» */
     val meta: String,
     val title: String,

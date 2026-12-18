@@ -8,7 +8,7 @@ enum class SignalState { OK, ALERT, MISSING }
 data class SignalRow(val key: String, val label: String, val state: SignalState, val detail: String)
 
 /** Semáforo del día: la palabra del nivel, qué hacer y cada señal frente a tu normalidad. */
-data class ReadinessView(
+data class ReadinessModel(
     val nivel: Nivel?,
     val word: String,
     val title: String,
@@ -39,7 +39,7 @@ data class KpiCard(
 )
 
 /** Cabecera: fecha y semana, número de semana para el dorsal y estado de cada fuente de datos. */
-data class HeaderView(val subtitle: String, val weekNumber: String, val sources: List<SyncSource>)
+data class HeaderModel(val subtitle: String, val weekNumber: String, val sources: List<SyncSource>)
 
 /** Una fuente (Garmin, Hevy) y si su última sincronización fue bien. */
 data class SyncSource(val name: String, val isSynced: Boolean, val ariaLabel: String, val title: String)

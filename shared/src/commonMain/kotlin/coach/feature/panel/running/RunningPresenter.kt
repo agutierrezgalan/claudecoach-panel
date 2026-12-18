@@ -48,7 +48,7 @@ object RunningPresenter {
             p.ultima?.let { " · última ${shortDate(it)}" }.orEmpty()
     }
 
-    fun predictions(p: Predicciones): PredictionsView {
+    fun predictions(p: Predicciones): PredictionsModel {
         val rows = p.tiempos.map { t ->
             val delta = t.hace90d?.let { t.segundos - it }
             PredictionRow(
@@ -66,13 +66,13 @@ object RunningPresenter {
             "Salen de tu tramo de ${DISTANCES[e.distancia] ?: e.distancia} en ${clock(e.segundos)} del ${shortDate(e.fecha)}" +
                 (p.vdot?.let { " (VDOT ${it.es(1)})" }.orEmpty())
         }
-        return PredictionsView(rows, source, p.nota)
+        return PredictionsModel(rows, source, p.nota)
     }
 
-    fun easyPace(r: RitmoRodaje): EasyPaceView? {
+    fun easyPace(r: RitmoRodaje): EasyPaceModel? {
         val pace = r.ritmo ?: return null
         val range = r.rango?.takeIf { it.size == 2 }?.let { (fast, slow) -> "Zona suave de Daniels: ${clock(fast)}-${clock(slow)} /km" }
-        return EasyPaceView(
+        return EasyPaceModel(
             pace = clock(pace),
             hrCap = r.fcTecho?.let { "FC media hasta $it ppm, ritmo constante" },
             range = range,
@@ -80,7 +80,7 @@ object RunningPresenter {
         )
     }
 
-    fun spikes(p: Picos): SpikesView {
+    fun spikes(p: Picos): SpikesModel {
         val rows = p.sesiones.map { s ->
             val (label, tone) = SPIKE_LEVELS[s.nivel] ?: ("Pico" to Tone.WARN)
             SpikeRow(
@@ -96,7 +96,7 @@ object RunningPresenter {
             p.referenciaKm == null -> "Sin carreras en los últimos 30 días"
             else -> "Tu carrera más larga de 30 días: ${p.referenciaKm.es(1)} km. Hasta ${p.limiteKm.es(1)} km no es pico."
         }
-        return SpikesView(
+        return SpikesModel(
             title = worst?.label?.substringBefore(" ·") ?: "Sin picos esta semana",
             tone = worst?.tone ?: Tone.GOOD,
             summary = summary,
@@ -104,23 +104,23 @@ object RunningPresenter {
         )
     }
 
-    fun intensity(i: Intensidad): IntensityView? {
+    fun intensity(i: Intensidad): IntensityModel? {
         val low = i.bajaPct ?: return null
         val parts = listOf(
             IntensityPart("Baja", "Z1-Z3", low),
             IntensityPart("Umbral", "Z4", i.umbralPct ?: 0),
             IntensityPart("Alta", "Z5", i.altaPct ?: 0),
         )
-        return IntensityView(parts, "$low % suave", "${i.minutos} min de carrera en ${i.dias} días")
+        return IntensityModel(parts, "$low % suave", "${i.minutos} min de carrera en ${i.dias} días")
     }
 
-    fun vo2(v: Vo2max): MetricView {
+    fun vo2(v: Vo2max): MetricModel {
         val parts = listOfNotNull(
             v.cambio28d?.let { "${signedEs(it)} en 4 semanas" },
             v.cambio90d?.let { "${signedEs(it)} en 90 días" },
         )
         val c = v.cambio28d
-        return MetricView(
+        return MetricModel(
             value = v.actual.es(),
             detail = parts.joinToString(" · ").ifEmpty { if (v.actual == null) "Sin lecturas de Garmin" else "Primeras lecturas" },
             tone = when {
@@ -132,14 +132,14 @@ object RunningPresenter {
         )
     }
 
-    fun efficiency(e: Eficiencia): EfficiencyView {
+    fun efficiency(e: Eficiencia): EfficiencyModel {
         val c = e.cambioPct
         val detail = listOfNotNull(
             "${e.rodajes} rodajes suaves",
             e.cadencia?.let { "cadencia ${it.es(0)} ppm" },
             e.ratioVertical?.let { "ratio vertical ${it.es(1)} %" },
         ).joinToString(" · ")
-        return EfficiencyView(
+        return EfficiencyModel(
             value = e.ef28d.es(2),
             change = c?.let { "${signedEs(it)} % vs 4 semanas previas" } ?: "Sin 4 semanas previas con que comparar",
             tone = when {
@@ -153,9 +153,9 @@ object RunningPresenter {
     }
 
     /** Hoy enlaza a Carrera con el ritmo de rodaje y el pico más serio (rojo antes que ámbar). */
-    fun runLink(pace: EasyPaceView?, spikes: SpikesView): RunLinkView {
+    fun runLink(pace: EasyPaceModel?, spikes: SpikesModel): RunLinkModel {
         val spike = spikes.rows.firstOrNull { it.tone == Tone.BAD } ?: spikes.rows.firstOrNull()
-        return RunLinkView(
+        return RunLinkModel(
             pace = pace?.pace,
             sub = pace?.hrCap ?: "Ritmos, picos y predicciones",
             flag = spike?.let { RunFlag("${spikes.title} el ${it.date} (${it.excess})", it.tone) },
