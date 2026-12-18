@@ -5,15 +5,15 @@ import coach.data.notebook.CuadernoRepository
 import coach.data.panel.PanelRepository
 import coach.feature.notebook.CuadernoController
 import coach.feature.panel.PanelController
-import coach.platform.BrowserClock
-import coach.platform.Connectivity
-import coach.platform.HttpCuadernoApi
-import coach.platform.HttpPanelApi
-import coach.platform.IndexedDbCuadernoStore
-import coach.platform.IndexedDbSessionStore
-import coach.platform.WebAuthnPasskeys
-import coach.platform.randomId
-import coach.platform.registerServiceWorker
+import coach.platform.auth.WebAuthnPasskeys
+import coach.platform.device.BrowserClock
+import coach.platform.device.Connectivity
+import coach.platform.device.randomId
+import coach.platform.device.registerServiceWorker
+import coach.platform.network.HttpCuadernoApi
+import coach.platform.network.HttpPanelApi
+import coach.platform.storage.IndexedDbCuadernoStore
+import coach.platform.storage.IndexedDbSessionStore
 import coach.ui.CuadernoView
 import coach.ui.PanelView
 import kotlinx.coroutines.MainScope
@@ -34,8 +34,8 @@ fun main() {
     }
     PanelView(controller, CuadernoView(notebook, scope), scope).bind()
     // Vuelve la red: el panel se carga y lo editado sin conexión se envía solo
-    Connectivity.onChange { online ->
-        if (online) {
+    Connectivity.onChange { isOnline ->
+        if (isOnline) {
             controller.refresh()
             notebook.sync()
         }

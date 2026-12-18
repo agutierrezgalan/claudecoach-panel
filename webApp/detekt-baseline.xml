@@ -36,8 +36,6 @@
     <ID>MagicNumber:CuadernoView.kt$CuadernoView.Sheet$3500</ID>
     <ID>MagicNumber:CuadernoView.kt$CuadernoView.Sheet$60</ID>
     <ID>MagicNumber:CuadernoView.kt$CuadernoView.Sheet$80</ID>
-    <ID>MagicNumber:HttpPanelApi.kt$200</ID>
-    <ID>MagicNumber:HttpPanelApi.kt$299</ID>
     <ID>MagicNumber:PanelView.kt$PanelView$28</ID>
     <ID>MagicNumber:RunningSections.kt$12</ID>
     <ID>MagicNumber:Sections.kt$1.05</ID>
@@ -50,22 +48,10 @@
     <ID>MatchingDeclarationName:Icons.kt$Icon</ID>
     <ID>NestedBlockDepth:Charts.kt$Charts$private fun render(host: HTMLElement, spec: ChartSpec, w: Double, id: Int)</ID>
     <ID>SwallowedException:HttpPanelApi.kt$HttpPanelApi$e: IllegalArgumentException</ID>
-    <ID>SwallowedException:HttpPanelApi.kt$e: Throwable</ID>
     <ID>SwallowedException:IndexedDb.kt$IndexedDb$e: Throwable</ID>
-    <ID>SwallowedException:WebAuthnPasskeys.kt$WebAuthnPasskeys$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:HttpPanelApi.kt$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:IndexedDb.kt$IndexedDb$e: Throwable</ID>
-    <ID>TooGenericExceptionCaught:WebAuthnPasskeys.kt$WebAuthnPasskeys$e: Throwable</ID>
     <ID>TooManyFunctions:Components.kt$coach.ui.Components.kt</ID>
     <ID>TooManyFunctions:CuadernoView.kt$CuadernoView</ID>
     <ID>TooManyFunctions:Sections.kt$coach.ui.Sections.kt</ID>
-    <ID>UnusedParameter:Device.kt$cb: (Boolean) -&gt; Unit</ID>
-    <ID>UnusedParameter:WebApis.kt$body: String?</ID>
-    <ID>UnusedParameter:WebApis.kt$iso: String</ID>
-    <ID>UnusedParameter:WebApis.kt$long: Boolean</ID>
-    <ID>UnusedParameter:WebApis.kt$method: String</ID>
-    <ID>UnusedParameter:WebApis.kt$optionsJson: String</ID>
-    <ID>UnusedParameter:WebApis.kt$token: String?</ID>
-    <ID>UnusedParameter:WebApis.kt$url: String</ID>
   </CurrentIssues>
 </SmellBaseline>

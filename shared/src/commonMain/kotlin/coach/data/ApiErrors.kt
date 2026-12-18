@@ -1,7 +1,16 @@
 package coach.data
 
 /** Llamadas a la API, para interpretar cada código HTTP en su contexto. */
-enum class ApiCall { REGISTER, REGISTER_VERIFY, LOGIN_OPTIONS, LOGIN, PANEL, CUADERNO_WRITE }
+enum class ApiCall {
+    REGISTER,
+    REGISTER_VERIFY,
+    LOGIN_OPTIONS,
+    LOGIN,
+
+    /** Lectura o cierre con sesión (panel, cuaderno, logout): sus códigos no tienen significado propio. */
+    AUTHENTICATED,
+    CUADERNO_WRITE,
+}
 
 /** Códigos HTTP y errores del navegador -> errores tipados. */
 object ApiErrors {

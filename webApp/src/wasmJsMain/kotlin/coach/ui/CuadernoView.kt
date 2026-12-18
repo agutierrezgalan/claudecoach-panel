@@ -10,7 +10,7 @@ import coach.feature.notebook.CuadernoController
 import coach.feature.notebook.CuadernoState
 import coach.feature.notebook.ExerciseRow
 import coach.feature.notebook.NotebookPresenter
-import coach.platform.later
+import coach.platform.device.later
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
