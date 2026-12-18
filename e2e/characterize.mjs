@@ -299,6 +299,74 @@ const SCENARIOS = {
       }
     },
   },
+  'cuaderno-gestos': {
+    session: true,
+    steps: async (page, snap) => {
+      // Espera corta y a que acabe la entrada escalonada (temporizador real de 1,4 s).
+      const calm = async () => {
+        await page.waitForTimeout(200);
+        await page.waitForFunction(() => !document.querySelector('.stagger'), null, { timeout: 5000 });
+      };
+      await tab(page, 'cuaderno');
+      await settle(page);
+      // Casilla «hecho» (solo en este dispositivo) y descripción desplegable.
+      const check = await page.$('#nb-page .nb-check');
+      if (check) {
+        await check.click();
+        await calm();
+        await snap('hecho');
+      }
+      const expandable = await page.$('#nb-page button.nb-ex-main[aria-expanded]');
+      if (expandable) {
+        await expandable.click();
+        await calm();
+        await snap('desplegado');
+      }
+      // Apartados con el teclado.
+      await page.focus('#nb-tabs [role="tab"][aria-selected="true"]');
+      await page.keyboard.press('ArrowRight');
+      await calm();
+      await snap('teclado');
+      await page.keyboard.press('ArrowLeft');
+      await calm();
+      // Edición: ficha de bloque, error del formulario, borrar en dos toques y cancelar.
+      await page.click('#nb-edit');
+      await calm();
+      const editBlock = await page.$('#nb-page .nb-card-head .nb-tools button:last-child');
+      if (editBlock) {
+        await editBlock.click();
+        await calm();
+        await snap('ficha-bloque');
+        await page.fill('#f-nombre', '');
+        await page.click('#f-save');
+        await calm();
+        await snap('error-formulario');
+        await page.click('#f-delete');
+        await calm();
+        await snap('borrar-armado');
+        await page.click('#f-cancel');
+        await calm();
+        await snap('cancelado');
+      }
+      // Bajar un bloque (se guarda en el backend).
+      const down = await page.$('#nb-page .nb-card-head .nb-tools button:nth-child(2):not([disabled])');
+      if (down) {
+        await down.click();
+        await settle(page);
+        await snap('bloque-movido');
+      }
+      // Borrar un ejercicio: dos toques en su ficha.
+      const exercise = await page.$('#nb-page .nb-ex .nb-ex-main');
+      if (exercise) {
+        await exercise.click();
+        await calm();
+        await page.click('#f-delete');
+        await page.click('#f-delete');
+        await settle(page);
+        await snap('ejercicio-borrado');
+      }
+    },
+  },
   'graficos': {
     session: true,
     steps: async (page, snap) => {
