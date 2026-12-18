@@ -1,22 +1,16 @@
 package coach.ui.chart
 
 import coach.core.ui.chart.Readout
-import coach.ui.add
-import coach.ui.clear
-import coach.ui.el
+import coach.ui.dom.add
+import coach.ui.dom.clear
+import coach.ui.dom.el
 import org.w3c.dom.HTMLElement
 
 /** Lo que se lee ENCIMA del gráfico (el dedo no lo tapa): el día o el resumen, y sus valores con su color. */
 internal class ChartReadout(host: HTMLElement) {
-    private val box = host.add(el("div", "readout")) as HTMLElement
-    private val title: HTMLElement
-    private val items: HTMLElement
-
-    init {
-        box.setAttribute("aria-live", "polite")
-        title = box.add(el("span", "ro-title")) as HTMLElement
-        items = box.add(el("span", "ro-items")) as HTMLElement
-    }
+    private val box = host.add(el("div", "readout")).also { it.setAttribute("aria-live", "polite") }
+    private val title = box.add(el("span", "ro-title"))
+    private val items = box.add(el("span", "ro-items"))
 
     fun show(readout: Readout) {
         title.textContent = readout.title

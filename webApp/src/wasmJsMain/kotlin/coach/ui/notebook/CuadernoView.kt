@@ -1,4 +1,4 @@
-package coach.ui
+package coach.ui.notebook
 
 import coach.core.ui.Messages
 import coach.data.notebook.Apartado
@@ -11,6 +11,13 @@ import coach.feature.notebook.CuadernoState
 import coach.feature.notebook.ExerciseRow
 import coach.feature.notebook.NotebookPresenter
 import coach.platform.device.later
+import coach.ui.dom.Icon
+import coach.ui.dom.add
+import coach.ui.dom.clear
+import coach.ui.dom.el
+import coach.ui.dom.icon
+import coach.ui.dom.queryAll
+import coach.ui.dom.required
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -30,7 +37,7 @@ import org.w3c.dom.events.KeyboardEvent
  * y modo edición. Estado de interfaz (apartado, edición, desplegados) solo aquí; los datos, del controlador.
  * Lo que cambia sin tocar la estructura (casillas, recuperación, estado) se parchea para no cortar animaciones.
  */
-class CuadernoView(private val controller: CuadernoController, private val scope: CoroutineScope) {
+internal class CuadernoView(private val controller: CuadernoController, private val scope: CoroutineScope) {
     private val page = required<HTMLElement>("nb-page")
     private val status = required<HTMLElement>("nb-status")
     private val editButton = required<HTMLButtonElement>("nb-edit")
@@ -214,9 +221,9 @@ class CuadernoView(private val controller: CuadernoController, private val scope
         val done = all.count { it.hecho }
         val box = el("div", "nb-progress")
         box.add(el("span", "nb-progress-text", NotebookPresenter.progress(cards)))
-        val bar = box.add(el("i", "nb-progress-bar")) as HTMLElement
+        val bar = box.add(el("i", "nb-progress-bar"))
         bar.setAttribute("aria-hidden", "true")
-        val fill = bar.add(el("b")) as HTMLElement
+        val fill = bar.add(el("b"))
         fill.style.setProperty("--p", if (all.isEmpty()) "0" else (done.toDouble() / all.size).toString())
         box.classList.toggle("complete", all.isNotEmpty() && done == all.size)
         return box
@@ -263,7 +270,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
             })
         }
         val expandable = e.descripcion != null && !editing
-        val main = li.add(el(if (expandable || editing) "button" else "div", "nb-ex-main")) as HTMLElement
+        val main = li.add(el(if (expandable || editing) "button" else "div", "nb-ex-main"))
         if (main is HTMLButtonElement) main.type = "button"
         val top = main.add(el("span", "nb-ex-top"))
         top.add(el("span", "nb-name", e.nombre))

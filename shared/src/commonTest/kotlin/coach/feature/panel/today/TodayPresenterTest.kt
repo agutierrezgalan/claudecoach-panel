@@ -109,7 +109,7 @@ class TodayPresenterTest {
         assertEquals("km", km.unit)
         assertEquals("2 salidas · S47: 34,8 km", km.caption)
         assertEquals(8, km.spark.size)
-        assertTrue(km.bars)
+        assertTrue(km.isBars)
         val series = tiles[1]
         assertEquals("48", series.value)
         assertEquals("3 sesiones · S47: 48", series.caption)

@@ -105,7 +105,7 @@ object TodayPresenter {
                     "${r.sueno.nochesCortas} noches por debajo de ${target.es()} h",
                     r.sueno.h28?.let { "28 días: ${hoursMinutes(it)}" },
                 ).joinToString(" · "),
-                recent.map { it.sueno }, reference = target, bars = true,
+                recent.map { it.sueno }, reference = target, isBars = true,
             ),
             KpiCard(
                 "fc_reposo",
@@ -129,7 +129,7 @@ object TodayPresenter {
             tiles += KpiCard(
                 "km", "Carrera", cur.km.es(), "km", null, Tone.MUTED,
                 "${cur.salidas} salidas" + prev?.let { " · ${weekLabel(it.semana)}: ${it.km.es()} km" }.orEmpty(),
-                runs.map { it.km }, bars = true,
+                runs.map { it.km }, isBars = true,
             )
         }
         val gym = m.fuerza.semanas
@@ -138,7 +138,7 @@ object TodayPresenter {
             tiles += KpiCard(
                 "series", "Fuerza", cur.series.toString(), "series", null, Tone.MUTED,
                 "${cur.sesiones} sesiones" + prev?.let { " · ${weekLabel(it.semana)}: ${it.series}" }.orEmpty(),
-                gym.map { it.series.toDouble() }, bars = true,
+                gym.map { it.series.toDouble() }, isBars = true,
             )
         }
         val c = m.composicion
@@ -175,7 +175,7 @@ object TodayPresenter {
                 tiles += KpiCard(
                     "kcal", "Gasto", mm.gasto.es(0), "kcal/día · ${mm.dias} días", null, Tone.MUTED,
                     mm.plan?.let { "Plan ${it.es(0)}" } ?: "Sin plan de dieta",
-                    e.dias.map { it.total }, bars = true,
+                    e.dias.map { it.total }, isBars = true,
                 )
             }
         }

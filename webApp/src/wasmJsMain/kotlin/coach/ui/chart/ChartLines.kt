@@ -3,7 +3,7 @@ package coach.ui.chart
 import coach.core.ui.chart.ChartModel
 import coach.core.ui.chart.ChartSeries
 import coach.core.ui.chart.Mark
-import coach.ui.svg
+import coach.ui.dom.svg
 
 private const val DOT_RADIUS = 2.6
 private const val END_RADIUS = 4

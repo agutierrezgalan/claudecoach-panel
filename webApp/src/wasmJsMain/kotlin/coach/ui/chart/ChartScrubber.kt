@@ -5,7 +5,7 @@ import coach.core.ui.chart.ChartMath
 import coach.core.ui.chart.ChartModel
 import coach.core.ui.chart.Mark
 import coach.core.ui.chart.hasBars
-import coach.ui.svg
+import coach.ui.dom.svg
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.Event

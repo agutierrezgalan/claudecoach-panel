@@ -4,7 +4,7 @@ import coach.core.format.es
 import coach.core.ui.chart.ChartModel
 import coach.core.ui.chart.hasBars
 import coach.core.ui.chart.xTickIndexes
-import coach.ui.svg
+import coach.ui.dom.svg
 
 // Lo que va detrás de los datos: rejilla y ejes, franja de normalidad y línea de referencia.
 

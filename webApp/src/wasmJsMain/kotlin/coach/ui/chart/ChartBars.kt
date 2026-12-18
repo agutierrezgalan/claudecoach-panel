@@ -3,7 +3,7 @@ package coach.ui.chart
 import coach.core.ui.chart.ChartModel
 import coach.core.ui.chart.Mark
 import coach.core.ui.chart.hasBars
-import coach.ui.svg
+import coach.ui.dom.svg
 import org.w3c.dom.Element
 import kotlin.math.max
 import kotlin.math.min

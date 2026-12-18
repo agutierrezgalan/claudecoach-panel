@@ -1,6 +1,6 @@
 package coach.ui.chart
 
-import coach.ui.svg
+import coach.ui.dom.svg
 import org.w3c.dom.Element
 import kotlin.math.max
 

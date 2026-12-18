@@ -1,7 +1,7 @@
 package coach.ui.chart
 
 import coach.core.ui.chart.ChartGeometry
-import coach.ui.svg
+import coach.ui.dom.svg
 import org.w3c.dom.Element
 
 /** Un punto con dato: su posición en el eje X y su valor. */

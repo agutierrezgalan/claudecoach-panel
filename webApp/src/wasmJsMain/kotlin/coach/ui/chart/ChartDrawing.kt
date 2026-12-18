@@ -3,10 +3,10 @@ package coach.ui.chart
 import coach.core.ui.chart.ChartGeometry
 import coach.core.ui.chart.ChartModel
 import coach.core.ui.chart.hasEnoughData
-import coach.ui.add
-import coach.ui.clear
-import coach.ui.el
-import coach.ui.svg
+import coach.ui.dom.add
+import coach.ui.dom.clear
+import coach.ui.dom.el
+import coach.ui.dom.svg
 import org.w3c.dom.HTMLElement
 
 /** Clase del contenedor de un gráfico (styles.css). */

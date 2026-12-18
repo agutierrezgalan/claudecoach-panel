@@ -35,8 +35,11 @@ data class KpiCard(
     /** Línea de referencia (objetivo de sueño). */
     val reference: Double? = null,
     /** Minigráfico de barras (volúmenes) en vez de línea (estados). */
-    val bars: Boolean = false,
-)
+    val isBars: Boolean = false,
+) {
+    /** Lo que lee un lector de pantalla: etiqueta, cifra con su unidad, estado y detalle. */
+    val ariaLabel: String get() = listOfNotNull(label, "$value $unit", state, caption).joinToString(". ")
+}
 
 /** Cabecera: fecha y semana, número de semana para el dorsal y estado de cada fuente de datos. */
 data class HeaderModel(val subtitle: String, val weekNumber: String, val sources: List<SyncSource>)

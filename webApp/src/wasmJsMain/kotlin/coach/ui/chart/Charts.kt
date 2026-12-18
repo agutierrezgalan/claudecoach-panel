@@ -14,7 +14,7 @@ private const val NOT_DRAWN = -1
  * Gráficos montados en la página. Se dibujan a la medida real de su contenedor (el texto no escala con la
  * pantalla) y se redibujan al cambiar de ancho: giro del móvil o pestaña que se muestra.
  */
-internal object Charts {
+internal class Charts {
     private class Mounted(val host: HTMLElement, val model: ChartModel) {
         var width = NOT_DRAWN
         var stopReading: () -> Unit = {}

@@ -16,8 +16,8 @@ import coach.platform.network.HttpCuadernoApi
 import coach.platform.network.HttpPanelApi
 import coach.platform.storage.IndexedDbCuadernoStore
 import coach.platform.storage.IndexedDbSessionStore
-import coach.ui.CuadernoView
-import coach.ui.PanelView
+import coach.ui.notebook.CuadernoView
+import coach.ui.panel.PanelScreen
 import kotlinx.coroutines.MainScope
 
 /** Raíz de composición: aquí, y solo aquí, se eligen las implementaciones concretas. */
@@ -35,7 +35,7 @@ fun main() {
         DashboardPresenter(IntlDateLabels),
         scope,
     )
-    PanelView(panel, CuadernoView(notebook, scope), scope).bind()
+    PanelScreen(panel, CuadernoView(notebook, scope), scope).bind()
     // Vuelve la red: el panel se carga y lo editado sin conexión se envía solo
     Connectivity.onChange { isOnline ->
         if (isOnline) {
