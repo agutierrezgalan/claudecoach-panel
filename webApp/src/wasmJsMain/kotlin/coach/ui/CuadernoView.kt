@@ -9,7 +9,7 @@ import coach.feature.notebook.BlockCard
 import coach.feature.notebook.CuadernoController
 import coach.feature.notebook.CuadernoState
 import coach.feature.notebook.ExerciseRow
-import coach.feature.notebook.NotebookPresenters
+import coach.feature.notebook.NotebookPresenter
 import coach.platform.later
 import kotlinx.browser.document
 import kotlinx.coroutines.CoroutineScope
@@ -141,7 +141,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
             }
 
             is CuadernoState.Ready -> {
-                val line = listOfNotNull(NotebookPresenters.status(s.snapshot.pendientes, s.snapshot.sinConexion), s.aviso)
+                val line = listOfNotNull(NotebookPresenter.status(s.snapshot.pendientes, s.snapshot.sinConexion), s.aviso)
                 status.hidden = line.isEmpty()
                 status.textContent = line.joinToString(" · ")
                 status.classList.toggle("off", s.snapshot.sinConexion)
@@ -169,7 +169,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
         if (apartado == Apartado.RECUPERACION && !editing) {
             buildRecovery(c, s)
         } else {
-            val cards = NotebookPresenters.blocks(c, apartado, s.hechos)
+            val cards = NotebookPresenter.blocks(c, apartado, s.hechos)
             if (!editing && cards.isNotEmpty()) buildProgress(cards)
             cards.forEachIndexed { i, card -> page.add(blockCard(card, i)) }
             if (cards.isEmpty()) page.add(el("p", "nb-empty", "Aún no hay nada aquí. Toca «Editar» para añadir un bloque."))
@@ -189,7 +189,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
             (li.querySelector("input") as? HTMLInputElement)?.checked = done
         }
         if (apartado == Apartado.RECUPERACION && !editing) {
-            val opts = NotebookPresenters.recoveryToday(s.cuaderno, s.recuperacionHoy, today(s))
+            val opts = NotebookPresenter.recoveryToday(s.cuaderno, s.recuperacionHoy, today(s))
             for (o in opts) {
                 val b = page.querySelector("[data-rec=\"${o.id}\"]") ?: continue
                 b.setAttribute("aria-pressed", o.hecho.toString())
@@ -198,7 +198,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
             page.querySelector(".nb-month")?.let { old -> page.replaceChild(month(s), old) }
         } else {
             page.querySelector(".nb-progress")?.let { old ->
-                page.replaceChild(progress(NotebookPresenters.blocks(s.cuaderno, apartado, s.hechos)), old)
+                page.replaceChild(progress(NotebookPresenter.blocks(s.cuaderno, apartado, s.hechos)), old)
             }
         }
     }
@@ -213,7 +213,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
         val all = cards.flatMap { it.ejercicios }
         val done = all.count { it.hecho }
         val box = el("div", "nb-progress")
-        box.add(el("span", "nb-progress-text", NotebookPresenters.progress(cards)))
+        box.add(el("span", "nb-progress-text", NotebookPresenter.progress(cards)))
         val bar = box.add(el("i", "nb-progress-bar")) as HTMLElement
         bar.setAttribute("aria-hidden", "true")
         val fill = bar.add(el("b")) as HTMLElement
@@ -329,7 +329,7 @@ class CuadernoView(private val controller: CuadernoController, private val scope
         val today = el("section", "nb-today")
         today.add(el("h2", "kicker", "Hoy")).add(el("span", null, " · después de entrenar, elige"))
         val grid = today.add(el("div", "nb-recs"))
-        val opts = NotebookPresenters.recoveryToday(c, s.recuperacionHoy, today(s))
+        val opts = NotebookPresenter.recoveryToday(c, s.recuperacionHoy, today(s))
         opts.forEachIndexed { i, o ->
             val b = el("button", "nb-rec") as HTMLButtonElement
             b.type = "button"
@@ -351,8 +351,8 @@ class CuadernoView(private val controller: CuadernoController, private val scope
     }
 
     private fun month(s: CuadernoSnapshot): HTMLElement {
-        val m = NotebookPresenters.month(s.cuaderno, today(s))
-        val names = NotebookPresenters.recoveryToday(s.cuaderno, s.recuperacionHoy, today(s)).map { it.nombre }
+        val m = NotebookPresenter.month(s.cuaderno, today(s))
+        val names = NotebookPresenter.recoveryToday(s.cuaderno, s.recuperacionHoy, today(s)).map { it.nombre }
         val box = el("section", "nb-month card")
         box.style.setProperty("--i", "3")
         val head = box.add(el("div", "nb-month-head"))

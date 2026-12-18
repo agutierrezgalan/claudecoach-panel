@@ -1,121 +1,34 @@
-package coach.feature.panel
+package coach.feature.panel.body
 
 import coach.core.format.es
 import coach.core.format.shortDate
-import coach.core.format.weekLabel
 import coach.core.ui.Tone
 import coach.data.panel.Composicion
-import coach.data.panel.DiasPista
-import coach.data.panel.Metricas
-import coach.data.panel.Nivel
 import coach.data.panel.Nutricion
-import coach.data.panel.Preparacion
-import coach.feature.panel.body.CompositionView
-import coach.feature.panel.body.NutritionRow
-import coach.feature.panel.body.NutritionView
-import coach.feature.panel.body.StatDelta
-import coach.feature.panel.body.TileView
-import coach.feature.panel.strength.MuscleRow
-import coach.feature.panel.strength.MuscleStatus
-import coach.feature.panel.today.AlertItem
-import coach.feature.panel.today.ReadinessView
-import coach.feature.panel.today.SignalRow
-import coach.feature.panel.today.SignalState
 import kotlin.math.abs
 
-/** Funciones puras: datos del contrato -> modelos de vista. Sin DOM, sin estado. */
-object Presenters {
-    private val MUSCLES = mapOf(
-        "pecho" to "Pecho", "espalda" to "Espalda", "hombro_anterior" to "Hombro ant.",
-        "hombro_lateral" to "Hombro lat.", "hombro_posterior" to "Hombro post.", "biceps" to "Bíceps",
-        "triceps" to "Tríceps", "antebrazo" to "Antebrazo", "trapecio" to "Trapecio",
-        "cuadriceps" to "Cuádriceps", "isquios" to "Isquios", "gluteos" to "Glúteos",
-        "aductores" to "Aductores", "gemelos" to "Gemelos", "core" to "Core", "lumbar" to "Lumbar",
-    )
-    private val LEVELS = mapOf(
-        Nivel.VERDE to ("Verde" to "Todo en tu normalidad"),
-        Nivel.AMARILLO to ("Amarillo" to "Una señal fuera de lo normal"),
-        Nivel.ROJO to ("Rojo" to "Toca recuperar"),
-    )
-    private val SIGNALS = listOf("hrv" to "HRV", "sueno" to "Sueño", "fc_reposo" to "FC en reposo")
-    private val VOLUME_ALERT = Regex(""" series en \d{4}-W\d{2} """)
-
-    /** Los motivos de la preparación ya salen en el semáforo: no se repiten como alertas. */
-    private val READINESS_ALERT = Regex("""^Preparación """)
-    private val SERIOUS = Regex("""[Pp]ico|por debajo|Sueño|FC en reposo|e1RM -|kg/semana""")
+/**
+ * Pestaña Cuerpo: composición del InBody, tarjeta de peso y plan de dieta.
+ *
+ * Funciones puras: datos del contrato -> modelos de vista.
+ */
+object BodyPresenter {
     private val PHASES = mapOf(
         "definicion" to "definición",
         "recomposicion" to "recomposición",
         "volumen" to "volumen",
         "mantenimiento" to "mantenimiento",
     )
+
     private val SEGMENTS = listOf("magro_brazos_kg" to "Brazos", "magro_piernas_kg" to "Piernas", "magro_tronco_kg" to "Tronco")
+
     private val DAY_TYPES = mapOf("gym_o_descanso" to "Gym/descanso", "carrera" to "Carrera")
+
     private const val MUSCLE_LOSS_KG = -0.5 // misma regla que la alerta de ClaudeCoach
+
     private const val MUSCLE_STABLE_KG = -0.2 // por debajo de esto es ruido de medida
+
     private const val PROTEIN_MIN_G_KG = 1.6
-
-    fun muscleName(key: String): String = MUSCLES[key] ?: key
-
-    fun readiness(p: Preparacion): ReadinessView {
-        val nivel = p.nivel?.takeIf { p.datosSuficientes }
-        val (word, title) = nivel?.let { LEVELS.getValue(it) } ?: ("—" to "Sin datos suficientes")
-        val bySignal = p.senales.associateBy { it.senal }
-        val signals = SIGNALS.map { (key, label) ->
-            val s = bySignal[key]
-            when {
-                s == null -> SignalRow(key, label, SignalState.MISSING, "Sin datos suficientes todavía")
-                s.alerta -> SignalRow(key, label, SignalState.ALERT, s.detalle)
-                else -> SignalRow(key, label, SignalState.OK, s.detalle)
-            }
-        }
-        return ReadinessView(
-            nivel = nivel,
-            word = word,
-            title = title,
-            advice = p.consejo?.takeIf { nivel != null }
-                ?: "Hacen falta al menos dos de estas señales de los últimos días: HRV, sueño y FC en reposo.",
-            signals = signals,
-            notices = p.avisos.map { it.detalle },
-        )
-    }
-
-    fun alerts(m: Metricas): List<AlertItem> {
-        val items = m.alertas.filterNot { VOLUME_ALERT.containsMatchIn(it) || READINESS_ALERT.containsMatchIn(it) }
-            .map { AlertItem(it, if (SERIOUS.containsMatchIn(it)) Tone.WARN else Tone.MUTED) }
-            .toMutableList()
-        val week = weekLabel(m.fuerza.semanaCompleta)
-        for ((estado, label) in listOf("bajo" to "bajo", "alto" to "alto")) {
-            val names = m.fuerza.volumen.filterValues { it.estado == estado }.keys.map(::muscleName)
-            if (names.isNotEmpty()) items += AlertItem("Volumen $label en $week: ${names.joinToString(", ")}", Tone.WARN)
-        }
-        return items
-    }
-
-    fun muscles(m: Metricas, week: String): List<MuscleRow> {
-        val w = m.fuerza.semanas.firstOrNull { it.semana == week } ?: m.fuerza.semanas.lastOrNull() ?: return emptyList()
-        val keys = (m.fuerza.volumen.keys + w.porMusculo.keys).distinct()
-        return keys.map { k ->
-            val target = m.fuerza.volumen[k]?.objetivo
-            val lo = target?.getOrNull(0)
-            val hi = target?.getOrNull(1)
-            val sets = w.porMusculo[k] ?: 0.0
-            val status = when {
-                lo == null || hi == null -> MuscleStatus.NONE
-                sets < lo -> MuscleStatus.LOW
-                sets > hi -> MuscleStatus.HIGH
-                else -> MuscleStatus.OK
-            }
-            MuscleRow(k, muscleName(k), sets, lo, hi, status)
-        }.filter { it.sets > 0 || (it.targetLow ?: 0.0) > 0 }
-    }
-
-    fun changeTone(changePct: Double?): Tone = when {
-        changePct == null -> Tone.MUTED
-        changePct >= 0 -> Tone.GOOD
-        changePct <= -5 -> Tone.BAD
-        else -> Tone.WARN
-    }
 
     fun phaseName(fase: String): String = PHASES[fase] ?: fase
 
@@ -257,14 +170,6 @@ object Presenters {
             n.pesoRef?.kg?.let { "g/kg sobre ${it.es()} kg" },
         ).joinToString(" · ")
         return NutritionView(rows, week, note)
-    }
-
-    /** Días habituales de pista con el entrenador; null si no hay sesiones recientes. */
-    fun trackDays(p: DiasPista?): String? {
-        if (p == null || p.sesiones == 0 || p.dias.isEmpty()) return null
-        val days = if (p.dias.size == 1) p.dias[0] else p.dias.dropLast(1).joinToString(", ") + " y " + p.dias.last()
-        return "Pista con tu entrenador: $days" + p.horaMedia?.let { " (~$it)" }.orEmpty() +
-            p.ultima?.let { " · última ${shortDate(it)}" }.orEmpty()
     }
 
     private fun signed(v: Double?, decimals: Int = 1): String {

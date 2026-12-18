@@ -7,11 +7,12 @@ import coach.core.ui.Tone
 import coach.data.panel.Dia
 import coach.data.panel.Estado
 import coach.data.panel.Metricas
-import coach.feature.panel.Presenters
 import coach.feature.panel.body.CompositionView
 import coach.feature.panel.body.NutritionView
+import coach.feature.panel.running.RunningPresenter
 import coach.feature.panel.strength.MuscleRow
 import coach.feature.panel.strength.MuscleStatus
+import coach.feature.panel.strength.StrengthPresenter
 import coach.feature.panel.today.AlertItem
 import coach.feature.panel.today.KpiCard
 import coach.feature.panel.today.ReadinessView
@@ -20,7 +21,7 @@ import org.w3c.dom.HTMLElement
 import org.w3c.dom.events.Event
 import kotlin.math.abs
 
-// Cada sección: modelo de vista -> DOM. Sin lógica de negocio (eso vive en Presenters).
+// Cada sección: modelo de vista -> DOM. Sin lógica de negocio (eso vive en los XxxPresenter de shared).
 
 fun renderHeader(fecha: String, semana: String, estado: Map<String, Estado>) {
     required<HTMLElement>("subtitle").textContent = "${dayLabel(fecha)} · ${weekLabel(semana)}"
@@ -171,7 +172,7 @@ fun renderE1rm(m: Metricas) {
         val series = weeks.map { e.porSemana[it] }
         row.add(spark(series, "c-gym", w = 84.0, h = 30.0))
         val c = e.cambio
-        val chg = el("span", "chg " + Presenters.changeTone(c).css())
+        val chg = el("span", "chg " + StrengthPresenter.changeTone(c).css())
         when {
             c == null -> Unit
             c > 0 -> chg.add(icon(Icon.UP))
@@ -276,7 +277,7 @@ fun renderNutrition(v: NutritionView?) {
 }
 
 fun renderRunning(m: Metricas) {
-    setText("track", Presenters.trackDays(m.carrera.diasPista))
+    setText("track", RunningPresenter.trackDays(m.carrera.diasPista))
     val weeks = m.carrera.semanas
     val current = weeks.indexOfFirst { it.semana == m.semanaActual }
     Charts.mount(

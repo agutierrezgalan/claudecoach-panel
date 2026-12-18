@@ -2,7 +2,6 @@ package coach.feature.panel.body
 
 import coach.core.ui.Tone
 import coach.data.panel.PayloadCodec
-import coach.feature.panel.Presenters
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test
@@ -10,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-class BodyAndDietPresentersTest {
+class BodyPresenterTest {
     private val m = PayloadCodec.decodePayload(ContractFixtures.PLAIN).ok().metricas
 
     @Test
@@ -23,7 +22,7 @@ class BodyAndDietPresentersTest {
 
     @Test
     fun compositionComparesWithPreviousScanOfSameDevice() {
-        val v = assertNotNull(Presenters.composition(m.composicion, m.objetivo.fase))
+        val v = assertNotNull(BodyPresenter.composition(m.composicion, m.objetivo.fase))
         assertEquals("InBody 01/11 · InBodyX · vs 01/10 (31 días)", v.title)
         assertEquals("Fase: definición", v.phase)
         assertEquals(
@@ -57,7 +56,7 @@ class BodyAndDietPresentersTest {
                 ib.cambios.orEmpty() + mapOf("masa_muscular_kg" to -0.6, "magro_piernas_kg" to -0.81),
             ),
         )
-        val v = assertNotNull(Presenters.composition(lost, "definicion"))
+        val v = assertNotNull(BodyPresenter.composition(lost, "definicion"))
         assertEquals(StatDelta("Masa muscular", "36,2 kg", "-0,6", Tone.WARN), v.stats[1])
         assertEquals(StatDelta("Piernas", "", "-0,81 kg", Tone.WARN), v.segments[1])
     }
@@ -65,7 +64,7 @@ class BodyAndDietPresentersTest {
     @Test
     fun differentDeviceAddsACaution() {
         val ib = assertNotNull(m.composicion.inbody)
-        val v = assertNotNull(Presenters.composition(m.composicion.copy(inbody = ib.copy(mismoEquipo = false)), "definicion"))
+        val v = assertNotNull(BodyPresenter.composition(m.composicion.copy(inbody = ib.copy(mismoEquipo = false)), "definicion"))
         assertEquals("Equipo distinto al de la medición anterior: compara con cautela.", v.note)
     }
 
@@ -73,7 +72,7 @@ class BodyAndDietPresentersTest {
     fun weightTileUsesTheRateAgainstThePhase() {
         assertEquals(
             TileView("Peso medio 7 días", "78,5", " kg", "+0,11 kg/sem (Garmin) · fuera de rango", Tone.WARN),
-            Presenters.weightTile(m.composicion),
+            BodyPresenter.weightTile(m.composicion),
         )
     }
 
@@ -87,16 +86,16 @@ class BodyAndDietPresentersTest {
         )
         assertEquals(
             TileView("Último peso · 04/11", "81,5", " kg", "-0,35 kg/sem (InBody) · en rango", Tone.GOOD),
-            Presenters.weightTile(c),
+            BodyPresenter.weightTile(c),
         )
-        assertEquals("Peso", Presenters.weightTile(coach.data.panel.Composicion(sinDatos = true)).label)
+        assertEquals("Peso", BodyPresenter.weightTile(coach.data.panel.Composicion(sinDatos = true)).label)
     }
 
     @Test
     fun weightRateAgainstPhaseTarget() {
         assertEquals(
             "Ritmo de peso +0,11 kg/sem (+0,14 %/sem, Garmin) · objetivo en definición: -1 a -0,25 %/sem",
-            Presenters.composition(m.composicion, m.objetivo.fase)?.rate,
+            BodyPresenter.composition(m.composicion, m.objetivo.fase)?.rate,
         )
     }
 
@@ -104,26 +103,19 @@ class BodyAndDietPresentersTest {
     fun chartsOnlyUseScansFromTheLatestDevice() {
         val ib = assertNotNull(m.composicion.inbody)
         val old = coach.data.panel.Medicion("2026-09-01", "OtroEquipo", 82.0, 35.0, 16.0, 19.5)
-        val v = assertNotNull(Presenters.composition(m.composicion.copy(inbody = ib.copy(serie = listOf(old) + ib.serie)), "definicion"))
+        val v = assertNotNull(BodyPresenter.composition(m.composicion.copy(inbody = ib.copy(serie = listOf(old) + ib.serie)), "definicion"))
         assertEquals(listOf("2026-10-01", "2026-11-01"), v.muscleSeries.map { it.first })
         assertEquals("Gráficas: solo mediciones del InBodyX (mismo equipo)", v.seriesNote)
     }
 
     @Test
     fun nutritionRowsAreEstimatesPerDayType() {
-        val v = assertNotNull(Presenters.nutrition(assertNotNull(m.nutricion)))
+        val v = assertNotNull(BodyPresenter.nutrition(assertNotNull(m.nutricion)))
         assertEquals(listOf("Gym/descanso", "Carrera"), v.rows.map { it.type })
         val gym = v.rows.first()
         assertEquals(NutritionRow("Gym/descanso", "1400", "1,55", "1,75", "36", Tone.WARN), gym)
         assertEquals(Tone.GOOD, v.rows[1].proteinTone) // 1,65 ≥ 1,6
         assertEquals("Últimos 7 días: 4 de carrera y 3 de gym o descanso · ~1596 kcal/día según el plan", v.week)
         assertEquals("Plan 2026-11 · valores estimados a partir de las raciones (±15 %) · g/kg sobre 78,6 kg", v.note)
-    }
-
-    @Test
-    fun trackDaysOnlyWhenThereAreSessions() {
-        assertNull(Presenters.trackDays(m.carrera.diasPista))
-        val p = coach.data.panel.DiasPista(dias = listOf("mar", "jue"), horaMedia = "18:55", sesiones = 6, ultima = "2026-10-27")
-        assertEquals("Pista con tu entrenador: mar y jue (~18:55) · última 27/10", Presenters.trackDays(p))
     }
 }

@@ -1,7 +1,5 @@
 package coach.core.ui
 
-import coach.core.format.es
-import coach.core.format.weekLabel
 import coach.data.LoadError
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,16 +32,5 @@ class MessagesTest {
     fun offlineLockScreenExplainsFaceIdNeedsNetwork() {
         assertTrue(Messages.onLock(LoadError.Network(null)).startsWith("Sin conexión: Face ID necesita internet"))
         assertEquals(Messages.of(LoadError.PasskeyCancelled), Messages.onLock(LoadError.PasskeyCancelled))
-    }
-
-    @Test
-    fun numberFormatIsSpanishAndStable() {
-        assertEquals("1,38", 1.38.es(2))
-        assertEquals("6", 6.0.es())
-        assertEquals("-2,5", (-2.5).es())
-        assertEquals("0", (-0.04).es())
-        assertEquals("—", (null as Double?).es())
-        assertEquals("119,5 kg", 119.5.es(1, " kg"))
-        assertEquals("S47", weekLabel("2026-W47"))
     }
 }

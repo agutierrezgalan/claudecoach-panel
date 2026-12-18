@@ -6,18 +6,12 @@ import coach.data.LoadError
 import coach.data.panel.Payload
 import coach.feature.panel.PanelController
 import coach.feature.panel.PanelState
-import coach.feature.panel.Presenters
-import coach.feature.panel.energy.energy
-import coach.feature.panel.opinion.latestOpinion
-import coach.feature.panel.running.easyPace
-import coach.feature.panel.running.efficiency
-import coach.feature.panel.running.intensity
-import coach.feature.panel.running.predictions
-import coach.feature.panel.running.spikes
-import coach.feature.panel.running.vo2
-import coach.feature.panel.strength.latestReview
-import coach.feature.panel.today.signalCards
-import coach.feature.panel.today.weekTiles
+import coach.feature.panel.body.BodyPresenter
+import coach.feature.panel.energy.EnergyPresenter
+import coach.feature.panel.opinion.OpinionPresenter
+import coach.feature.panel.running.RunningPresenter
+import coach.feature.panel.strength.StrengthPresenter
+import coach.feature.panel.today.TodayPresenter
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
@@ -198,41 +192,41 @@ class PanelView(private val controller: PanelController, private val notebook: C
 
     private fun renderReady(p: Payload) {
         val m = p.metricas
-        val readiness = Presenters.readiness(m.preparacion)
+        val readiness = TodayPresenter.readiness(m.preparacion)
         readiness.nivel?.let { document.body?.setAttribute("data-nivel", it.name.lowercase()) }
             ?: document.body?.removeAttribute("data-nivel")
         renderHeader(m.fecha, m.semanaActual, p.estado)
         renderReadiness(readiness)
-        renderSignals(Presenters.signalCards(m, p.diario), ::open)
-        renderWeekTiles(Presenters.weekTiles(m, p.diario), ::open)
-        renderOpinion("hoy", "Último entreno", Presenters.latestOpinion(p.opiniones))
-        renderOpinion("run", "Última carrera", Presenters.latestOpinion(p.opiniones, "carrera"))
-        renderOpinion("gym", "Último entreno de fuerza", Presenters.latestOpinion(p.opiniones, "fuerza"))
-        renderEnergy(m.energia?.let { Presenters.energy(it) })
-        renderAlerts(Presenters.alerts(m))
+        renderSignals(TodayPresenter.signalCards(m, p.diario), ::open)
+        renderWeekTiles(TodayPresenter.weekTiles(m, p.diario), ::open)
+        renderOpinion("hoy", "Último entreno", OpinionPresenter.latestOpinion(p.opiniones))
+        renderOpinion("run", "Última carrera", OpinionPresenter.latestOpinion(p.opiniones, "carrera"))
+        renderOpinion("gym", "Último entreno de fuerza", OpinionPresenter.latestOpinion(p.opiniones, "fuerza"))
+        renderEnergy(m.energia?.let { EnergyPresenter.energy(it) })
+        renderAlerts(TodayPresenter.alerts(m))
         val r = m.rendimiento
-        val pace = r?.let { Presenters.easyPace(it.ritmoRodaje) }
-        val spikes = Presenters.spikes(m.carrera.picos)
+        val pace = r?.let { RunningPresenter.easyPace(it.ritmoRodaje) }
+        val spikes = RunningPresenter.spikes(m.carrera.picos)
         renderRunLink(pace, spikes)
         renderFresh(m.frescura)
         // Carrera
         renderEasyPace(pace)
         renderSpikes(spikes)
         if (r != null) {
-            renderPredictions(Presenters.predictions(r.predicciones))
-            renderVo2(Presenters.vo2(r.vo2max), r)
-            renderIntensity(Presenters.intensity(r.intensidad))
-            renderEfficiency(Presenters.efficiency(r.eficiencia), r)
+            renderPredictions(RunningPresenter.predictions(r.predicciones))
+            renderVo2(RunningPresenter.vo2(r.vo2max), r)
+            renderIntensity(RunningPresenter.intensity(r.intensidad))
+            renderEfficiency(RunningPresenter.efficiency(r.eficiencia), r)
         }
         renderRunning(m)
         // Fuerza
-        renderReview(Presenters.latestReview(p.revisiones))
+        renderReview(StrengthPresenter.latestReview(p.revisiones))
         fillWeekSelect(p)
         renderWeek(p)
         renderE1rm(m)
         // Cuerpo
-        renderComposition(Presenters.composition(m.composicion, m.objetivo.fase))
-        renderNutrition(m.nutricion?.let(Presenters::nutrition))
+        renderComposition(BodyPresenter.composition(m.composicion, m.objetivo.fase))
+        renderNutrition(m.nutricion?.let(BodyPresenter::nutrition))
         renderRecovery(p.diario, recoveryDays, m.umbrales.suenoObjetivo)
         window.requestAnimationFrame { updateThemeColor() }
     }
@@ -250,6 +244,6 @@ class PanelView(private val controller: PanelController, private val notebook: C
 
     private fun renderWeek(p: Payload) {
         val m = p.metricas
-        renderMuscles(Presenters.muscles(m, weekSelect.value), m.fuerza.sinMapear.keys)
+        renderMuscles(StrengthPresenter.muscles(m, weekSelect.value), m.fuerza.sinMapear.keys)
     }
 }

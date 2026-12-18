@@ -5,7 +5,6 @@ import coach.data.panel.Energia
 import coach.data.panel.MediaEnergia
 import coach.data.panel.PayloadCodec
 import coach.data.panel.SesionEnergia
-import coach.feature.panel.Presenters
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test
@@ -13,7 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class EnergyPresentersTest {
+class EnergyPresenterTest {
     private val e = PayloadCodec.decodePayload(ContractFixtures.PLAIN).ok().metricas.energia!!
 
     @Test
@@ -28,7 +27,7 @@ class EnergyPresentersTest {
 
     @Test
     fun todayIsSoFarWithItsBreakdown() {
-        val v = Presenters.energy(e)!!
+        val v = EnergyPresenter.energy(e)!!
         assertEquals("2300", v.today)
         assertEquals("Hasta ahora · Garmin 2300", v.todaySub)
         val ayer = v.rows[0]
@@ -45,7 +44,7 @@ class EnergyPresentersTest {
 
     @Test
     fun theChartStacksGarminAndTheGymAndMarksToday() {
-        val v = Presenters.energy(e)!!
+        val v = EnergyPresenter.energy(e)!!
         assertEquals(14, v.days.size)
         val ayer = v.days[12]
         assertEquals(listOf(2325.0, 229.0), ayer.parts)
@@ -73,7 +72,7 @@ class EnergyPresentersTest {
                 SesionEnergia("2026-12-07T16:46", "Torso A", 92.0, 307.0, reloj = false),
             ),
         )
-        val v = Presenters.energy(e2)!!
+        val v = EnergyPresenter.energy(e2)!!
         assertEquals("Hasta ahora · Garmin 1500 + gimnasio 307", v.todaySub)
         assertEquals(listOf("Torso A", "Torso C"), v.sessions.map { it.title })
         assertEquals("07/12 · 92 min", v.sessions[0].sub)
@@ -84,10 +83,10 @@ class EnergyPresentersTest {
     @Test
     fun balanceWordingAndMissingData() {
         fun sub(b: Double?) =
-            Presenters.energy(Energia(hoy = DiaEnergia("d", total = 1.0), media7d = MediaEnergia(3, 2000.0, 2100.0, b)))!!.rows[1].sub
+            EnergyPresenter.energy(Energia(hoy = DiaEnergia("d", total = 1.0), media7d = MediaEnergia(3, 2000.0, 2100.0, b)))!!.rows[1].sub
         assertEquals("Plan 2100 · si comes lo del plan, superávit de ~100 kcal/día", sub(-100.0))
         assertEquals("Plan 2100 · en línea con el plan", sub(-30.0))
-        assertNull(Presenters.energy(Energia()))
-        assertNull(Presenters.energy(Energia(dias = listOf(DiaEnergia("2026-12-07")))))
+        assertNull(EnergyPresenter.energy(Energia()))
+        assertNull(EnergyPresenter.energy(Energia(dias = listOf(DiaEnergia("2026-12-07")))))
     }
 }

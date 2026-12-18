@@ -3,14 +3,13 @@ package coach.feature.panel.opinion
 import coach.core.ui.Tone
 import coach.data.panel.Opinion
 import coach.data.panel.PayloadCodec
-import coach.feature.panel.Presenters
 import coach.fixtures.ContractFixtures
 import coach.ok
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class OpinionPresentersTest {
+class OpinionPresenterTest {
     private val ops = PayloadCodec.decodePayload(ContractFixtures.PLAIN).ok().opiniones
 
     @Test
@@ -22,7 +21,7 @@ class OpinionPresentersTest {
 
     @Test
     fun mapsAnOpinionToItsView() {
-        val v = Presenters.opinion(ops[0])
+        val v = OpinionPresenter.opinion(ops[0])
         assertEquals("Fuerza", v.kind)
         assertEquals("2026-11-26", v.date)
         assertEquals("17:00", v.time)
@@ -37,19 +36,19 @@ class OpinionPresentersTest {
     @Test
     fun tonesMapToStatus() {
         val base = ops[0]
-        assertEquals(Tone.WARN, Presenters.opinion(base.copy(tono = "ojo")).tone)
-        assertEquals(Tone.BAD, Presenters.opinion(base.copy(tono = "mal")).tone)
-        assertEquals("A revisar", Presenters.opinion(base.copy(tono = "mal")).toneLabel)
-        assertEquals(Tone.MUTED, Presenters.opinion(base.copy(tono = "otro")).tone)
+        assertEquals(Tone.WARN, OpinionPresenter.opinion(base.copy(tono = "ojo")).tone)
+        assertEquals(Tone.BAD, OpinionPresenter.opinion(base.copy(tono = "mal")).tone)
+        assertEquals("A revisar", OpinionPresenter.opinion(base.copy(tono = "mal")).toneLabel)
+        assertEquals(Tone.MUTED, OpinionPresenter.opinion(base.copy(tono = "otro")).tone)
     }
 
     @Test
     fun latestPicksTheNewestOfEachKind() {
         val old = Opinion("fuerza:viejo", "fuerza", "2026-11-01T10:00", "Viejo", "x", "bien", listOf("p"))
-        assertEquals("fuerza:ejemplo-1", Presenters.latestOpinion(ops + old)?.title?.let { "fuerza:ejemplo-1" })
-        assertEquals("Torso de ejemplo", Presenters.latestOpinion(listOf(old) + ops)?.title)
-        assertEquals("Rodaje de ejemplo", Presenters.latestOpinion(ops, "carrera")?.title)
-        assertNull(Presenters.latestOpinion(emptyList()))
-        assertNull(Presenters.latestOpinion(listOf(old), "carrera"))
+        assertEquals("fuerza:ejemplo-1", OpinionPresenter.latestOpinion(ops + old)?.title?.let { "fuerza:ejemplo-1" })
+        assertEquals("Torso de ejemplo", OpinionPresenter.latestOpinion(listOf(old) + ops)?.title)
+        assertEquals("Rodaje de ejemplo", OpinionPresenter.latestOpinion(ops, "carrera")?.title)
+        assertNull(OpinionPresenter.latestOpinion(emptyList()))
+        assertNull(OpinionPresenter.latestOpinion(listOf(old), "carrera"))
     }
 }

@@ -2,73 +2,66 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
+    <ID>CyclomaticComplexMethod:BodyPresenter.kt$BodyPresenter$fun composition(c: Composicion, fase: String?): CompositionView?</ID>
+    <ID>CyclomaticComplexMethod:BodyPresenter.kt$BodyPresenter$fun weightTile(c: Composicion): TileView</ID>
     <ID>CyclomaticComplexMethod:CuadernoRepository.kt$CuadernoRepository$suspend fun sync(): Outcome&lt;CuadernoSnapshot, LoadError&gt;</ID>
-    <ID>CyclomaticComplexMethod:DashboardPresenters.kt$fun Presenters.weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
-    <ID>CyclomaticComplexMethod:EnergyPresenters.kt$fun Presenters.energy(e: Energia): EnergyView?</ID>
-    <ID>CyclomaticComplexMethod:Presenters.kt$Presenters$fun composition(c: Composicion, fase: String?): CompositionView?</ID>
-    <ID>CyclomaticComplexMethod:Presenters.kt$Presenters$fun weightTile(c: Composicion): TileView</ID>
-    <ID>LongMethod:DashboardPresenters.kt$fun Presenters.weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
-    <ID>LongMethod:EnergyPresenters.kt$fun Presenters.energy(e: Energia): EnergyView?</ID>
+    <ID>CyclomaticComplexMethod:EnergyPresenter.kt$EnergyPresenter$fun energy(e: Energia): EnergyView?</ID>
+    <ID>CyclomaticComplexMethod:TodayPresenter.kt$TodayPresenter$fun weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
+    <ID>LongMethod:EnergyPresenter.kt$EnergyPresenter$fun energy(e: Energia): EnergyView?</ID>
+    <ID>LongMethod:TodayPresenter.kt$TodayPresenter$fun weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
     <ID>LongParameterList:CuadernoEdits.kt$CuadernoEdits$(c: Cuaderno, id: String?, apartado: Apartado, titulo: String, newId: String, now: Long)</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$400</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$401</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$404</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$413</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$429</ID>
-    <ID>MagicNumber:ChartMath.kt$60</ID>
+    <ID>MagicNumber:BodyPresenter.kt$BodyPresenter$0.3</ID>
     <ID>MagicNumber:ChartMath.kt$ChartMath$0.05</ID>
     <ID>MagicNumber:ChartMath.kt$ChartMath$10.0</ID>
     <ID>MagicNumber:ChartMath.kt$ChartMath$1e-9</ID>
     <ID>MagicNumber:ChartMath.kt$ChartMath$5.0</ID>
     <ID>MagicNumber:CuadernoCodec.kt$CuadernoCodec$160</ID>
-    <ID>MagicNumber:DashboardPresenters.kt$28</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$100</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$11</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$146097</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$153</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$28</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$29</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$3</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$30</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$31</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$365</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$399</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$4</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$400</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$5</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$6</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$7</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$719468</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$8</ID>
-    <ID>MagicNumber:NotebookPresenters.kt$NotebookPresenters$9</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$100</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$11</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$146097</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$153</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$28</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$29</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$3</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$30</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$31</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$365</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$399</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$4</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$400</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$5</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$6</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$7</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$719468</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$8</ID>
+    <ID>MagicNumber:NotebookPresenter.kt$NotebookPresenter$9</ID>
     <ID>MagicNumber:NumberFormat.kt$10</ID>
     <ID>MagicNumber:NumberFormat.kt$3</ID>
     <ID>MagicNumber:NumberFormat.kt$5</ID>
     <ID>MagicNumber:NumberFormat.kt$7</ID>
     <ID>MagicNumber:NumberFormat.kt$8</ID>
-    <ID>MagicNumber:OpinionPresenters.kt$10</ID>
-    <ID>MagicNumber:OpinionPresenters.kt$5</ID>
+    <ID>MagicNumber:OpinionPresenter.kt$OpinionPresenter$10</ID>
+    <ID>MagicNumber:OpinionPresenter.kt$OpinionPresenter$5</ID>
     <ID>MagicNumber:PayloadCodec.kt$PayloadCodec$160</ID>
     <ID>MagicNumber:PayloadCodec.kt$PayloadCodec$3</ID>
-    <ID>MagicNumber:Presenters.kt$Presenters$0.3</ID>
-    <ID>MagicNumber:Presenters.kt$Presenters$5</ID>
-    <ID>MagicNumber:ReviewPresenters.kt$100.0</ID>
-    <ID>MagicNumber:RunningPresenters.kt$3600</ID>
-    <ID>MagicNumber:RunningPresenters.kt$60</ID>
-    <ID>MatchingDeclarationName:DashboardPresenters.kt$KpiCard</ID>
-    <ID>MatchingDeclarationName:OpinionPresenters.kt$OpinionView</ID>
+    <ID>MagicNumber:StrengthPresenter.kt$100.0</ID>
+    <ID>MagicNumber:StrengthPresenter.kt$StrengthPresenter$5</ID>
+    <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun composition(c: Composicion, fase: String?): CompositionView?</ID>
+    <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun weightTile(c: Composicion): TileView</ID>
+    <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$private fun weightRate(c: Composicion): String?</ID>
     <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun deleteExercise(c: Cuaderno, id: String, now: Long): List&lt;Edicion&gt;</ID>
     <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun moveBlock(c: Cuaderno, id: String, delta: Int, now: Long): List&lt;Edicion&gt;</ID>
     <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun moveExercise(c: Cuaderno, id: String, delta: Int, now: Long): List&lt;Edicion&gt;</ID>
     <ID>ReturnCount:PanelRepository.kt$PanelRepository$suspend fun openWithSession(): Outcome&lt;Payload, LoadError&gt;?</ID>
-    <ID>ReturnCount:Presenters.kt$Presenters$fun composition(c: Composicion, fase: String?): CompositionView?</ID>
-    <ID>ReturnCount:Presenters.kt$Presenters$fun weightTile(c: Composicion): TileView</ID>
-    <ID>ReturnCount:Presenters.kt$Presenters$private fun weightRate(c: Composicion): String?</ID>
-    <ID>ReturnCount:ReviewPresenters.kt$private fun tonnageChange(now: Int, prev: Int?): String?</ID>
+    <ID>ReturnCount:StrengthPresenter.kt$private fun tonnageChange(now: Int, prev: Int?): String?</ID>
     <ID>SwallowedException:CuadernoCodec.kt$CuadernoCodec$e: IllegalArgumentException</ID>
     <ID>SwallowedException:CuadernoCodec.kt$CuadernoCodec$e: SerializationException</ID>
     <ID>TooManyFunctions:CuadernoController.kt$CuadernoController</ID>
     <ID>TooManyFunctions:CuadernoEdits.kt$CuadernoEdits</ID>
-    <ID>TooManyFunctions:Presenters.kt$Presenters</ID>
   </CurrentIssues>
 </SmellBaseline>

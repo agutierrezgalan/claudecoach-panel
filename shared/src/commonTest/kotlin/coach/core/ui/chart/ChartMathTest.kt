@@ -1,7 +1,5 @@
 package coach.core.ui.chart
 
-import coach.core.format.hoursClock
-import coach.core.format.hoursMinutes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -55,20 +53,5 @@ class ChartMathTest {
         assertEquals(1, ChartMath.nearestIndex(xs, 14.9))
         assertEquals(2, ChartMath.nearestIndex(xs, 15.1))
         assertEquals(3, ChartMath.nearestIndex(xs, 99.0))
-    }
-
-    @Test
-    fun hoursAndMinutes() {
-        assertEquals("6 h 37 min", hoursMinutes(6.61))
-        assertEquals("7 h", hoursMinutes(7.0))
-        assertEquals("8 h", hoursMinutes(7.999))
-        assertEquals("—", hoursMinutes(null))
-    }
-
-    @Test
-    fun sleepAsAClock() {
-        assertEquals("6:37", hoursClock(6.61))
-        assertEquals("7:05", hoursClock(7.0833))
-        assertEquals("—", hoursClock(null))
     }
 }

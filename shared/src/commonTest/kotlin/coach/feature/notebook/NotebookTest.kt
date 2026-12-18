@@ -29,7 +29,7 @@ class NotebookPresentersTest {
     @Test
     fun blocksAreNumberedCardsAndSayWhenTheyGoBackToBack() {
         val first = c.apartados[Apartado.CALENTAMIENTO][0].ejercicios[0].id
-        val cards = NotebookPresenters.blocks(c, Apartado.CALENTAMIENTO, setOf(first))
+        val cards = NotebookPresenter.blocks(c, Apartado.CALENTAMIENTO, setOf(first))
         assertEquals(listOf("1", "2"), cards.map { it.numero })
         assertEquals(listOf(true, false), cards.map { it.seguido }) // 2 ejercicios de seguido; 1 solo, no
         val (a, b) = cards[0].ejercicios
@@ -41,16 +41,16 @@ class NotebookPresentersTest {
         assertNull(b.descripcion)
         assertEquals(listOf(true, false), cards.map { it.first })
         assertEquals(listOf(false, true), cards.map { it.last })
-        assertEquals("1 de 3 hechos", NotebookPresenters.progress(cards))
+        assertEquals("1 de 3 hechos", NotebookPresenter.progress(cards))
     }
 
     @Test
     fun recoveryTodayAndThisMonth() {
-        val opts = NotebookPresenters.recoveryToday(c, setOf("s-recuperacion-b1-e2"), "2026-11-26")
+        val opts = NotebookPresenter.recoveryToday(c, setOf("s-recuperacion-b1-e2"), "2026-11-26")
         assertEquals(listOf("Estiramientos", "Rodillo", "Calor"), opts.map { it.nombre })
         assertEquals(listOf(false, true, false), opts.map { it.hecho })
         assertEquals(listOf(3, 2, 2), opts.map { it.dias }) // días del mes con cada opción
-        val m = NotebookPresenters.month(c, "2026-11-26")
+        val m = NotebookPresenter.month(c, "2026-11-26")
         assertEquals("Noviembre 2026", m.titulo)
         assertEquals(6, m.offset) // el 1 de noviembre de 2026 es domingo
         assertEquals(30, m.cells.size)
@@ -66,20 +66,20 @@ class NotebookPresentersTest {
 
     @Test
     fun weekdaysAreRight() {
-        assertEquals(0, NotebookPresenters.weekday("2026-12-14")) // lunes
-        assertEquals(3, NotebookPresenters.weekday("2026-12-17")) // jueves
-        assertEquals(5, NotebookPresenters.weekday("2024-02-24"))
-        assertEquals(29, NotebookPresenters.daysInMonth(2024, 2))
-        assertEquals(28, NotebookPresenters.daysInMonth(2026, 2))
+        assertEquals(0, NotebookPresenter.weekday("2026-12-14")) // lunes
+        assertEquals(3, NotebookPresenter.weekday("2026-12-17")) // jueves
+        assertEquals(5, NotebookPresenter.weekday("2024-02-24"))
+        assertEquals(29, NotebookPresenter.daysInMonth(2024, 2))
+        assertEquals(28, NotebookPresenter.daysInMonth(2026, 2))
     }
 
     @Test
     fun statusLineSaysWhatIsPending() {
-        assertNull(NotebookPresenters.status(pendientes = 0, sinConexion = false))
-        assertEquals("Sin conexión · usando la copia de este móvil", NotebookPresenters.status(0, true))
-        assertEquals("Sin conexión · 1 cambio pendiente", NotebookPresenters.status(1, true))
-        assertEquals("Sin conexión · 3 cambios pendientes", NotebookPresenters.status(3, true))
-        assertEquals("Guardando 2 cambios…", NotebookPresenters.status(2, false))
+        assertNull(NotebookPresenter.status(pendientes = 0, sinConexion = false))
+        assertEquals("Sin conexión · usando la copia de este móvil", NotebookPresenter.status(0, true))
+        assertEquals("Sin conexión · 1 cambio pendiente", NotebookPresenter.status(1, true))
+        assertEquals("Sin conexión · 3 cambios pendientes", NotebookPresenter.status(3, true))
+        assertEquals("Guardando 2 cambios…", NotebookPresenter.status(2, false))
     }
 }
 
