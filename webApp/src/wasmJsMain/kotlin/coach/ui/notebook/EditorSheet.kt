@@ -1,5 +1,6 @@
 package coach.ui.notebook
 
+import coach.data.notebook.CuadernoRules
 import coach.data.notebook.ExerciseForm
 import coach.feature.notebook.Editor
 import coach.feature.notebook.NotebookAction
@@ -27,7 +28,6 @@ private const val BLOCK_NAME = "Título del bloque"
 private const val DELETE = "Borrar"
 private const val CONFIRM_DELETE_BLOCK = "¿Borrar el bloque y sus ejercicios?"
 private const val CONFIRM_DELETE_EXERCISE = "¿Seguro? Toca otra vez"
-private const val EXERCISE_NAME_MAX_LENGTH = 80
 
 /** Tras la animación de apertura se enfoca el nombre; borrar se desarma solo si no llega el segundo toque. */
 private const val FOCUS_DELAY_MS = 60
@@ -104,7 +104,7 @@ internal class EditorSheet(private val onAction: (NotebookAction) -> Unit) {
         heading.textContent = if (editor.isNew) NEW_EXERCISE else EDIT_EXERCISE
         nameLabel.textContent = EXERCISE_NAME
         exerciseFields.hidden = false
-        name.maxLength = EXERCISE_NAME_MAX_LENGTH
+        name.maxLength = CuadernoRules.MAX_NAME
         name.value = editor.draft.nombre
         dose.value = editor.draft.dosis
         notes.value = editor.draft.notas

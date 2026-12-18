@@ -6,58 +6,69 @@ package coach.data.notebook
  * Sirve para ver al momento lo editado y lo que sigue en la cola sin conexión.
  */
 object CuadernoOps {
-    fun apply(c: Cuaderno, cambio: Edicion): Cuaderno = when (cambio) {
-        is EdicionBloque -> applyBlock(c, cambio)
-        is EdicionEjercicio -> applyExercise(c, cambio)
+    fun apply(cuaderno: Cuaderno, change: Edicion): Cuaderno = when (change) {
+        is EdicionBloque -> applyBlock(cuaderno, change)
+        is EdicionEjercicio -> applyExercise(cuaderno, change)
     }
 
-    fun apply(c: Cuaderno, m: Marca): Cuaderno {
-        val day = c.recuperacion.firstOrNull { it.fecha == m.fecha }
+    fun apply(cuaderno: Cuaderno, mark: Marca): Cuaderno {
+        val day = cuaderno.recuperacion.firstOrNull { it.fecha == mark.fecha }
         val before = day?.hechos.orEmpty()
-        val after = if (m.hecho) (if (m.ejercicioId in before) before else before + m.ejercicioId) else before - m.ejercicioId
-        if (after == before) return c
-        val others = c.recuperacion.filter { it.fecha != m.fecha }
-        val days = if (after.isEmpty()) others else (others + DiaRecuperacion(m.fecha, after)).sortedBy { it.fecha }
-        return c.copy(recuperacion = days)
-    }
-
-    fun applyAll(c: Cuaderno, q: Pendientes): Cuaderno =
-        q.marcas.fold(q.cambios.fold(c) { acc, x -> apply(acc, x) }) { acc, m -> apply(acc, m) }
-
-    private fun sortBlocks(bs: List<Bloque>) = bs.sortedWith(compareBy<Bloque> { it.orden }.thenByDescending { it.editadoEn })
-    private fun sortExercises(es: List<Ejercicio>) = es.sortedWith(compareBy<Ejercicio> { it.orden }.thenByDescending { it.editadoEn })
-
-    private fun applyBlock(c: Cuaderno, x: EdicionBloque): Cuaderno {
-        val current = Apartado.entries.firstNotNullOfOrNull { a -> c.apartados[a].firstOrNull { it.id == x.id }?.let { a to it } }
-        if (current != null && current.second.editadoEn > x.editadoEn) return c
-        var ap = c.apartados
-        if (current != null) ap = ap.with(current.first, ap[current.first].filter { it.id != x.id })
-        if (!x.borrado) {
-            val block = Bloque(x.id, x.orden, x.titulo, x.editadoEn, current?.second?.ejercicios.orEmpty())
-            ap = ap.with(x.apartado, sortBlocks(ap[x.apartado] + block))
+        val after = when {
+            !mark.hecho -> before - mark.ejercicioId
+            mark.ejercicioId in before -> before
+            else -> before + mark.ejercicioId
         }
-        return c.copy(apartados = ap)
+        if (after == before) return cuaderno
+        val otherDays = cuaderno.recuperacion.filter { it.fecha != mark.fecha }
+        val days = if (after.isEmpty()) otherDays else (otherDays + DiaRecuperacion(mark.fecha, after)).sortedBy { it.fecha }
+        return cuaderno.copy(recuperacion = days)
     }
 
-    private fun applyExercise(c: Cuaderno, x: EdicionEjercicio): Cuaderno {
-        val current = Apartado.entries.asSequence().flatMap { c.apartados[it] }.flatMap { it.ejercicios }.firstOrNull { it.id == x.id }
-        if (current != null && current.editadoEn > x.editadoEn) return c
-        val target = Apartado.entries.firstOrNull { a -> c.apartados[a].any { it.id == x.bloqueId } }
-        var ap = c.apartados
-        for (a in Apartado.entries) {
-            ap = ap.with(
-                a,
-                ap[a].map { b ->
-                    val without = b.ejercicios.filter { it.id != x.id }
-                    val ejercicios = if (!x.borrado && a == target && b.id == x.bloqueId) {
-                        sortExercises(without + Ejercicio(x.id, x.orden, x.nombre, x.descripcion, x.dosis, x.notas, x.editadoEn))
-                    } else {
-                        without
-                    }
-                    if (ejercicios == b.ejercicios) b else b.copy(ejercicios = ejercicios)
-                },
-            )
-        }
-        return c.copy(apartados = ap)
+    /** Lo que sigue en la cola, sobre la última copia del backend: primero las ediciones y luego las marcas. */
+    fun applyAll(cuaderno: Cuaderno, pending: Pendientes): Cuaderno {
+        val edited = pending.cambios.fold(cuaderno) { result, change -> apply(result, change) }
+        return pending.marcas.fold(edited) { result, mark -> apply(result, mark) }
     }
+
+    private fun applyBlock(cuaderno: Cuaderno, change: EdicionBloque): Cuaderno {
+        val current = cuaderno.findBlock(change.id)
+        if (current != null && current.bloque.editadoEn > change.editadoEn) return cuaderno
+        var apartados = cuaderno.apartados
+        if (current != null) apartados = apartados.with(current.apartado, apartados[current.apartado].filter { it.id != change.id })
+        if (!change.borrado) {
+            val block = Bloque(change.id, change.orden, change.titulo, change.editadoEn, current?.bloque?.ejercicios.orEmpty())
+            apartados = apartados.with(change.apartado, sortedBlocks(apartados[change.apartado] + block))
+        }
+        return cuaderno.copy(apartados = apartados)
+    }
+
+    private fun applyExercise(cuaderno: Cuaderno, change: EdicionEjercicio): Cuaderno {
+        val current = cuaderno.findExercise(change.id)?.ejercicio
+        if (current != null && current.editadoEn > change.editadoEn) return cuaderno
+        val target = Apartado.entries.firstOrNull { apartado -> cuaderno.apartados[apartado].any { it.id == change.bloqueId } }
+        var apartados = cuaderno.apartados
+        for (apartado in Apartado.entries) {
+            apartados = apartados.with(apartado, apartados[apartado].map { block -> withExercise(block, change, apartado == target) })
+        }
+        return cuaderno.copy(apartados = apartados)
+    }
+
+    /** [block] sin el ejercicio de [change] y, si es su bloque de destino y no se borra, con la versión nueva. */
+    private fun withExercise(block: Bloque, change: EdicionEjercicio, isTargetSection: Boolean): Bloque {
+        val without = block.ejercicios.filter { it.id != change.id }
+        val exercises = if (!change.borrado && isTargetSection && block.id == change.bloqueId) {
+            val exercise =
+                Ejercicio(change.id, change.orden, change.nombre, change.descripcion, change.dosis, change.notas, change.editadoEn)
+            sortedExercises(without + exercise)
+        } else {
+            without
+        }
+        return if (exercises == block.ejercicios) block else block.copy(ejercicios = exercises)
+    }
+
+    private fun sortedBlocks(blocks: List<Bloque>) = blocks.sortedWith(compareBy<Bloque> { it.orden }.thenByDescending { it.editadoEn })
+
+    private fun sortedExercises(exercises: List<Ejercicio>) =
+        exercises.sortedWith(compareBy<Ejercicio> { it.orden }.thenByDescending { it.editadoEn })
 }

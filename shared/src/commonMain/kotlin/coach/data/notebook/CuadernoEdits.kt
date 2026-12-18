@@ -5,92 +5,84 @@ package coach.data.notebook
  * Reordenar renumera a los hermanos (ejercicios desde 0, bloques desde 1: el número que se ve).
  */
 object CuadernoEdits {
-    private data class Place(val apartado: Apartado, val bloque: Bloque, val ejercicio: Ejercicio?)
-
-    private fun findBlock(c: Cuaderno, id: String): Place? = Apartado.entries.firstNotNullOfOrNull { a ->
-        c.apartados[a].firstOrNull { it.id == id }?.let { Place(a, it, null) }
+    fun moveExercise(cuaderno: Cuaderno, id: String, delta: Int, now: Long): List<Edicion> {
+        val place = cuaderno.findExercise(id) ?: return emptyList()
+        return place.bloque.ejercicios.movedBy(id, delta) { it.id }
+            ?.let { renumberExercises(place.bloque.id, it, now) }
+            .orEmpty()
     }
 
-    private fun findExercise(c: Cuaderno, id: String): Place? = Apartado.entries.firstNotNullOfOrNull { a ->
-        c.apartados[a].firstNotNullOfOrNull { b -> b.ejercicios.firstOrNull { it.id == id }?.let { Place(a, b, it) } }
-    }
-
-    private fun Ejercicio.change(bloqueId: String, orden: Int, now: Long, borrado: Boolean = false) =
-        EdicionEjercicio(id, bloqueId, orden, nombre, descripcion, dosis, notas, now, borrado)
-
-    private fun Bloque.change(apartado: Apartado, orden: Int, now: Long, borrado: Boolean = false) =
-        EdicionBloque(id, apartado, orden, titulo, now, borrado)
-
-    /** Solo los ejercicios cuyo número cambia al quedar en este orden. */
-    private fun renumber(bloqueId: String, list: List<Ejercicio>, now: Long): List<Edicion> =
-        list.mapIndexedNotNull { i, e -> if (e.orden != i) e.change(bloqueId, i, now) else null }
-
-    private fun renumberBlocks(apartado: Apartado, list: List<Bloque>, now: Long): List<Edicion> =
-        list.mapIndexedNotNull { i, b -> if (b.orden != i + 1) b.change(apartado, i + 1, now) else null }
-
-    private fun <T> List<T>.swap(i: Int, j: Int): List<T> = toMutableList().also {
-        val t = it[i]
-        it[i] = it[j]
-        it[j] = t
-    }
-
-    fun moveExercise(c: Cuaderno, id: String, delta: Int, now: Long): List<Edicion> {
-        val p = findExercise(c, id) ?: return emptyList()
-        val list = p.bloque.ejercicios
-        val i = list.indexOfFirst { it.id == id }
-        val j = i + delta
-        if (j !in list.indices) return emptyList()
-        return renumber(p.bloque.id, list.swap(i, j), now)
-    }
-
-    fun moveBlock(c: Cuaderno, id: String, delta: Int, now: Long): List<Edicion> {
-        val p = findBlock(c, id) ?: return emptyList()
-        val list = c.apartados[p.apartado]
-        val i = list.indexOfFirst { it.id == id }
-        val j = i + delta
-        if (j !in list.indices) return emptyList()
-        return renumberBlocks(p.apartado, list.swap(i, j), now)
+    fun moveBlock(cuaderno: Cuaderno, id: String, delta: Int, now: Long): List<Edicion> {
+        val place = cuaderno.findBlock(id) ?: return emptyList()
+        return cuaderno.apartados[place.apartado].movedBy(id, delta) { it.id }
+            ?.let { renumberBlocks(place.apartado, it, now) }
+            .orEmpty()
     }
 
     /** Guarda la ficha: `id` null crea uno nuevo (al final de su bloque); cambiar de bloque lo pone al final. */
-    fun saveExercise(c: Cuaderno, id: String?, f: ExerciseForm, newId: String, now: Long): List<Edicion> {
-        val current = id?.let { findExercise(c, it) }
-        val target = findBlock(c, f.bloqueId) ?: return emptyList()
-        val sameBlock = current?.bloque?.id == f.bloqueId
-        val kept = current?.ejercicio?.orden
-        val orden = if (sameBlock && kept != null) kept else (target.bloque.ejercicios.maxOfOrNull { it.orden } ?: -1) + 1
-        val x = EdicionEjercicio(
+    fun saveExercise(cuaderno: Cuaderno, id: String?, form: ExerciseForm, newId: String, now: Long): List<Edicion> {
+        val current = id?.let { cuaderno.findExercise(it) }
+        val target = cuaderno.findBlock(form.bloqueId) ?: return emptyList()
+        val isSameBlock = current?.bloque?.id == form.bloqueId
+        val keptOrder = current?.ejercicio?.orden
+        val order = if (isSameBlock && keptOrder != null) keptOrder else (target.bloque.ejercicios.maxOfOrNull { it.orden } ?: -1) + 1
+        val saved = EdicionEjercicio(
             id = current?.ejercicio?.id ?: newId,
-            bloqueId = f.bloqueId,
-            orden = orden,
-            nombre = f.nombre.trim(),
-            descripcion = f.descripcion.trim(),
-            dosis = f.dosis.trim().ifEmpty { null },
-            notas = f.notas.trim(),
+            bloqueId = form.bloqueId,
+            orden = order,
+            nombre = form.nombre.trim(),
+            descripcion = form.descripcion.trim(),
+            dosis = form.dosis.trim().ifEmpty { null },
+            notas = form.notas.trim(),
             editadoEn = now,
         )
-        return listOf(x)
+        return listOf(saved)
     }
 
-    fun deleteExercise(c: Cuaderno, id: String, now: Long): List<Edicion> {
-        val p = findExercise(c, id) ?: return emptyList()
-        val e = p.ejercicio ?: return emptyList()
-        return listOf(e.change(p.bloque.id, e.orden, now, borrado = true)) +
-            renumber(p.bloque.id, p.bloque.ejercicios.filter { it.id != id }, now)
+    fun deleteExercise(cuaderno: Cuaderno, id: String, now: Long): List<Edicion> {
+        val place = cuaderno.findExercise(id) ?: return emptyList()
+        return listOf(place.ejercicio.change(place.bloque.id, place.ejercicio.orden, now, isDeleted = true)) +
+            renumberExercises(place.bloque.id, place.bloque.ejercicios.filter { it.id != id }, now)
     }
 
     /** `id` null crea un bloque nuevo al final del apartado. */
-    fun saveBlock(c: Cuaderno, id: String?, apartado: Apartado, titulo: String, newId: String, now: Long): List<Edicion> {
-        val current = id?.let { findBlock(c, it) }
-        if (current != null) return listOf(current.bloque.copy(titulo = titulo.trim()).change(current.apartado, current.bloque.orden, now))
-        val orden = (c.apartados[apartado].maxOfOrNull { it.orden } ?: 0) + 1
-        return listOf(EdicionBloque(newId, apartado, orden, titulo.trim(), now))
+    fun saveBlock(cuaderno: Cuaderno, id: String?, apartado: Apartado, titulo: String, newId: String, now: Long): List<Edicion> {
+        val current = id?.let { cuaderno.findBlock(it) }
+        if (current != null) {
+            return listOf(current.bloque.copy(titulo = titulo.trim()).change(current.apartado, current.bloque.orden, now))
+        }
+        val order = (cuaderno.apartados[apartado].maxOfOrNull { it.orden } ?: 0) + 1
+        return listOf(EdicionBloque(newId, apartado, order, titulo.trim(), now))
     }
 
     /** Borra el bloque y sus ejercicios (el backend los borra en cascada) y renumera los demás. */
-    fun deleteBlock(c: Cuaderno, id: String, now: Long): List<Edicion> {
-        val p = findBlock(c, id) ?: return emptyList()
-        return listOf(p.bloque.change(p.apartado, p.bloque.orden, now, borrado = true)) +
-            renumberBlocks(p.apartado, c.apartados[p.apartado].filter { it.id != id }, now)
+    fun deleteBlock(cuaderno: Cuaderno, id: String, now: Long): List<Edicion> {
+        val place = cuaderno.findBlock(id) ?: return emptyList()
+        return listOf(place.bloque.change(place.apartado, place.bloque.orden, now, isDeleted = true)) +
+            renumberBlocks(place.apartado, cuaderno.apartados[place.apartado].filter { it.id != id }, now)
+    }
+
+    private fun Ejercicio.change(bloqueId: String, orden: Int, now: Long, isDeleted: Boolean = false) =
+        EdicionEjercicio(id, bloqueId, orden, nombre, descripcion, dosis, notas, now, isDeleted)
+
+    private fun Bloque.change(apartado: Apartado, orden: Int, now: Long, isDeleted: Boolean = false) =
+        EdicionBloque(id, apartado, orden, titulo, now, isDeleted)
+
+    /** Solo los ejercicios cuyo número cambia al quedar en este orden. */
+    private fun renumberExercises(bloqueId: String, exercises: List<Ejercicio>, now: Long): List<Edicion> =
+        exercises.mapIndexedNotNull { index, exercise -> if (exercise.orden != index) exercise.change(bloqueId, index, now) else null }
+
+    private fun renumberBlocks(apartado: Apartado, blocks: List<Bloque>, now: Long): List<Edicion> =
+        blocks.mapIndexedNotNull { index, block -> if (block.orden != index + 1) block.change(apartado, index + 1, now) else null }
+}
+
+/** La lista con el elemento [id] cambiado de sitio con su vecino a [delta]; null si se sale de la lista. */
+private fun <T> List<T>.movedBy(id: String, delta: Int, idOf: (T) -> String): List<T>? {
+    val from = indexOfFirst { idOf(it) == id }
+    val to = from + delta
+    if (to !in indices) return null
+    return toMutableList().also {
+        it[from] = this[to]
+        it[to] = this[from]
     }
 }

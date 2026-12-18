@@ -35,7 +35,7 @@ object CuadernoCodec {
         Outcome.Err(LoadError.Corrupt(e.message.orEmpty().take(160)))
     }
 
-    fun encode(c: Cuaderno): String = json.encodeToString(Cuaderno.serializer(), c)
+    fun encode(cuaderno: Cuaderno): String = json.encodeToString(Cuaderno.serializer(), cuaderno)
 
     /** Cuerpo de PUT /v1/cuaderno. */
     fun changesBody(cambios: List<Edicion>): String =
@@ -45,12 +45,12 @@ object CuadernoCodec {
     fun marksBody(marcas: List<Marca>): String =
         JsonObject(mapOf("marcas" to json.encodeToJsonElement(ListSerializer(Marca.serializer()), marcas))).toString()
 
-    fun encodeQueue(q: Pendientes): String = json.encodeToString(Pendientes.serializer(), q)
+    fun encodeQueue(queue: Pendientes): String = json.encodeToString(Pendientes.serializer(), queue)
 
     /** Cola guardada; si no hay o no se puede leer, vacía (nunca rompe la app). */
     fun decodeQueue(text: String?): Pendientes = decodeOr(text, Pendientes()) { json.decodeFromString(Pendientes.serializer(), it) }
 
-    fun encodeDone(h: Hechos): String = json.encodeToString(Hechos.serializer(), h)
+    fun encodeDone(done: Hechos): String = json.encodeToString(Hechos.serializer(), done)
 
     fun decodeDone(text: String?): Hechos? = decodeOr(text, null) { json.decodeFromString(Hechos.serializer(), it) }
 

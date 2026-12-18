@@ -8,7 +8,7 @@
     <ID>CyclomaticComplexMethod:EnergyPresenter.kt$EnergyPresenter$fun energy(e: Energia, dates: DateLabels): EnergyModel?</ID>
     <ID>CyclomaticComplexMethod:TodayPresenter.kt$TodayPresenter$fun weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
     <ID>LongMethod:TodayPresenter.kt$TodayPresenter$fun weekTiles(m: Metricas, days: List&lt;Dia&gt;): List&lt;KpiCard&gt;</ID>
-    <ID>LongParameterList:CuadernoEdits.kt$CuadernoEdits$(c: Cuaderno, id: String?, apartado: Apartado, titulo: String, newId: String, now: Long)</ID>
+    <ID>LongParameterList:CuadernoEdits.kt$CuadernoEdits$(cuaderno: Cuaderno, id: String?, apartado: Apartado, titulo: String, newId: String, now: Long)</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$400</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$401</ID>
     <ID>MagicNumber:ApiErrors.kt$ApiErrors$404</ID>
@@ -32,13 +32,9 @@
     <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun composition(c: Composicion, fase: String?, dates: DateLabels): CompositionModel?</ID>
     <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$fun weightTile(c: Composicion): TileModel</ID>
     <ID>ReturnCount:BodyPresenter.kt$BodyPresenter$private fun weightRate(c: Composicion): String?</ID>
-    <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun deleteExercise(c: Cuaderno, id: String, now: Long): List&lt;Edicion&gt;</ID>
-    <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun moveBlock(c: Cuaderno, id: String, delta: Int, now: Long): List&lt;Edicion&gt;</ID>
-    <ID>ReturnCount:CuadernoEdits.kt$CuadernoEdits$fun moveExercise(c: Cuaderno, id: String, delta: Int, now: Long): List&lt;Edicion&gt;</ID>
     <ID>ReturnCount:PanelRepository.kt$PanelRepository$suspend fun openWithSession(): Outcome&lt;Payload, LoadError&gt;?</ID>
     <ID>ReturnCount:StrengthPresenter.kt$private fun tonnageChange(now: Int, prev: Int?): String?</ID>
     <ID>SwallowedException:CuadernoCodec.kt$CuadernoCodec$e: IllegalArgumentException</ID>
     <ID>SwallowedException:CuadernoCodec.kt$CuadernoCodec$e: SerializationException</ID>
-    <ID>TooManyFunctions:CuadernoEdits.kt$CuadernoEdits</ID>
   </CurrentIssues>
 </SmellBaseline>

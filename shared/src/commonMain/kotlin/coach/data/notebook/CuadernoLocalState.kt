@@ -12,7 +12,8 @@ data class Pendientes(val cambios: List<Edicion> = emptyList(), val marcas: List
         return copy(cambios = cambios.filter { it.id !in ids } + nuevos)
     }
 
-    fun plusMark(m: Marca): Pendientes = copy(marcas = marcas.filterNot { it.fecha == m.fecha && it.ejercicioId == m.ejercicioId } + m)
+    fun plusMark(mark: Marca): Pendientes =
+        copy(marcas = marcas.filterNot { it.fecha == mark.fecha && it.ejercicioId == mark.ejercicioId } + mark)
 }
 
 /** Casillas «hecho» de la sesión de hoy: solo en este dispositivo y se vacían al cambiar de día. */

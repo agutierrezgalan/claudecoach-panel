@@ -64,29 +64,43 @@ class CuadernoRepository(
 
         val cambios = queue.cambios
         if (cambios.isNotEmpty()) {
-            when (val r = api.guardar(token, CuadernoCodec.changesBody(cambios))) {
-                is Outcome.Ok -> fresh = r.value
-                is Outcome.Err -> if (r.error == LoadError.Rejected) discarded += cambios.size else return@withLock offline(r.error)
+            when (val result = api.guardar(token, CuadernoCodec.changesBody(cambios))) {
+                is Outcome.Ok -> fresh = result.value
+
+                is Outcome.Err -> if (result.error ==
+                    LoadError.Rejected
+                ) {
+                    discarded += cambios.size
+                } else {
+                    return@withLock offline(result.error)
+                }
             }
             queue = queue.copy(cambios = queue.cambios.drop(cambios.size)) // lo añadido mientras tanto se queda
             store.write(LocalKey.COLA, CuadernoCodec.encodeQueue(queue))
         }
         val marcas = queue.marcas
         if (marcas.isNotEmpty()) {
-            when (val r = api.recuperacion(token, CuadernoCodec.marksBody(marcas))) {
-                is Outcome.Ok -> fresh = r.value
-                is Outcome.Err -> if (r.error == LoadError.Rejected) discarded += marcas.size else return@withLock offline(r.error)
+            when (val result = api.recuperacion(token, CuadernoCodec.marksBody(marcas))) {
+                is Outcome.Ok -> fresh = result.value
+
+                is Outcome.Err -> if (result.error ==
+                    LoadError.Rejected
+                ) {
+                    discarded += marcas.size
+                } else {
+                    return@withLock offline(result.error)
+                }
             }
             queue = queue.copy(marcas = queue.marcas.drop(marcas.size))
             store.write(LocalKey.COLA, CuadernoCodec.encodeQueue(queue))
         }
 
-        val text = fresh ?: when (val r = api.cuaderno(token)) {
-            is Outcome.Ok -> r.value
-            is Outcome.Err -> return@withLock offline(r.error)
+        val text = fresh ?: when (val result = api.cuaderno(token)) {
+            is Outcome.Ok -> result.value
+            is Outcome.Err -> return@withLock offline(result.error)
         }
-        CuadernoCodec.decode(text).flatMap { c ->
-            copy = c
+        CuadernoCodec.decode(text).flatMap { cuaderno ->
+            copy = cuaderno
             offlineNow = false
             store.write(LocalKey.COPIA, text)
             current(sinConexion = false, descartados = discarded)?.let { Outcome.Ok(it) } ?: Outcome.Err(LoadError.Corrupt("vacío"))

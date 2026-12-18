@@ -45,13 +45,13 @@ data class Apartados(
     val tecnica: List<Bloque> = emptyList(),
     val recuperacion: List<Bloque> = emptyList(),
 ) {
-    operator fun get(a: Apartado): List<Bloque> = when (a) {
+    operator fun get(apartado: Apartado): List<Bloque> = when (apartado) {
         Apartado.CALENTAMIENTO -> calentamiento
         Apartado.TECNICA -> tecnica
         Apartado.RECUPERACION -> recuperacion
     }
 
-    fun with(a: Apartado, bloques: List<Bloque>): Apartados = when (a) {
+    fun with(apartado: Apartado, bloques: List<Bloque>): Apartados = when (apartado) {
         Apartado.CALENTAMIENTO -> copy(calentamiento = bloques)
         Apartado.TECNICA -> copy(tecnica = bloques)
         Apartado.RECUPERACION -> copy(recuperacion = bloques)
