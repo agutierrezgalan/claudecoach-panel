@@ -11,10 +11,10 @@ https://agutierrezgalan.github.io/claudecoach-panel/
 
 ## Compilar y probar
 ```bash
-gradle wasmJsNodeTest              # tests (contrato, flujos de passkey y sesión, presentadores)
+gradle check                       # tests (contrato, passkey y sesión, ViewModels, presentadores) + lint
 gradle wasmJsBrowserDistribution   # salida: build/dist/wasmJs/productionExecutable
 ```
-Arquitectura por capas (core, data, platform, presentation, ui): ver `CLAUDE.md`.
+Arquitectura (módulos `:shared` y `:webApp`, ViewModels y convenciones): ver `ARCHITECTURE.md`.
 Dependencias fijadas: versiones exactas, `gradle/verification-metadata.xml` (SHA-256 de cada artefacto,
 Node y binaryen incluidos) y `kotlin-js-store/wasm/package-lock.json` (el build falla si cambia).
 Para probar en local: `wrangler dev` del backend con `PANEL_ORIGIN`/`RP_ID` de localhost y un autenticador virtual.
